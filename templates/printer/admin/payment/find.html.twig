@@ -1,0 +1,54 @@
+{% extends "shared/printer/admin/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="margin-top: 30px">
+        <p>Référence  : <b>{{payment.code }}</b></p>
+        <p>Client : <b>{{ payment.bill.agency.searchableTitle }}</b></p>
+        <p>Formule : <b>{{ payment.bill.agency.formule.libelle }}</b></p>
+        <p>Periode : <b>établie le {{ payment.date|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b></p>
+        <p>Etat : <b>{{payment.etat}}</b></p>
+        <p>Mode de paiement : <b>{{ payment.mode }}</b></p>
+        {% if (payment.mode) != 'ESPECE' %}
+            <p>N° facture : <b>{{ payment.bill.code }}</b></p>
+            <p>Type de la facture : <b>{{ payment.bill.type }}</b></p>
+            <p>Source : <b>{{ payment.source }}</b></p>
+            <p>N° de transaction : <b>{{ payment.numero }}</b></p>
+        {% endif %}
+        <p>Effectué par : <b>{{ payment.effectue }}</b></p>
+        <p>Tiers : <b>{{ payment.tiers }}</b></p>
+        <p>Crée le : <b>{{ payment.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ payment.create }}</b> </p>
+        <p>Modifié le : <b>{{ payment.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr') }}</b>   Par :<b>{{ payment.update }}</b> </p>
+    </div>
+
+    <div style="margin-top: 30px">
+        <table class="table table-sm table-striped table-bordered nowrap table-hover">
+            <thead class="thead-light">
+                <tr class="tabletitle">
+                    <th>DESIGNATION</th>
+                    <th>MONTANT</th>
+                    <th>PAYÉ</th>
+                    <th>IMPAYÉ</th>
+                </tr>
+            </thead>
+            <tbody class="fs-12">
+                <tr>
+                    <td>{{payment.bill.libelle}}</td>
+                    <td style="text-align: right">{{payment.bill.montant|number_format(0, ' ', ' ')}} XOF</td>
+                    <td style="text-align: right">{{payment.bill.paye|number_format(0, ' ', ' ')}} XOF</td>
+                    <td style="text-align: right">{{payment.bill.impaye|number_format(0, ' ', ' ')}} XOF</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="no-border right">TOTAL</td>
+                    <td style="text-align: right">{{ payment.montant|number_format(0, ' ', ' ')}} XOF</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+{% endblock %}   

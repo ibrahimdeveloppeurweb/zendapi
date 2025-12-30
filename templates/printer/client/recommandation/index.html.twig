@@ -1,0 +1,36 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">INITIATEUR</td>
+                <td class="center">RECOMMANDE A</td>
+                <td class="center">CONTACT</td>
+                <td class="center">E-MAIL</td>
+                <td class="center">PAYS</td>
+                <td class="center">DATE</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% for item in recommandations %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.initiateur}}</td>
+                        <td class="left">{{item.nom}}</td>
+                        <td class="left">{{item.contact}}</td>
+                        <td class="center">{{item.email}}</td>
+                        <td class="left">{{item.country ? item.country.nom : 'N/A'}}</td>
+                        <td class="right">{{item.createdAt|date("d/m/Y")}}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}   

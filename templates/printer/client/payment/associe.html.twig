@@ -1,0 +1,35 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    {% set tiers = null %}
+    {% set numero = null %}
+    {% set numFact = null %}
+    {% set libelle = null %}
+    {% set paye = 0 %}
+    {% set total = 0 %}
+    {% set impaye = 0 %}
+    {% set montant = 0 %}
+    {% for item in payments %}
+        {% set tiers = tiers ~ item.tiers ~ (loop.last ? : '/') %}
+        {% set numero = numero ~ item.code ~ (loop.last ? : '/') %}
+        {% set numFact = numFact ~ item.invoice.code ~ (loop.last ? : '/') %}
+        {% set libelle = libelle ~ item.invoice.rent.mois ~ (loop.last ? : ', ') %}
+        {% set paye = paye + item.invoice.paye %}
+        {% set montant = montant + item.montant %}
+        {% set total = total + item.invoice.montant %}
+        {% set impaye = impaye + item.invoice.impaye %}
+    {% endfor %}
+
+    {% for item in 0..1 %}
+        {% if loop.last %}
+            <hr style="border: dashed; color: #ccc; margin: 10px 0;">
+            {{ include('shared/printer/client/_entete.html.twig') }}
+        {% endif %}
+        {{ include('printer/client/payment/_associe.html.twig') }}
+    {% endfor %}
+
+{% endblock %}

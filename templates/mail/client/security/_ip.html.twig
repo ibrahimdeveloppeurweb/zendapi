@@ -1,0 +1,82 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+    
+    <table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="7" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    <h2 style="font-size: 20px;">Bonjour {{ user.civilite ~ ' ' ~ user.nom }}<br></h2>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous informons qu'un accès à votre compte vient d'être effectué depuis une adresse IP non reconnue</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Si cet accès était effectué par vous-même, veuillez ignorer cet e-mail.</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Adresse e-mail :</span> {{ user.email }} </p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Heure :</span> {{ user.updateAt| date("d/m/Y")}} </p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Adresse IP : </span>{{ user.currentAdresse }} </p>   
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Navigateur : </span>{{  }} </p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Si vous êtes à l'origine de cette connexion, ignorez cet e-mail. Si vous avez remarqué des activités inhabituelles sur votre compte, changez votre mot de passe à l'adresse <a href="https://app.zenapi.immo"> https://app.zenapi.immo </a></p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Merci.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold"> Nous prenons votre sécurité très au sérieux.</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+{% endblock %}
+
+{% block content %}{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "shared/printer/admin/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">TYPE</td>
+                <td class="center">CLIENT</td>
+                <td class="center">PÉRIODE</td>
+                <td class="center">MONTANT</td>
+                <td class="center">PAYÉ</td>
+                <td class="center">IMPAYÉ</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set total = 0 %}
+                {% set totalP = 0 %}
+                {% set totalI = 0 %}
+                {% for item in bills %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="left">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.type}}</td>
+                        <td class="left">{{item.agency.nom}}</td>
+                        <td class="center">{{item.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.paye|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.impaye|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set total = total + item.montant %}
+                    {% set totalP = totalP + item.paye %}
+                    {% set totalI = totalI + item.impaye %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} XOF</td>
+                    <td class="tabletitle fs-12 right bold">{{totalP|number_format(0, ' ', ' ')}} XOF</td>
+                    <td class="tabletitle fs-12 right bold">{{totalI|number_format(0, ' ', ' ')}} XOF</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

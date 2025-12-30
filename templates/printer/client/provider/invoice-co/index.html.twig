@@ -1,0 +1,36 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">NOM & PRENOM</td>
+                <td class="center">TYPE</td>
+                <td class="center">EMAIL</td>
+                <td class="center">CONTACT</td>
+                <td class="center">DOMICILE</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% for item in providers %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="left">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.nom}}</td>
+                        <td class="left">{{item.type}}</td>
+                        <td class="left">{{item.email}}</td>
+                        <td class="left">{{item.telephone}}</td>
+                        <td class="left">{{item.domicile}}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}     

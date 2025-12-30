@@ -1,0 +1,127 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div clas="card" style="display: flex;">
+        <div>
+            <p>Reversement du propriétaire: <b>{{ repayment.owner.searchableTitle }}</b></p>                
+            <p>Bien immobilier: <b>{{ repayment.house.nom }}</b></p>
+            <p>Facture N°: <b>{{ repayment.invoice == null ? 'INDEFINIE' : repayment.invoice.code }}</b></p>
+        </div>
+    </div>
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 4em;">N°</td>
+                {# <td class="center" style="width: 4em;">N°PORTE</td> #}
+                {# <td class="center" style="width: 10em;">LOCATAIRE</td> #}
+                <td class="center">LOCATAIRE</td>
+                <td class="center">LIBELLÉ</td>
+                <td class="center" style="width: 8em;">MONTANT</td>
+                <td class="center" style="width: 8em;">RESTANT</td>
+                <td class="center" style="width: 8em;">À REVERSER</td>
+                <td class="center" style="width: 8em;">ARRIERES</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set totalB = 0 %}
+                {% set totalP = 0 %}
+                {% set totalI = 0 %}
+                {% set totalA = 0 %}
+                {% for item in repayment.optionInvoiceRepayments %}
+                    <tr>
+                        <td class="center">{{item.invoice.contract.rental.porte}}</td>
+                        <td class="left">{{item.invoice.contract.tenant.nom}}</td>
+                        <td class="left">{{item.invoice.libelle}}</td>
+                        <td class="right">{{item.paye|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.impaye|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.invoice.contract.tenant.impaye|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set totalP = totalP + item.paye %}
+                    {% set totalI = totalI + item.impaye %}
+                    {% set totalB = totalB + item.montant %}
+                    {% set totalA = totalA + item.invoice.contract.tenant.impaye %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="no-border right ">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{totalP|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    <td class="tabletitle fs-12 right bold">{{totalI|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    <td class="tabletitle fs-12 right bold">{{totalB|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    <td class="tabletitle fs-12 right bold">{{totalA|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    {# <td class="no-border"></td> #}
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center">À DEDUIRE</td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                <tr>
+                    <td class="left">HONORAIRES DE L'AGENCE ({{ repayment.type == 'VENTE' ? repayment.prcCom|number_format(0, ' ', ' ') : repayment.house.mandate.commission|number_format(0, ' ', ' ') }})%</td>
+                    <td class="right">{{repayment.commission|number_format(0, ' ', ' ')}}</td>
+                </tr>
+                {% if repayment.house.mandate.taxe == 'AGENCE' %}
+                <tr>
+                    <td class="left">IMPÔT FONCIER (12)% DU LOYER </td>
+                    <td class="right">{{repayment.impot|number_format(0, ' ', ' ')}}</td>
+                </tr>
+                {% endif %}
+                {% for item in repayment.spents %}
+                    <tr>
+                        <td class="left">{{ item.motif | upper}}</td>
+                        <td class="right">{{ item.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                {% endfor %}
+                {% for item in repayment.withdrawlls %}
+                    <tr>
+                        <td class="left">{{ item.libelle | upper}}</td>
+                        <td class="right">{{ item.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                {% endfor %}
+                {% for item in repayment.optionFundings %}
+                    <tr>
+                        <td class="left">{{ item.libelle | upper}}</td>
+                        <td class="right">{{ item.mensualite|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    <td class="left">CAUTION  </td>
+                    <td class="right">{{repayment.caution|number_format(0, ' ', ' ')}}</td>
+                </tr>
+                {% for item in repayment.options %}
+                    <tr>
+                        <td class="left">{{item.libelle | upper}}</td>
+                        <td class="right">{{item.total|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="right">NET À PAYER</td>
+                    <td class="right">{{repayment.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p>
+        Le client reconnait avoir reçu en reversement des loyers indiqués ci-dessus la somme de
+        <b class="red">{{ repayment.montant|lettre(0, 0) }}</b> et donne ainsi décharge.
+    </p>
+    <div class="box-auto">
+        <div class="leftbox">
+            <p><b>{{ repayment.owner.searchableTitle }}</b>:</p>
+        </div>
+        <div class="rightbox right">
+            <p><b class="uppercase">Agence</b></p>
+        </div>
+    </div>   
+{% endblock %}

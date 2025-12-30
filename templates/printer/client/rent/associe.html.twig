@@ -1,0 +1,82 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+
+    {% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+
+    <div class="box-auto">
+        <div class="leftbox">
+            <p class="uppercase"><b>LOCATAIRE: </b>{{contract.tenant.searchableTitle}}</p>
+            <p class="uppercase"><b>BIEN: </b>{{contract.rental.house.nom}}</p>
+            <p class="uppercase"><b>LOCATIVE: </b>{{ contract.rental.porte }}</p>
+        </div>
+        <div class="rightbox right">
+            <div style="border: none; width: 20px; height:20px; float:right; width:5%;">
+                {% if config is defined and config %}
+                    {% if qrcode is defined and config.qrcode(qrcode) %}
+                        <img style="text-align: left; margin-bottom: 0;" src="{{ config.qrcode(qrcode) }}" height="40" width="40">
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div style="height:70px;"></div>
+
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">QUITTANCE</td>
+                <td class="center">DATE</td>
+                <td class="center">MODE</td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set total = 0 %}
+                {% for rent in rents %}
+                    {% set last = rent.invoice and rent.invoice.payments ? rent.invoice.payments|last : null %}
+                    {% if last %}
+                    <tr>
+                        <td class="left">{{rent.mois}}</td>
+                        <td>{{ last.date | format_datetime(pattern="dd MMMM Y", locale='fr') }}</td>
+                        <td>{{ last ? (last.mode ? last.mode : 'N/A') : 'N/A' }}</td>
+                        <td class="right">{{rent.loyer|number_format(0, '.', ' ')}}</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Charge locative {{rent.date | format_datetime(pattern="MMMM Y", locale='fr') }}</td>
+                        <td>{{ last.date | format_datetime(pattern="dd MMMM Y", locale='fr') }}</td>
+                        <td>{{ last ? (last.mode ? last.mode : 'N/A') : 'N/A' }}</td>
+                        <td class="right">{{rent.charge|number_format(0, '.', ' ')}}</td>
+                    </tr>
+                    {% endif %}
+                    {% if rent.penality %}
+                        <tr>
+                            <td class="left">{{ rent.penality.libelle }}</td>
+                            <td class="right">{{rent.penality.montant|number_format(0, '.', ' ')}}</td>
+                        </tr>
+                        {% set total = total + rent.penality.montant %}
+                    {% endif %}
+                    {% set total = total + rent.montant %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="no-border right" colspan="3">TOTAL</td>
+                    <td class="tabletitle fs-15 right">{{ total|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p class="bottom"><b>Agence:</b></p>
+    <div>
+        <small style="font-size: 11px;">
+            <span style="text-decoration: underline;font-weight: bold;">CLAUSES DE RESERVE</span> : La présente quittance annule tous reçus remis à titre d’acompte, ne concerne que la période indiquée et ne présume pas du paiement des
+            quittances antérieures. Elle ne comporte pas renonciation aux droits et actions du propriétaire ni novation dont l’occupant puisse se prévaloir. En cas de révision
+            en cours, les versements quittancés le sont à titre provisionnel et en compte.
+        </small>
+    </div>
+    
+{% endblock %}

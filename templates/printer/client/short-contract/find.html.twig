@@ -1,0 +1,80 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+
+<div class="border p-1">
+    <div style="display: flex;">
+        <div>
+            <p>Référence : <b>{{ contract.code }}</b></p>
+            <p>Type : <b>{{ contract.type }}</b></p>
+            <p>Montant : <b>{{ contract.montant|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            <p>Locataire : <b>{{ contract.tenant.nom }}</b></p>
+            <p>Bien : <b>{{ contract.rental.house.nom }}</b></p>
+            <p>Locative : <b>{{ contract.tenant.nom }}</b></p>
+            <p>Propriétaire : <b>{{ contract.rental.house.owner.nom }}</b></p>
+            <p>Date de signature : <b>{{ contract.dateSign|date("d/m/Y") }}</b></p>
+        </div>
+        <div style="float: right;margin-top: -25%;">
+            <p>Date d'entrée : <b>{{ contract.dateEntr|date("d/m/Y") }}</b></p>
+            <p>Date de cloture : <b>{{ contract.dateFin|date("d/m/Y") }}</b></p>
+            <p>Périodicité : <b>{{ contract.periode }}</b></p>
+            <p>Créer le : <b>{{ contract.createdAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par : <b>{{ contract.createBy.nom }} {{ contract.createBy.prenom }}</b></p>
+            <p>Modifié le : <b>{{ contract.updatedAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par : <b>{{ contract.update }}</b></p>
+        </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 10px;">
+      <div id="table">
+          <table style="margin-top: 15px; margin-bottom: 10px;">
+              <tr class="tabletitle fs-12">
+                  <td class="center" style="width: 1em;">N°</td>
+                  <td class="center">DESIGNATION</td>
+                  <td class="center">PRIX.UNITAIRE</td>
+                  <td class="center" style="width: 4em;">QTÉ</td>
+                  <td class="center" style="width: 4em;">TVA</td>
+                  <td class="center">REMISE</td>
+                  <td class="center">TOTAL</td>
+              </tr>
+              <tbody class="fs-12">
+                  {% set i = 0 %}
+                  {% set total = 0 %}
+                  {% for item in contract.invoice.options %}
+                      {% set i = i + 1 %}
+                      <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="right">{{item.prix|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        <td class="center">{{item.qte}}</td>
+                        <td class="right">{{item.tva}} %</td>
+                        <td class="right">{{item.remise|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                      </tr>
+                      {% set total = total + item.total %}
+                  {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="6" class="no-border right">TOTAL HT</td>
+                  <td class="tabletitle fs-12 right bold">{{ contract.invoice.montantHt|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+                <tr>
+                  <td colspan="6" class="no-border right">TOTAL REMISE</td>
+                  <td class="tabletitle fs-12 right bold">{{ contract.invoice.montantRemise|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+                <tr>
+                  <td colspan="6" class="no-border right">TOTAL TVA</td>
+                  <td class="tabletitle fs-12 right bold">{{ contract.invoice.montantTva|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+              </tfoot>
+          </table>
+      </div>
+  </div>
+
+{% endblock %}   

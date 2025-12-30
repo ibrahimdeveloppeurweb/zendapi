@@ -1,0 +1,71 @@
+{# {% extends "shared/printer/client/layout.html.twig" %} #}
+{# {% extends "printer/client/penality/layout.html.twig" %} #}
+{# {% extends "printer/client/penality/penality_layout.html.twig" %} #}
+
+{# {% block title %} {{title}} {% endblock %} #}
+
+{# {% block entete %} {{entete}} {% endblock %}  #}
+
+{# {% block body %} #}
+{{ include('printer/client/penality/_entete.html.twig') }}
+
+{#  #}
+    <div id="invoice-bot">
+		<div id="invoice-mid" style="margin-top:0px; padding:0px 0px 10px 0px">
+                <h5 class="tabletitle">
+                    {% block title %}
+                        {{title}}
+                    {% endblock %}
+                </h5>
+        </div>
+        <div>
+            <p>
+                <b>Locataire:</b>
+                <span>{{penality.invoice.contract.tenant.searchableTitle}}</span>
+            </p>
+            <p>
+                <b>Bien: </b>
+                <span>{{penality.invoice.contract.rental.house.nom}}</span>
+            </p>
+            <p>
+                <b>Locative: </b>
+                <span>{{ penality.invoice.contract.rental.porte }}</span>
+            </p>
+            <p>
+                <b>Loyer: </b>
+                <span>{{penality.rent.mois}}</span>
+            </p>
+        </div>
+
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle">
+                    <td class="center">DESIGNATION</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                    <tr>
+                        <td class="left">{{penality.libelle}}</td>
+                        <td class="right">{{penality.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-20 right bold">{{penality.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <br>
+        <p class="bottom">
+            <b>VISA AGENCE </b><br>
+            {% if signPath is defined and signPath and signcheck == true  %}
+                <img height="88" width="110" src="{{host ~ '/' ~ signPath}}"  class="opacity"/>
+            {% endif %}
+        </p>
+    </div>
+   
+    {# <br> #}
+    {{ include('printer/client/penality/_pied.html.twig') }}
+{# {% endblock %} #}

@@ -1,0 +1,90 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {# <td class="esd-block-image es-p20t es-p25b es-p35r es-p35l" align="center" style="font-size:0">
+                                                                <a target="_blank" href="https://zenapi.net/"><img src="https://www.luniforme.ci/wp-content/uploads/2021/11/LOGO-ZENAPI-V2.png" alt style="display: block;" width="70%">
+                                                                </a></td> #}
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    <h2 style="font-size: 20px;">Bonjour {{ user.nom }}<br></h2>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes heureux de vous informer que votre agence a été créée partiellement car vous devez souscrit à une offre.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Votre compte a été créé et est désormais opérationnel.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Cependant, pour activer complètement votre compte et accéder à toutes les fonctionnalités,</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">nous avons besoin que vous mettiez à jour vos informations de facturation.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous prions donc de bien vouloir cliquer sur le lien ci-dessous pour accéder à votre compte de facturation et effectuer le paiement</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: center;font-weight: bold"><a target="_blank" href="https://register.zenapi.immo/#/auth/login" style="text-decoration: none;">Cliquer ici pour accéder au compte de facturation.</a></p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: center; font-weight: bold;">Afin d'effectué votre paiement, veuillez suivre les instructions ci-dessous :</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: center; font-weight: bold;"> 1 - Choisissez votre offre</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: center; font-weight: bold;"> 2 - Validez votre facture</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: center; font-weight: bold;"> 3 - Paiement de votre facture</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Une fois votre paiement effectué, nous pourrons activer complètement votre compte et vous informerons par email.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">N'hésitez pas à nous contacter si vous avez des questions ou des commentaires concernant notre application mobile.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous serions heureux de vous aider.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Merci d'avoir choisi notre service.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Cordialement,</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %}

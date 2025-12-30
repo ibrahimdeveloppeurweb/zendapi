@@ -1,0 +1,55 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+<br>
+{# <table>
+        <tr class="tabletitle" style="font-size: 15px">
+            <td>CODE BUDGÉTAIRE</td>
+            <td>LIBELLÉ</td>
+            <td>CATÉGORIE</td>
+            <td>CRÉE LE</td>
+        </tr>
+        <tbody class="fs-12">
+            {% for item in charge %}
+                <tr>
+                    <td>{{item.code}}</td>
+                    <td>{{item.libelle}}</td>
+                    <td>{{item.loadCategory.libelle}}</td>
+                    <td>{{item.createdAt|date("d/m/Y")}}</td>
+                </tr> 
+            {% endfor %}
+        </tbody>
+</table> #}
+
+<table>
+    <tr class="tabletitle" style="font-size: 15px">
+        <td align="center">CODE BUDGÉTAIRE</td>
+        <td align="center">LIBELLÉ</td>
+        <td align="center">CRÉE LE</td>
+    </tr>
+    <tbody class="fs-12">
+        {% set previousCategory = '' %}
+        {% for item in charge %}
+            {% if item.loadCategory.libelle != previousCategory %}
+                <tr>
+                    <td colspan="3" align="center" class="category" style="font-weight: bold;text-align:left">{{ item.loadCategory.libelle }}</td>
+                </tr>
+            {% endif %}
+            <tr>
+                <td align="center">{{ item.code }}</td>
+                <td align="center">{{ item.libelle }}</td>
+                <td align="center">{{ item.createdAt | date("d/m/Y") }}</td>
+            </tr>
+            {% set previousCategory = item.loadCategory.libelle %}
+        {% endfor %}
+    </tbody>
+</table>
+
+
+
+
+{% endblock %}

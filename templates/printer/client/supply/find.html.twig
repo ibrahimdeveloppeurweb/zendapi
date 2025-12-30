@@ -1,0 +1,198 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = supply.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+
+    {# <div>
+        <p>Référence : <b>{{supply.code }}</b></p>
+        <p>Trésorerie émettrice : <b>{{ supply.emetteur ? supply.emetteur.searchableTitle : "" }}</b></p>
+        <p>Trésorerie réceptrice : <b>{{ supply.recepteur ? supply.recepteur.searchableTitle : "" }}</b></p>
+        <p>Libellé : <b>{{ supply.libelle }}</b></p>
+        <p>Motif : <b>{{ supply.motif }}</b></p>
+        {% if supply.mode == 'ESPECE' %}
+            <p>Mode : <b>{{ supply.mode }}</b></p>
+            <p>Date : <b>{{ supply.date|date("d/m/Y")}}</b></p>
+            <p>Source : <b>{{ supply.source }}</b></p>
+            <p>Numéro : <b>{{ supply.numero }}</b></p>
+        {% endif %}    
+        <p>Montant : <b>{{ supply.montant|number_format(0, ' ', ' ')}}</b></p>
+        <p>Crée le : <b>{{ supply.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ supply.create }}</b> </p>
+        <p>Modifié le : <b>{{supply.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ supply.update }}</b> </p>
+    </div> #}
+
+    <div>
+        <p>Trésorerie émettrice : <b>{{ supply.emetteur ? supply.emetteur.searchableTitle : "" }}</b></p>
+        <p>Trésorerie réceptrice : <b>{{ supply.recepteur ? supply.recepteur.searchableTitle : "" }}</b></p>
+        {# <p>Libellé : <b>{{ supply.libelle }}</b></p>
+        <p>Motif : <b>{{ supply.motif }}</b></p> #}
+        {% if supply.mode == 'ESPECE' %}
+                <p>Date : <b>{{ supply.date|date("d/m/Y")}}</b></p>
+                <p>Mode : <b>{{ supply.mode }}</b></p>
+            {# <p>Source : <b>{{ supply.source }}</b></p>
+            <p>Numéro : <b>{{ supply.numero }}</b></p> #}
+            {% elseif supply.mode == 'CHEQUE' %}
+                <p>Mode : <b>{{ supply.mode }}</b></p>
+                <p>Date : <b>{{ supply.date|date("d/m/Y")}}</b></p>
+            {# <b>chèque {{payment.numero}} </b> #}
+            {% elseif supply.mode == 'MOBILE MONEY' %}
+                <p>Mode : <b>{{ supply.mode }}</b></p>
+                <p>Date : <b>{{ supply.date|date("d/m/Y")}}</b></p>
+            {# <b class="uppercase">{{payment.numero}}</b> #}
+            {% elseif supply.mode == 'VIREMENT' %}
+                <p>Mode : <b>{{ supply.mode }}</b></p>
+                <p>Date : <b>{{ supply.date|date("d/m/Y")}}</b></p>
+        {% endif %}    
+        {# <p>Montant : <b>{{ supply.montant|number_format(0, ' ', ' ')}}</b></p>
+        <p>Crée le : <b>{{ supply.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ supply.create }}</b> </p>
+        <p>Modifié le : <b>{{supply.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ supply.update }}</b> </p> #}
+    </div>
+
+    <br>
+
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">
+                    RÉFERENCE
+                </td>
+                <td class="center">
+                    DÉSIGNATION
+                </td>
+                <td class="center">
+                    MONTANT
+                </td>
+            </tr>
+            <tbody class="fs-12">
+                <tr>
+                    <td class="center">
+                        <b>{{supply.code }}</b>
+                    </td>
+                    <td class="center">
+                        <b>{{ supply.libelle }}</b>
+                    </td>
+                    <td class="center">
+                        <b>{{ supply.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b>
+                    </td>
+                </tr>
+            </tbody>
+            
+        </table>
+    </div>
+
+    <br>
+
+    {# tableau avec pour contenu valider par et editer par #}
+
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr>
+                <td class="center" style="padding: 3px;background: #bab7b6;">
+                    EDITÉ PAR 
+                </td>
+                <td class="center" style="font-size: 11px;">
+                    {# emplacement de nom de la personne qui a editer #}                 
+                    <b>{{ user is defined ? user.libelle : null}}</b>
+                </td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+            </tr>
+            <tbody>
+                <tr>
+                    <td class="center" style="padding: 3px;background: #bab7b6;">
+                        VALIDÉ PAR 
+                    </td>
+                    <td class="center" style="font-size: 11px;">
+                        {# emplacement de nom de la personne qui a valider #}
+                        <b>{{ user is defined ? user.libelle : null}}</b>
+                    </td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    
+
+    {# tableau avec pour contenu les signatures du beneficiaire et de la comptabilié #}
+
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr>
+                <td class="no-border left">
+                    Signature Bénéficaire 
+                </td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right">
+                    Signature Comptabilié
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    {# <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">DESIGNATION</td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                <tr>
+                    <td class="left">{{penality.libelle}}</td>
+                    <td class="right">{{penality.montant|number_format(0, ' ', ' ')}}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-20 right bold">{{penality.montant|number_format(0, ' ', ' ')}}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div> #}
+{% endblock %}   

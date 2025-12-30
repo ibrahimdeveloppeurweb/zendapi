@@ -1,0 +1,54 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">LOCATAIRE</td>
+                <td class="center">LOCATIVE</td>
+                <td class="center">DATE</td>
+                <td class="center">ETAT</td>
+                <td class="center">LOYER</td>
+                <td class="center">CHARGE</td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set totalLoyer = 0 %}
+                {% set totalCharge = 0 %}
+                {% set totalMontant = 0 %}
+                {% for item in renews %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.contract.tenant.searchableTitle}}</td>
+                        <td class="left">{{item.contract.rental.house.nom}} - porte {{item.contract.rental.porte}}</td>
+                        <td class="center">{{item.date|date("d/m/Y")}}</td>
+                        <td class="left">{{item.etat}}</td>
+                        <td class="right">{{item.loyer|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.charge|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.invoice.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                        {% set totalLoyer = totalLoyer + item.loyer %}
+                        {% set totalCharge = totalCharge + item.charge %}
+                        {% set totalMontant = totalMontant + item.invoice.montant %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="6" class="no-border right">TOTAL</td>
+                    <td class="tabletitle right bold" style="font-size: 13px;">{{totalLoyer|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td class="tabletitle right bold" style="font-size: 13px;">{{totalCharge|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td class="tabletitle right bold" style="font-size: 13px;">{{totalMontant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}   

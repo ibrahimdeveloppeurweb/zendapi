@@ -1,0 +1,118 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div>
+        <p>Le <span class="bold">{{inventory.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</span></p>
+        <p>Entre</p>
+        <p style="margin-bottom: 10px;">
+            Monsieur <span class="bold">{{inventory.contract.rental.house.owner.nom}}</span> 
+            né le <span class="bold">{{inventory.contract.rental.house.owner.dateN|format_datetime(pattern="dd MMMM Y", locale='fr')}}</span> 
+            domicilié à <span class="bold">{{inventory.contract.rental.house.owner.domicile}}</span>, 
+            Représenté par <span class="bold">{{inventory.agency.nom}}</span>,  
+            Administrateur <span class="bold">{{inventory.contract.rental.house.nom}}</span> 
+            demeurant à 
+            <span class="bold">
+                {{inventory.contract.rental.house.quartier}} - 
+                {{inventory.contract.rental.house.commune}} - 
+                {{inventory.contract.rental.house.ville}}
+            </span>, 
+            ilot n° 
+            <span class="bold">{{inventory.contract.rental.house.ilot}}</span>,
+            lot n° 
+            <span class="bold">{{inventory.contract.rental.house.lot}}</span>
+        </p>        
+        <span class="bold underline" style="margin-top: 25px; margin-bottom:25px;">D'une part</span>
+
+        <p style="margin-top: 10px;">Et</p>
+        <p style="margin-bottom: 10px;">
+            {{inventory.contract.tenant.civilite}} <span class="bold">{{inventory.contract.tenant.nom}}</span> 
+            né le <span class="bold">{{inventory.contract.tenant.dateN|format_datetime(pattern="dd MMMM Y", locale='fr')}}</span> 
+            à <span class="bold">{{inventory.contract.tenant.lieuN}}</span>, 
+            de nationalité <span class="bold">{{inventory.contract.tenant.nationalite}}</span>, 
+            Tél <span class="bold">{{inventory.contract.tenant.telephone}}</span>, 
+            titulaire de la carte <span class="bold">{{inventory.contract.tenant.naturePiece}}</span>, 
+            établit le <span class="bold">{{inventory.contract.tenant.dateEmission|format_datetime(pattern="dd MMMM Y", locale='fr')}}</span> 
+            et expire le <span class="bold">{{inventory.contract.tenant.dateExpirePiece|format_datetime(pattern="dd MMMM Y", locale='fr')}}</span>, agissant en qualité de Locataire.
+        </p>
+        <b style="margin-top: 10px;" class="underline">D'autre part</b>
+        <p style="margin-top: 10px;">
+            Il a été fait l'état des lieux contradictoire ci-après, dans  <b>{{inventory.contract.rental.libelle}}</b> :
+        </p>
+
+        {% for item in inventory.pieces %}
+            <div style="text-align:center; margin-top: 10px;">
+                <b style="margin-bottom: 10px;" class="underline uppercase">{{item.libelle}}</b>
+                <div id="table">
+                    <table style="margin-top: 15px; margin-bottom: 10px;">
+                        <tr class="tabletitle">
+                            <td class="center">ÉQUIPEMENT</td>
+                            <td class="center">ETAT </td>
+                            <td class="center">DESCRIPTION</td>
+                        </tr>
+                        <tbody class="fs-12">
+                            {% for el in item.options %}
+                                <tr>
+                                    <td class="left">{{ el.equipment.libelle }}</td>
+                                    <td class="left">{{el.etat}}</td>
+                                    <td class="left">{{ el.description }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+
+
+                    {# <table style="margin-top: 15px; margin-bottom: 10px;">
+                        <tr class="tabletitle">
+                            <td class="center">DESIGNATION </td>
+                            <td class="center">ETAT </td>
+                            <td class="center">QTÉ</td>
+                            <td class="center">OBSERVATIONS</td>
+                        </tr>
+                        <tbody class="fs-12">
+                            {% for el in item.equipements %}
+                                <tr>
+                                    <td class="left">{{ el.libelle }}</td>
+                                    <td class="left">{{el.etat}}</td>
+                                    <td class="left"></td>
+                                    <td class="left">{{ el.description }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table> #}
+                </div>
+            </div>
+        {% endfor %}
+
+        <p style="margin-top: 10px;">
+            <b style="margin-bottom: 10px;" class="underline">IMPORTANT: </b>
+            L’état des lieux doit être effectué lors de la remise des clés. 
+            Le PRENEUR disposera d’un délai de huit (8) jours à compter de la date de l’état des lieux pour 
+            faire parvenir par lettre remise contre décharge, ses observations ou réserves éventuelles sur 
+            ledit état des lieux.
+        </p>
+        <p style="margin-top: 10px;">
+            Passé ce délai, plus aucune réclamation ne sera recevable et les lieux seront considérés comme 
+            ayant été loués en parfait état de réparations de toute espèce.
+        </p>
+
+        <div style="margin-top: 25px; margin-bottom: 35px; text-align: right;">
+            <p>Fait à <b>...........................</b> le <b>{{inventory.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+            <p>En (2) exemplaires originaux</p>
+            <p>Chaque partie reconnaissant en avoir reçu un.</p>
+        </div>
+        
+        <div class="box-auto">
+            <div class="leftbox">
+               <b>LE BAILLEUR</b>
+            </div>
+            <div class="rightbox right">
+             <b>LE PRENEUR</b>
+            </div>
+        </div>
+    </div>
+{% endblock %}   

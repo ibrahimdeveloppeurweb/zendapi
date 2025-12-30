@@ -1,0 +1,59 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = charge.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <table style="border: none; margin-bottom: 10px;">
+        <tbody>
+            <tr>
+                <td width="70px" height="70px" style="border: none;">
+                    <div style="min-height: 100px;min-width: 100px; text-align: left;">
+                        <p><span style="font-size:12px">CODE : <b> {{charge.code}}</b></span></p>
+                        <p><span style="font-size:12px">CRÉE LE : <b> {{charge.createdAt| date("d/m/Y à H:i")}}</b></span></p>
+                        <p><span style="font-size:12px">MODIFIÉ LE : <b> {{charge.updatedAt| date("d/m/Y à H:i")}}</b></span></p>
+                    </div>
+                </td>
+                <td width="70px" height="70px" padding="1em" style="border: none;">
+                    <div style="min-height: 100px;min-width: 100px;text-align: left;">
+                        <p><span style="font-size:11px">LIBELLÉ :<b> {{charge.libelle}}</b></span></p>
+                        <p><span style="font-size:12px">PAR : <b> {{charge.create}}</b></span></p>
+                        <p><span style="font-size:12px">PAR : <b> {{charge.update}}</b></span></p>
+                    </div>
+                </td>
+                <td width="70px" height="70px" padding="1em" style="border: none;">
+                    <div style="min-height: 100px;min-width: 100px;text-align: left;">
+                        <p><span style="font-size:10px">CATÉGORIE :<b> {{charge.loadcategory.libelle}}</b></span></p>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div id="invoice-mid" style="margin-top:0px; padding:0px 0px 10px 0px;">
+        <h5 class="tabletitle" style="border-radius: 5px;">
+            LISTE DES TYPES DE CHARGE
+        </h5>
+    </div>
+
+    <table style="margin-top: 5%; margin-bottom: 10px; padding: 20px;">
+        <tbody class="fs-12">
+            <tr class="tabletitle fs-12">
+                <td align="center">CODE</td>
+                <td align="center">LIBELLE</td>
+                <td align="center">CATÉGORIE</td>
+            </tr>
+            <tr>
+                <td>{{ charge.code }}</td>
+                <td>{{ charge.libelle }}</td>
+                <td>{{ charge.loadcategory.libelle }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    
+{% endblock %}

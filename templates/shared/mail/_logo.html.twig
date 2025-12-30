@@ -1,0 +1,8 @@
+{% if setting is defined and setting.photo is defined and setting.photo %}
+    <img src="{{ host ~ '/' ~ setting.photoSrc }}" alt style="display: block;" width="40%"/>
+{% else %}
+    {% if setting is defined and setting.agree is defined and setting.agree == true %}
+        <img src="{{host ~ '/' ~ 'uploads/default/agree.png'}}" alt style="display: block;" width="40%">
+        {# <img src="{{host ~ '/' ~ 'assets/error/img/immo.png'}}" alt style="display: block;" width="40%"> #} {# test #}
+    {% endif %}
+{% endif %}

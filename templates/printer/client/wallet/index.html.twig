@@ -1,0 +1,53 @@
+
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{# {% set code = owner.code %} #}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;"><b>#<b></td>
+                <td class="center"><b>DATE<b></td>
+                <td class="center"><b>LIBÉLLÉ<b></td>
+                <td class="center"><b>DEBIT<b></td>
+                <td class="center"><b>CREDIT<b></td>
+                <td class="center"><b>SOLDE<b></td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set totaD = 0 %}
+                {% set totaC = 0 %}
+                {% set totaS = 0 %}
+                {% for item in datas %}
+                    {% set i = i + 1 %}
+                        <tr>
+                            <td class="center" > {{i}}</td>
+                            <td class="left"  >{{ item.date|format_datetime(pattern="dd/MM/Y", locale='fr')}}</td>
+                            <td class="left">{{ item.libelle }}</td>
+                            <td class="right">{{ item.debit|number_format(0, '.', ' ')}} XOF</td>
+                            <td class="right">{{ item.credit|number_format(0, '.', ' ')}} XOF</td>
+                            <td class="right">{{ item.soldeNew|number_format(0, '.', ' ')}} XOF</td>
+                        </tr>
+                    {% set totaD = totaD + item.debit %}
+                    {% set totaC = totaC + item.credit %}
+                    {% set totaS = totaS + item.soldeNew %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{totaD|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    <td class="tabletitle fs-12 right bold">{{totaC|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    <td class="tabletitle fs-12 right bold">{{totaS|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+{% endblock %}   

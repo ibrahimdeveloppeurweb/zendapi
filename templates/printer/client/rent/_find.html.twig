@@ -1,0 +1,145 @@
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set signPath = signPath is defined and signPath ? signPath : null %}
+{# {% set code = rent.code %} #}
+<div style="margin-top: -7%;">
+    <div style="font-size: 14px; background-color: #bab7b6; width: 25%; margin-left: 35%; padding: 1em;">
+        <div class="center">
+            <span>
+                <b> {{ title }} </b>
+            </span>
+        </div>
+    </div>
+    <div class="box-auto" style="font-size: 10px;">
+        <div class="leftbox">
+            <p class="uppercase"><b>LOCATAIRE: </b> {{ tenant.searchableTitle is defined ? tenant.searchableTitle : 'N/A' }} </p>
+            <p class="uppercase"><b>BIEN: </b>{{ house.nom is defined ? house.nom : 'N/A'}}</p>
+            <p class="uppercase"><b>LOCATIVE: </b>{{ rental.porte is defined ? rental.porte : 'N/A'}}</p>
+        </div>
+        <div class="rightbox right">
+            <div style="border: none; width: 20px; height:20px; float:right; width:5%;">
+                {% if config is defined and config %}
+                    {% if qrcode is defined and config.qrcode(qrcode) %}
+                        <img style="text-align: left; margin-bottom: 0;" src="{{ config.qrcode(qrcode) }}" height="40" width="40">
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div style="height:40px;"></div>
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-10">
+                <td class="center">REFERENCE</td>
+                <td class="center">DESIGNATION</td>
+                <td class="center">MODE</td>
+                <td class="center">DATE DE PAIEMENT</td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-10" >
+            {% for rent in rents %}
+                {% set last = rent.invoice and rent.invoice.payments ? rent.invoice.payments|last : null %}
+                <tr>
+                    <td class="center">{{ rent.code is defined ? rent.code : 'N/A'}}</td>
+                    <td class="center">{{ rent.mois is defined ? rent.mois : 'N/A'}}</td>
+                    <td class="center">
+                        {% if rent.lastPaiement is defined %}
+                            {{ rent.lastPaiement.mode }}
+                            {% if rent.lastPaiement.source is not empty %} - {{ rent.lastPaiement.source }}{% endif %}
+                            {% if rent.lastPaiement.numero is not empty %} - {{ rent.lastPaiement.numero }}{% endif %}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td class="center">{{ rent.lastPaiement is defined ? (rent.lastPaiement.date | format_datetime(pattern="dd MMMM Y", locale='fr')) : 'N/A' }}</td>
+                    <td class="center">{{rent.loyer is defined ? (rent.loyer|number_format(0, '.', ' ')) : 'N/A'}}</td>
+                </tr>
+                {% if rent.charge != 0 %}
+                    <tr>
+                        <td class="no-border right fs-12"></td>
+                        <td class="center">Charge locative</td>
+                        <td class="center">{{ rent.lastPaiement.mode is defined and rent.lastPaiement.mode ? rent.lastPaiement.mode : 'N/A' }}</td>
+                        <td class="center">{{ rent.lastPaiement is defined and rent.lastPaiement.date is defined and rent.lastPaiement.date ? (rent.lastPaiement.date | format_datetime(pattern="dd MMMM Y", locale='fr')) : 'N/A' }}</td>
+                        <td class="center">{{ rent.charge is defined ? (rent.charge|number_format(0, '.', ' ')) : 'N/A'}}</td>
+                    </tr>
+                {% endif %}
+                {% if rent.penality and rent.penality.deletedAt == null %}
+                    <tr>
+                        <td class="no-border right fs-12"></td>
+                        <td class="center">{{ rent.penality.libelle is defined ? rent.penality.libelle : 'N/A'}}</td>
+                        <td class="center">
+                            {% if rent.penality.invoice.etat is defined and rent.penality.invoice.etat == 'SOLDE' %}
+                                {{ rent.penality.invoice.payments.last.mode is defined ? rent.penality.invoice.payments.last.mode : 'N/A'}}
+                            {% endif %}
+                            {% if rent.penality.invoice.etat is defined and rent.penality.invoice.etat == 'ATTENTE' %}
+                                <span style="color: red; font-style: italic;">En attente de paiement</span>
+                            {% endif %}
+                            {% if rent.penality.invoice.etat is defined and rent.penality.invoice.etat == 'EN COURS' %}
+                                <span style="color: red; font-style: italic;">En cours</span> <br>
+                                <span style="font-style: italic;">Dernier paiement :</span><span style="color: red; font-style: italic;">{{ rent.penality.invoice.payments.last.mode }}</span> <br>
+                                <span style="font-style: italic;">Montant restant :</span> <span style="color: red; font-style: italic;">{{ rent.penality.invoice.impaye | number_format(0, '.', ' ') }}</span>
+                            {% endif %}
+                            {% if rent.penality.invoice.etat is defined and rent.penality.invoice.etat == 'IMPAYE' %}
+                                <span style="color: red; font-style: italic;">Impayée</span>
+                            {% endif %}
+                        </td>
+                        <td class="center">
+                            {% if rent.penality.invoice.etat is defined and rent.penality.invoice.etat == 'SOLDE' %}
+                                {{ rent.penality.invoice.payments.last.date | format_datetime(pattern="dd MMMM Y", locale='fr') }}
+                            {% endif %}
+                            {% if rent.penality.invoice.etat is defined and rent.penality.invoice.etat == 'ATTENTE' %}
+                                <span style="color: red; font-style: italic;">En attente de paiement</span>
+                            {% endif %}
+                            {% if rent.penality.invoice.etat is defined and rent.penality.invoice.etat == 'EN COURS' %}<br>
+                                <span style="font-style: italic;">Dernier paiement :</span> <span style="color: red; font-style: italic;">{{ rent.penality.invoice.payments.last.date | format_datetime(pattern="dd MMMM Y", locale='fr') }}</span>
+                            {% endif %}
+                            {% if rent.penality.invoice.etat is defined and rent.penality.invoice.etat == 'IMPAYE' %}
+                                <span style="color: red; font-style: italic;">Impayée</span>
+                            {% endif %}
+                        </td>
+                        <td class="center">
+                            {% if rent.penality.invoice.etat == 'ATTENTE' or rent.penality.invoice.etat == 'IMPAYE' %}
+                                <span style="color: red;">{{rent.penality.montant|number_format(0, '.', ' ')}}</span>
+                            {% else %}
+                                <span>{{rent.penality.montant|number_format(0, '.', ' ')}}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endif %}
+            {% endfor  %}
+            </tbody>
+            <tfoot>
+            <tr>
+                <td class="no-border right fs-12" colspan="4">TOTAL</td>
+                <td class="tabletitle fs-12 right">
+                    {{ total | number_format(0, '.', ' ') }}
+                    {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+                </td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+    {# begining imprimer par et le  #}
+    <div>
+        <div>
+            <p style="text-align: right; font-size: 8px;font-weight: bold;"><b class="bold">imprimer par: </b> {{user.nom}} <b class="bold">le: </b> {{ "NOW"|format_datetime(pattern="dd MMMM y hh:mm:ss", locale='fr') }} </p>
+        </div>
+    </div>
+    {# end imprimer par et le #}
+    <p class="bottom" style="font-size: 10px;">
+        <b>VISA AGENCE </b><br>
+        {% if signPath is defined and signPath and signcheck == true %}
+            <img height="88" width="110" src="{{host ~ '/' ~ signPath}}"  class="opacity"/>
+        {% endif %}
+    </p>
+    <br>
+    <div>
+        <p style="font-size: 8px;">
+            <span style="text-decoration: underline;font-weight: bold;">CLAUSES DE RESERVE</span> :
+            <span>La présente quittance annule tous reçus remis à titre d’acompte, ne concerne que la période indiquée et ne présume pas du paiement des
+            quittances antérieures. Elle ne comporte pas renonciation aux droits et actions du propriétaire ni novation dont l’occupant puisse se prévaloir. En cas de révision
+            en cours, les versements quittancés le sont à titre provisionnel et en compte.</span>
+        </p>
+    </div>
+</div>
+
+{{ include('shared/printer/client/_pied.html.twig') }}

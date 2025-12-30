@@ -1,0 +1,89 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    <h2 style="font-size: 20px;">Bonjour {{ penality.invoice.contract.tenant.civilite ~ ' ' ~ penality.invoice.contract.tenant.nom }}<br></h2>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous informons que, en raison de votre non-respect des délais de paiement énoncés dans votre contrat de location, une pénalité sera appliquée.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous trouverez ici dessous les détails :</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom de l'agence : </span>{{ penality.invoice.contract.agency.nom }} </p>   
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">N° de contrat de bail : </span>{{ penality.invoice.contract.code }}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Intitulé : </span>{{ penality.libelle }}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Montant de la pénalité : </span>{{ penality.montant | number_format (0, ' ', ' ')}} {{ penality.invoice.contract.agency.country.monnaieCode }}</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Si vous avez déjà réglé votre loyer et cette pénalité, veuillez ignorer cet e-mail.</p>
+                                                                        ------------------------------------------
+                                                                            <a href="{{ host ~ path('download_printer_penality', {userKey: user.uuid, uuid: penality.uuid}) }}" style="display: flex; justify-content: center; align-items: center;">
+                                                                                <b style="margin-right: 15px;">Télécharger votre facture</b>
+                                                                                <img src='{{ host ~ asset('assets/error/img/download.png') }}' style="display: inline;" width="30" margin-top="5em"/>
+                                                                            </a>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous rappelons que le non-paiement de la pénalité peut entraîner des frais supplémentaires et des mesures de résiliation de votre contrat de location. Pour éviter cela, nous vous invitons à régler votre pénalité rapidement.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Veuillez noter que les informations relatives à votre contrat sont confidentielles et ne doivent pas être partagées avec des tiers non-autorisés.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Pour faciliter le paiement de votre loyer, nous vous invitons à utiliser notre application mobile ZenAPI. Cette application vous permet de régler votre loyer en ligne en quelques clics, en utilisant Mobile Money ou une carte Visa, Mastercard.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous remercions pour votre compréhension et votre coopération.</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %}

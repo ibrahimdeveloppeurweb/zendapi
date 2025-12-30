@@ -1,0 +1,12 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = payment.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    body
+{% endblock %}   

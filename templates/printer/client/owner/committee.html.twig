@@ -1,0 +1,54 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{title}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center">BIEN</td>
+                <td class="center">TAUX(%)</td>
+                <td class="center">TOTAL ATTENDU</td>
+                <td class="center">TOTAL RECOUVRÉ</td>
+                <td class="center">RESTE</td>
+                <td class="center">COMMISSION</td>
+                {# <td class="center">ECART</td> #}
+            </tr>
+            <tbody class="fs-12">
+                {% set totalA = 0 %}
+                {% set totalR = 0 %}
+                {% set totalRe = 0 %}
+                {% set totalC = 0 %}
+                {% set totalT = 0 %}
+                {% for item in committees %}
+                    <tr >
+                        <td class="left">{{ item.bien }}</td>
+                        <td class="center">{{ item.taux | number_format(0, ' ', ' ') }}</td>
+                        <td class="right">{{ item.totalAttendu | number_format(0, ' ', ' ') }}</td>
+                        <td class="right">{{ item.totalRecouvre | number_format(0, ' ', ' ') }}</td>
+                        <td class="right">{{ item.reste | number_format(0, ' ', ' ') }}</td>
+                        <td class="right">{{ item.commission | number_format(0, ' ', ' ') }}</td>
+                        {# <td class="center"></td> #}
+                    </tr>
+                    {% set totalA = totalA + item.totalAttendu %}
+                    {% set totalR = totalR + item.totalRecouvre %}
+                    {% set totalRe = totalRe + item.reste %}
+                    {% set totalC = totalC + item.commission %}
+                    {% set totalT = totalT + item.taux %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="tabletitle fs-12 center" colspan="2"><b>TOTAL</b></td>
+                    <td class="right">{{ totalA | number_format(0, ' ', ' ') }}</td>
+                    <td class="right">{{ totalR | number_format(0, ' ', ' ') }}</td>
+                    <td class="right">{{ totalRe | number_format(0, ' ', ' ') }}</td>
+                    <td class="right">{{ totalC | number_format(0, ' ', ' ') }}</td>
+                    {# <td></td> #}
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}   

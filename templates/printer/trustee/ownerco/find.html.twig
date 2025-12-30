@@ -1,0 +1,110 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+{# {% set code = mandate.code %} #}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="invoice-mid" style="margin-top:0px; padding:0px 0px 10px 0px;">
+        <h5 class="tabletitle" style="border-radius: 5px;">
+            {{title}}
+        </h5>
+    </div>
+
+    <div style="page-break-after: never;">
+        <p align="center" style="font-weight: bold; font-size: 15px;color: black;margin-bottom: 10px;">I - <span style="text-decoration: underline;">IDENTIFICATION DU COPROPRIETAIRE</span> </p>
+        <table style="border-collapse: collapse; margin-bottom: 10px;">
+            <tbody>
+                <tr>
+                    <td width="70px" height="70px">
+                    <div style="min-height: 100px;min-width: 300px;"><p>Type: <b>{{ ownerco.type }}</b></p>
+                    <p>Matricule: <b>{{ ownerco.code }}</b></p>
+                    <p>{{ownerco.type == "ENTREPRISE" ? "Sexe du responsable" : "Sexe" }}: <b>{{ ownerco.sexe }}</b></b></p>
+                    <p>{{ownerco.type == "ENTREPRISE" ? "Raison sociale" : "Nom & Prénoms" }}: <b>{{ ownerco.type == "ENTREPRISE" ? ownerco.nom : ownerco.civilite ~ ' ' ~ ownerco.nom }}</b></p>
+                    {% if ownerco.type == "ENTREPRISE" %}
+                        <p>Capital: <b>{{ ownerco.capital|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                        <p>Nom du responsable: <b>{{ ownerco.civilite }} {{ ownerco.nomResponsable }}</b></p>
+                    {% endif %}
+                    {% if ownerco.type == "PARTICULIER" %}
+                        <p>Syndic: <b>{{ ownerco.trustee.nom }}</b></p>
+                    {% endif %}
+                    <p>E-mail: <b>{{ ownerco.email }}</b></p>
+                    <p>Contact: <b>{{ ownerco.telephone }}</b></p>
+                    <p>autorisationNotif: <b>{{ ownerco.autorisationNotif }}</b></p>
+                    {% if ownerco.type == "ENTREPRISE" %}
+                        <p>N° Compte contribualbe: <b>{{ ownerco.ncc }}</b></p>
+                        <p>Téléphone du responsable: <b>{{ ownerco.telResponsable }}</b></p>
+                    {% endif %}
+                        </div>
+                    </td>
+                    <td width="70px" height="70px" padding="1em">
+                        <div style="min-height: 100px;min-width: 100px; margin-left: autopx;">
+                            <div style="border: dashed black; padding: 10px; display: inline-block;margin-left: 50px;">
+                                <div style="display: flex;" style="width:auto; justify-content:center; text-align: center">
+                                    {% if ownerco.photoSrc %}
+                                        <div>
+                                            <img src="{{ host ~ '/' ~ ownerco.photoSrc }}" alt="{{ ownerco.nom }}" style="width: 250px; border-radius: 10px;">
+
+                                        </div>
+                                    {% else %}
+                                        <p style="text-align: center;width: 155px;height: 155px;">{{ ownerco.type == "ENTREPRISE" ? "LE LOGO ICI" : "LA PHOTO ICI"}}</p>
+                                    {% endif %} 
+                                    
+                                </div>
+                            </div>
+                            <div style="width: 75%; height: 15px; display: block;"></div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p align="center" style="font-weight: bold; font-size: 15px;color: black;margin-bottom: 10px;">II - <span style="text-decoration: underline;">LIST DES LOTS</span> </p>
+
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td style="width: 1em;">N°</td>
+                    <td class="center">NOM</td>
+                    <td class="center">TYPE</td>
+                    <td class="center">NOMBRE DE PIECE</td>
+                    <td class="center">LOCALISATION</td>
+                    <td class="center">DIMENSIONS</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% for item in ownerco.homesCo %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{ i }}</td>
+                            <td class="center">{{item.nom}}</td>
+                            <td class="left">
+                                <ul style="text-align: left;list-style: none">
+                                    <li>Type: {{item.type}}</li>
+                                    <li>Categorie: {{item.categorie}}</li>
+                                </ul>
+                            </td>
+                            <td class="center">{{item.nbrPiece}}</td>
+                            <td class="center">{{item.trustee.quartier}} - {{item.trustee.commune}} - {{item.trustee.ville}}</td>
+                            <td class="left">
+                                <ul style="text-align: left;list-style: none">
+                                    <li>Superficie: {{item.superficie}} m<sup>2</sup></li>
+                                    <li>Hauteur: {{item.hauteur}} m<sup>2</sup></li>
+                                </ul>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                {# 
+                    <tfoot>
+                        <tr>
+                            <td colspan="7" class="no-border right">TOTAL</td>
+                            <td class="tabletitle fs-12 right bold"> </td>
+                        </tr>
+                    </tfoot> 
+                #}
+            </table>
+        </div>
+    </div>
+{% endblock %}

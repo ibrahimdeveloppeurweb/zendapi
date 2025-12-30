@@ -1,0 +1,165 @@
+
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{# {% set qrcode = qrcode is defined and qrcode ? qrcode : null %} #}
+{# {% set code = promotion.code %} #}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="border p-1 rounded" >
+        {# <div style="display: flex;">
+            <div>
+                <div style="border: dashed black; padding: 10px; display: inline-block;margin-left: 50px;">   
+                    <div style="display: flex;">
+                        {% if prospect.photoSrc %}
+                            <div>
+                                <img src="{{ host ~ '/' ~ prospect.photoSrc}}" alt="{{ prospect.nom }}" width="155px;" style="border-radius: 10px;">
+                            </div>
+                        {% else %}
+                        <p style="text-align: center;width: 155px;height: 155px;">
+                            LA PHOTO ICI
+                        </p>
+                        {% endif %}       
+                    </div>
+                </div>
+            </div>
+            <div style="float: right;margin-top: -25%;margin-right: 10%;" width="70px" height="70px">
+                <p>Référence : <b>{{prospect.code}}</b></p>
+                <p>Nom & Prénom : <b>{{prospect.civilite ~ ' ' ~ prospect.nom }}</b></p>
+                <p>Téléphone : <b>{{prospect.telephone}}</b></p>
+                <p>Email : <b>{{prospect.email}}</b></p>
+                <p>Date de naissance : <b>{{prospect.dateN|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+                <p>Nationnalité : <b>{{prospect.nationalite}}</b></p>
+            </div>
+        </div> #}
+        <table style="border-collapse: collapse; margin-bottom: 10px;">
+            <tbody>
+                <tr class="no-border">
+                    <td width="70px" height="70px" padding="1em" class="no-border">
+                        <div style="min-height: 100px;min-width: 100px; margin-left: autopx;">
+                            <div style="border: dashed black; padding: 10px; display: inline-block;margin-left: 50px;">
+                                <div style="display: flex;">
+                                    {% if prospect.photoSrc %}
+                                    <div>
+                                        <img src="{{ host ~ '/' ~ prospect.photoSrc}}" alt="{{ prospect.nom }}" width="155px;" style="border-radius: 10px;">
+                                    </div>
+                                    {% else %}
+                                    <p style="text-align: center;width: 155px;height: 155px;">
+                                        LA PHOTO ICI
+                                    </p> 
+                                    {% endif %}        
+                                </div>
+                            </div>
+                            <div style="width: 75%; height: 15px;"></div>
+                        </div>
+                    </td>
+                    <td width="70px" height="70px" class="no-border">
+                        <div style="min-height: 100px;min-width: 300px;">
+                            <p>Référence : <b>{{prospect.code}}</b></p>
+                            <p>Nom & Prénom : <b>{{prospect.civilite ~ ' ' ~ prospect.nom }}</b></p>
+                            <p>Téléphone : <b>{{prospect.telephone}}</b></p>
+                            <p>Email : <b>{{prospect.email}}</b></p>
+                            <p>Date de naissance : <b>{{prospect.dateN|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+                            <p>Nationnalité : <b>{{prospect.nationalite}}</b></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+  </div>
+  <br>
+  {# 2ème tableau #}
+  <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                {# <p>Pays de Residence : <b>{{prospect.paysResidence}}</b></p> #}
+                <p>profession : <b>{{prospect.profession ? prospect.profession : prospect.categorieP}}</b></p>
+                <p>Situation Matrimonial : <b>{{prospect.situation}}</b></p>
+                <p>Piece : <b>{{prospect.piece}}</b></p>
+                <p>Numero de piece : <b>{{prospect.numPiece}}</b></p>
+                <p>Pays de delivrance : <b>{{prospect.paysDeli}}</b></p>
+                <p>Date Expiration : <b>{{prospect.dateExpire|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+                {# <p>Boîte postal : <b>{{prospect.codePostal}}</b></p> #}
+            </div>
+            <div style="float: right;margin-top: -19%;margin-right: 8%;">
+                <p>Date de création : <b>{{prospect.createdAt|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+                <p>Créer par : <b>{{prospect.create}}</b></p>
+                <p>Date de modification : <b>{{prospect.updatedAt|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+                <p>Modifier par : <b>{{prospect.update}}</b></p>
+            </div>
+        </div>
+  </div>
+{% endblock %}
+{#  #}
+{# <p align="center" style="font-weight: bold; font-size: 15px;color: black;margin-bottom: 10px;">I - <span style="text-decoration: underline;">IDENTIFICATION DU LOCATAIRE</span> </p>
+    <table style="border-collapse: collapse; margin-bottom: 10px;">
+	<tbody>
+		<tr>
+            <td width="70px" height="70px">
+            <div style="min-height: 100px;min-width: 300px;"><p>Type: <b>{{ tenant.type }}</b></p>
+            <p>Matricule: <b>{{ tenant.code }}</b></p>
+            <p>{{tenant.type == "ENTREPRISE" ? "Sexe du responsable" : "Sexe" }}: <b>{{ tenant.sexe }}</b></b></p>
+            <p>{{tenant.type == "ENTREPRISE" ? "Raison sociale" : "Nom & Prénoms" }}: <b>{{ tenant.type == "ENTREPRISE" ? tenant.nom : tenant.civilite ~ ' ' ~ tenant.nom }}</b></p>
+            <p>{{tenant.type == "ENTREPRISE" ? "Date naissance du responsable" : "Né(e) le" }}: <b>{{ tenant.dateN|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></b></p>
+            <p>{{tenant.type == "ENTREPRISE" ? "Lieu naissance du responsable" : "Lieu de naissance" }}: <b>{{ tenant.lieuN }}</b></b></p>
+            <p>{{tenant.type == "ENTREPRISE" ? "Nationnalité du responsable" : "Nationnalité" }}: <b>{{ tenant.nationalite }}</b></b></p>
+            <p>{{tenant.type == "ENTREPRISE" ? "Siège social" : "Lieu de résidence" }}: <b>{{ tenant.domicile }}</b></b></p>
+            {% if tenant.type == "ENTREPRISE" %}
+                <p>Capital: <b>{{ tenant.capital|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Nom du responsable: <b>{{ tenant.civilite }} {{ tenant.nomResponsable }}</b></p>
+            {% endif %}
+            {% if tenant.type == "PARTICULIER" %}
+                <p>Nature de la pièce: <b>{{ tenant.naturePiece }}</b></p>
+                <p>Validité de la pièce: <b>{{ tenant.dateExpirePiece|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+                <p>Contact en cas d'urgence: <b>{{ tenant.nomUrgence }}</b></p>
+                <p>Numéro d'urgence: <b>{{ tenant.contactUrgence }}</b></p>
+                <p>Affinité partagée: <b>{{ tenant.affiniteUrgence }}</b></p>
+                <p>Date de d'emmission: <b>{{ tenant.dateEmission|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></p>
+            {% endif %}
+            <p>E-mail: <b>{{ tenant.email }}</b></p>
+            <p>Contact: <b>{{ tenant.telephone }}</b></p>
+            <p>Adresse postale: <b>{{ tenant.codePostal }}</b></p>
+            {% if tenant.type == "ENTREPRISE" %}
+                <p>N° Compte contribualbe: <b>{{ tenant.ncc }}</b></p>
+                <p>Téléphone du responsable: <b>{{ tenant.telResponsable }}</b></p>
+            {% endif %}
+                </div>
+            </td>
+            <td width="70px" height="70px" padding="1em">
+                
+                <div style="min-height: 100px;min-width: 100px; margin-left: autopx;">
+                    <div style="border: dashed black; padding: 10px; display: inline-block;margin-left: 50px;">
+                    
+                        <div style="display: flex;">
+                            {% if tenant.photoSrc %}
+                                <div>
+                                    <img src="{{ host ~ '/' ~ tenant.photoSrc}}" alt="{{ tenant.nom }}" width="155px;" style="border-radius: 10px;">
+                                </div>
+                            {% else %}
+                                <p style="text-align: center;width: 155px;height: 155px;">{{ tenant.type == "ENTREPRISE" ? "LE LOGO ICI" : "LA PHOTO ICI"}}</p>
+                            {% endif %}       
+                        </div>
+                    </div>
+                    <div style="width: 75%; height: 150px;"></div>
+                </div>
+            </td>
+		</tr>
+   </tbody>
+</table>
+
+{% if tenant.type == "PARTICULIER" %}
+<p align="center" style="font-weight: bold; font-size: 15px;color: black;margin-bottom: 10px;">II - <span style="text-decoration: underline;">PERSONNE A CONTACTER EN CAS D'URGENCE</span> </p>
+
+<table style="width: 44em; border-collapse: collapse;margin-bottom: 10px;">
+    <tr>
+        <td>
+            <p>Contact en cas d'urgence: <b>{{ tenant.nomUrgence }}</b></p>
+            <p>Numéro d'urgence: <b>{{ tenant.contactUrgence }}</b></p>
+            <p>Affinité partagée: <b>{{ tenant.affiniteUrgence }}</b></p>
+        </td>
+    <tr>
+</table> #}
+{#  #}

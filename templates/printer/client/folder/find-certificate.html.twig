@@ -1,0 +1,44 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} <div class="uppercase">{{title}}</div> {% endblock %}
+
+{% block body %}
+    <div class="card" style="margin-bottom: 20px;">
+        <div style="display: flex;">
+            <div>
+                <p>N° Dossier: <b>{{certificate.code}}</b></p>
+                <p>Client: <b>{{certificate.customer.nom}}</b></p>
+                <p>Forme juridique: <b>{{certificate.customer.type}}</b></p>
+                <p>Contact: <b>{{certificate.customer.telephone}}</b></p>
+                <p>Motif d'ouverture: <b>{{certificate.motif}}</b></p>
+            </div>
+            <div style="float: right;">
+                <p>N° Facture: <b>{{certificate.invoice.code}}</b></p>
+                <p>Libelle: <b>{{certificate.invoice.libelle}}</b></p>
+                <p>Type: <b>{{certificate.invoice.type}}</b></p>
+                <p>Etat: <b>{{certificate.invoice.etat}}</b></p>
+                <p>Montant: <b>{{certificate.invoice.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            </div>
+        </div>
+    </div>
+    <p style="margin-bottom: 15px;">
+        Je soussigné, Monsieur <b>{{certificate.invoice.agency.responsable}}</b>, Directeur Général de <b>{{certificate.invoice.agency.nom}}</b>, 
+        sise à <b>{{certificate.invoice.agency.ville}}</b> - <b>{{certificate.invoice.agency.commune}}</b> - <b>{{certificate.invoice.agency.quartier}}</b> - <b>{{certificate.invoice.agency.adresse}}</b>, 
+        Tel :  <b>{{certificate.invoice.agency.contact}}</b>,
+        Atteste, que <b>{{certificate.customer.civilite}} {{certificate.customer.nom}}</b> 
+        a réservé <b>la villa (type : basse ou duplex) n°...... de type (modèle)</b> 
+        dans notre opération immobilière dénommée sise à ...........................
+    </p>
+    <p style="margin-bottom: 20px;">
+        Depuis le <b>{{certificate.invoice.date|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>, 
+        le paiement intégral du prix de vente dudit logement qui s’élève à <b>{{certificate.invoice.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b> 
+        (<b>{{paye}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b>) hors frais de notaire,  a été effectué dans nos livres. 
+        En foi de quoi, la présente attestation de solde de tout compte, lui est délivrée, pour servir et valoir ce que de droit.
+    </p>
+    <div style="text-align:right;">
+        <p class="italic" style="font-family: Book Antiqua">Fait à {{ setting is defined and setting.country is defined ? setting.country.capital : null }}, le {{ "NOW"|format_datetime(pattern="dd MMMM Y", locale='fr') }}</p>
+        <p class="italic" style="font-family: Book Antiqua">Le Directeur Général:</p>
+    </div>
+{% endblock %}

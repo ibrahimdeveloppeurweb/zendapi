@@ -1,0 +1,169 @@
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = payment.code %}
+
+
+{% block body %}
+    {{ include('printer/client/payment-customer/printer/_entete.html.twig') }}
+   <div class="container" style="font-size: 10px !important;">
+        <table class="invoice-wrapper">
+            <tr style="border: hidden;">
+                <td style="border: hidden;">
+                    <div class="header-item header-item-one">
+                        <div><b>CLIENT:</div>
+                        <div><b class="bold">{{payment.invoice.folder.customer.nom}}</b></div>
+                        <div>{{payment.invoice.folder.customer.telephone}}</div>
+                    </div>
+                </td>
+                <td style="border: hidden">
+                    <div class="header-item header-item-two" style="background: #EFEFEF;text-align: center;padding: 10px;margin-left:100px">
+                        <span class="text"><b class="bold">REÇU DE PAIEMENT</b></span>
+                    </div>
+                </td>
+                <td style="border: hidden">
+                    <div class="header-item header-item-three" style="margin-left: 50%">
+                        <div><b class="bold">REÇU N°: </b> {{payment.code}}</div>
+                        <div>
+                            <span><b class="bold">FACTURE N°: </b>{{payment.invoice.code}}</span>
+                            <span>DATE: </b>{{payment.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</span>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+        <br/>
+        <br/>
+        <br/>
+        <table border-style: none; class="wrapper-container-table" class="">
+            <tr style="border: hidden;" class="table-header">
+                <td style="background: #EFEFEF; border: hidden;"class="bold">LIBELLE</td>
+                <td style="background: #EFEFEF; border: hidden;"></td>
+                {# <td style="background: #EFEFEF; border: hidden; text-align: right;padding: 15px 10px;"class="bold">TOTAL</td> #}
+                <td style="background: #EFEFEF; border: hidden; text-align: right;"class="bold">INTITULÉ</td>
+            </tr>
+            <tr style="border: hidden;">
+                <td style="border: hidden; width: 20%; font-size:9px;">
+                    <div class="content-items">
+                        <div>
+                            {% if payment.invoice.folder.motif == "PROPRIETAIRE" %}
+                                Vente du bien
+                            {% elseif payment.invoice.folder.motif == "LOT" %}
+                                Projet de lotissement
+                            {% elseif payment.invoice.folder.motif == "MAISON" and payment.invoice.folder.isSousPromotion == false %}
+                                Projet de promotion
+                            {% elseif payment.invoice.folder.motif == "MAISON" and payment.invoice.folder.isSousPromotion == true %}
+                                Projet de sous promotion
+                            {% endif %}
+                        </div>
+                        <div>Sous promotion</div>
+                        <div>
+                            {# {% if payment.invoice.folder.motif == "PROPRIETAIRE" %}
+                                Lot numéro
+                            {% else %}
+                                Ilot numéro
+                            {% endif %} #}
+                            ID du bien
+                        </div>
+                        <div>MONTANT TOTAL</div>
+                        <div><b class="bold">MONTANT PAYÉ</b></div>
+                        <div><b class="bold">MONTANT PAYÉ EN LETTRE</b></div>
+                        <div>Reste</div>
+                    </div>
+                </td>
+                {% if payment.invoice.folder.projet|length < 20  %}
+                <td style="border: hidden; width: 50%">
+                {% else %}
+                <td style="border: hidden;">
+                {% endif %}
+                    <div>
+                        <hr style="border-style: dotted; border-width: 1px; margin-top: 0.5em; margin-bottom: 0.5em;" />
+                    </div>
+                    <div>
+                        <hr style="border-style: dotted; border-width: 1px; margin-top: 0.5em; margin-bottom: 0.5em;" />
+                    </div>
+                    <div>
+                        <hr style="border-style: dotted; border-width: 1px; margin-top: 0.5em; margin-bottom: 0.5em;" />
+                    </div>
+                    <div>
+                        <hr style="border-style: dotted; border-width: 1px; margin-top: 0.5em; margin-bottom: 0.5em;" />
+                    </div>
+                    <div>
+                        <hr style="border-style: dotted; border-width: 1px; margin-top: 0.5em; margin-bottom: 0.5em;" />
+                    </div>
+                    <div>
+                        <hr style="border-style: dotted; border-width: 1px; margin-top: 0.5em; margin-bottom: 0.5em;" />
+                    </div>
+                    <div>
+                        <hr style="border-style: dotted; border-width: 1px; margin-top: 0.5em; margin-bottom: 0.5em;" />
+                    </div>
+                </td>
+                {% if payment.invoice.folder.projet|length < 20  %}
+                <td style="border: hidden; width: auto">
+                {% else %}
+                <td style="border: hidden; width: 60%">
+                {% endif %}
+                    <div class="content-items content-items-three" style="text-align: right;">
+                        <div>{{payment.invoice.folder.projet}} </div>
+                        <div>{{payment.invoice.folder.sousPromotion}} </div>
+                        <div>{{payment.invoice.folder.lot}} </div>
+                        <div>{{payment.invoice.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</div>
+                        <div><b class="bold"></b>{{payment.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></div>
+                        <div><b class="bold">{{payment.montant | lettre(0, 0)}}</b></div>
+                        <div><b class="bold">{{payment.invoice.impaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+        <br/>
+        <br/>
+        <table>
+            <tr>
+                <td style="text-align: right; font-size: 8px;"><b class="bold">Payé par:</b> {{payment.tiers}} <b class="bold">le: </b>{{payment.createdAt|format_datetime(pattern="dd MMMM Y à h:mm:ss", locale='fr')}}</td>
+            </tr>
+        </table>
+        <table border-style="none;">
+        <tr>
+            <td style="width: 25%;">
+                <div class="footer-items items-one" >
+                        <div class="one-mode">
+                            <h1 class="bold" style="font-size: 10px">MODE DE PAIEMENT</h1>
+                            {# <div style="font-size: 10px">Banque: UBA</div>
+                            <div style="font-size: 10px">No chèque ou virement: 123-456-7890</div> #}
+                            <div style="font-size: 8px">
+                                {{payment.mode == 'ESPECE' ? 'EN ' ~ 'ESPÈCE' : 'PAR ' ~ ((payment.mode == 'CHEQUE') ? 'CHÈQUE' : payment.mode)}}
+                            </div>
+                            <div style="font-size: 8px">
+                                {% if payment.mode == 'MOBILE MONEY' %} 
+                                    <b class="uppercase">Reférence: </b>{{payment.numero}}
+                                {% elseif payment.mode == 'CHEQUE' %}
+                                    <b class="uppercase">N° chèque: </b> {{payment.numero}}
+                                {% endif %}
+                                <br>
+                                {% if payment.mode == 'MOBILE MONEY' %}
+                                    <b class="uppercase">N° de paiement:</b> {{payment.source}}
+                                {% elseif payment.mode == 'CHEQUE' %}
+                                    <b class="uppercase">Source: </b> {{payment.source}}
+                                {% endif %}
+                            </div>
+                            
+                        </div>
+                        <div class="one-qr">
+                            {# <img src="./images/codeQR.png" alt=""> #}
+                            {% if config is defined and config %}
+                                {% if qrcode is defined and config.qrcode(qrcode) %}
+                                    <img src="{{ config.qrcode(qrcode) }}" height="40" width="40">
+                                    {# <img src="{{ config.qrcode(qrcode) }}"> #}
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                </div>
+            </td>
+            <td style="border: hidden">
+            <div class="footer-items items-two" style="font-size: 12px;padding: 70px; position:relative">
+                <span style="text-decoration: underline;float:left">CLIENT</span>  
+                <span style="text-decoration: underline;float:right">{{ agency.nom }}</span>  
+            </div>
+            </td>
+        </tr>
+        </table>
+    </div>
+{% endblock %}

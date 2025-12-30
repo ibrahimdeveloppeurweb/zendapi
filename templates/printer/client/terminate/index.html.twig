@@ -1,0 +1,54 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">LOCATAIRE</td>
+                <td class="center">LOCATIVE</td>
+                <td class="center">CONTRAT</td>
+                <td class="center" style="width: 4em;">ETAT</td>
+                <td class="center">SOLDE</td>
+                <td class="center">CAUTION</td>
+                <td class="center">A RESERVER</td>  
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set totalRetourne = 0 %}
+                {% set totalDeduire = 0 %}
+                {% set totalMontant = 0 %}
+                {% for item in terminates %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.contract.tenant.searchableTitle}}</td>
+                        <td class="left">Port {{item.contract.rental.libelle}}</td>
+                        <td class="left">{{item.contract.libelle}}</td>
+                        <td class="left">{{item.etat}}</td>
+                        <td class="right">{{item.montantRetour|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.montantDeduire|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set totalRetourne = totalRetourne + item.montantRetour %}
+                    {% set totalDeduire = totalDeduire + item.montantDeduire %}
+                    {% set totalMontant = totalMontant + item.montant %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="6" class="no-border right">TOTAL</td>
+                    <td class="tabletitle right bold" style="font-size: 13px;">{{totalRetourne|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td class="tabletitle right bold" style="font-size: 13px;">{{totalDeduire|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td class="tabletitle right bold" style="font-size: 13px;">{{totalMontant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

@@ -1,0 +1,47 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{# {% set qrcode = qrcode is defined and qrcode ? qrcode : null %} #}
+{% set code = infrastructure.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    {# 
+    <div style="display: flex;">
+        {% if trustee.photoSrc %}
+            <div>
+                <img src="{{ host ~ '/' ~ trustee.photoSrc}}" alt="{{ trustee.nom }}" width="155px;" style="border-radius: 10px;">
+            </div>
+        {% else %}
+            <p>LA PHOTO ICI</p>
+        {% endif %}       
+    </div> 
+    #}
+
+    <h2>Identification de l'infrastructure</h2>
+    <hr>
+    <br>
+    
+    <div class="box">
+        <div class="leftbox">
+            <p>Nom: <b>{{ infrastructure.nom }}</b></p>
+            <p>Pays: <b>{{ infrastructure.trustee.pays.nom }}</b></p>
+            <p>Localisation: <b>{{ infrastructure.trustee.quartier }} - {{ infrastructure.trustee.commune }} - {{ infrastructure.trustee.ville }}</b></p>
+            <p>Superficie: <b>{{ infrastructure.superficie }} m<sup>2</sup></b></p>
+            <p>Hauteur: <b>{{ infrastructure.superficie }} m<sup>2</sup></b></p>
+            <p>Etat: <b>{{ infrastructure.etat }}</b></p>
+        </div>
+        
+        <div class="rightbox">
+            <p>Code: <b>{{ infrastructure.code }}</b></p>
+            <p>Agence: <b>{{ infrastructure.trustee.agency.nom }}</b></p>
+            <p>Syndic: <b>{{ infrastructure.trustee.nom }}</b></p>
+            <p>Créer le: <b>{{ infrastructure.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ infrastructure.createBy.nom }} {{ infrastructure.createBy.prenom }}</b></p>
+            <p>Modifier le: <b>{{ infrastructure.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ infrastructure.update }}</b></p>
+        </div>
+    </div>
+{% endblock %}   

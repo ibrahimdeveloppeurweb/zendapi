@@ -1,0 +1,36 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">CODE</td>
+                <td class="center" style="width: 25em;">LIBELLÉ</td>
+                <td class="center">CONDITIONNEMENT</td>
+                <td class="center">PRIX</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set total = 0 %}
+                {% for item in products %}
+                    <tr>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left" style="width: 25em;">{{item.libelle}}</td>
+                        <td class="left">{{item.conditionnement}}</td>
+                        <td class="right">{{item.prix|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set total = total + item.prix %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

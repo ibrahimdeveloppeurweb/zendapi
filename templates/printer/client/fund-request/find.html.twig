@@ -1,0 +1,24 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = fund.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="margin-top: 50px">
+        <p>Référence : <b>{{ fund.code }}</b></p>
+        <p>Trésorerie : <b>{{ fund.treasury.nom }}</b></p>
+        <p>Demandeur : <b>{{ fund.code }}</b></p>
+        <p>Date : <b>{{ fund.date|date("d/m/Y") }}</b></p>
+        <p>Etat : <b>{{ fund.etat }}</b></p>
+        <p>Status : <b>{{ fund.status }}</b></p>
+        <p>Motif : <b>{{ fund.motif }}</b></p>
+        <p>Montant : <b>{{ fund.montant|number_format(0, ' ', ' ') }}</b></p>
+        <p>Decaissé : <b>{{ fund.montantD|number_format(0, ' ', ' ') }}</b></p>
+        <p>Crée le : <b>{{ fund.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ fund.create }}</b> </p>
+        <p>Modifié le : <b>{{ fund.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ fund.update }}</b> </p>
+    </div>
+{% endblock %}   

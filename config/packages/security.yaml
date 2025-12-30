@@ -1,0 +1,53 @@
+security:
+    encoders:
+        App\Entity\Admin\User:
+            algorithm: bcrypt
+    providers:
+        userDB:
+            id: App\Security\UserDBProvider
+    firewalls:
+        main:
+            access_denied_handler: App\Security\Handler\AccessDeniedHandler
+            pattern: ^/private
+            guard:
+                authenticators:
+                    - App\Security\JwtTokenAuthenticator
+
+        api_login:
+            pattern:  ^/api/login
+            stateless: true
+            anonymous: true
+
+        api_logout:
+            pattern:  ^/api/logout
+            stateless: true
+            anonymous: true
+
+        api_forgot:
+            pattern:  ^/api/forgot
+            stateless: true
+            anonymous: true
+
+        refresh_token:
+            pattern:  ^/api/token/refresh
+            stateless: true
+            anonymous: true
+
+        api:
+            pattern:   ^/api
+            stateless: true
+            guard:
+                authenticators:
+                    - lexik_jwt_authentication.jwt_token_authenticator
+
+    access_control:
+        - { path: ^/printer, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/private, allow_if: "user.getRoles() and user.getRoles()[0] in ['ROLE_USER_ADMIN', 'ROLE_USER_AGENCY', 'ROLE_USER_OWNER', 'ROLE_USER_TENANT', 'ROLE_USER_CUSTOMER']
+          and user.isAuthorized(request.getPathInfo())"}
+        - { path: ^/private/tenant, allow_if: "user.getRoles()[0] == 'ROLE_USER_TENANT'" }
+        - { path: ^/private/customer, allow_if: "user.getRoles()[0] == 'ROLE_USER_CUSTOMER'" }
+        - { path: ^/private/owner, allow_if: "user.getRoles()[0] == 'ROLE_USER_OWNER'" }
+        - { path: ^/private/agency, allow_if: "user.getRoles()[0] == 'ROLE_USER_AGENCY'" }
+        - { path: ^/private/admin, allow_if: "user.getRoles()[0] == 'ROLE_USER_ADMIN'" }
+        - { path: '^/', roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        # - { path: '^/', roles: IS_AUTHENTICATED_ANONYMOUSLY, requires_channel: '%env(SECURE_SCHEME)%' }

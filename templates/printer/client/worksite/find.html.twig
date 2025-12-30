@@ -1,0 +1,253 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{# {% set qrcode = null %} #}
+{% set code = null %}
+{% set date = null %}
+{% set num = '' %}
+
+{% block body %}
+  {# Informations générales #}
+  <div class="card-rounded-4" style="margin-top: 10px; margin-bottom: 10px;">
+    <div class="mb-1" style="text-align:center;">
+      <b>{{ dqe.lot ? dqe.lot.designation : "N/A" }}</b>
+    </div>
+    <div class="mb-1">Numéro de marché:
+      <b>
+        {% if dqe.lot %}
+          {{ dqe.lot.numero }}
+        {% else %}
+          N/A
+        {% endif %}
+      </b>
+    </div>
+    <div class="mb-1">Libellé:
+      <b>{{ dqe.libelle ? dqe.libelle : "N/A" }}</b>
+    </div>
+    <div class="mb-1">Type:
+      <b>
+      {% if dqe.type and dqe.type == 'ENTREPRISE_TRAVAUX' %}
+        EXECUTION
+      {% endif %}
+      {% if dqe.type and dqe.type == 'MISSION_CONTROLE' %}
+        MISSION
+      {% endif %}
+      {% if dqe.type and dqe.type == 'BUREAU_ETUDE' %}
+        ETUDE
+      {% endif %}
+      </b>
+    </div>
+    <div class="mb-1">
+      <span>Créer le:
+        <b>{{ dqe.createdAt|date("d/m/Y") }}</b>
+      </span>
+      <span>Par:
+        <b>{{ dqe.create }}</b>
+      </span>
+    </div>
+    <div>
+      <span>Modifier le:
+        <b>{{ dqe.updatedAt|date("d/m/Y") }}</b>
+      </span>
+      <span>Par:
+        <b>{{ dqe.update }}</b>
+      </span>
+    </div>
+  </div>
+
+  {# Lignes du devis quantitatif estimatif #}
+  <div>
+    {# <div class="separator" style="margin-top: 10px;">
+      {% if dqe.type == 'BUREAU_ETUDE' %}{% endif %}
+
+      {% if dqe.type == 'MISSION_CONTROLE' %}
+        ENTREPRISE:
+        {% if dqe.lot %}
+          {% if dqe.lot.contratMission %}
+            {% if dqe.lot.contratMission.typeAttributaire == 'UNIQUE' %}
+              {{ dqe.lot.contratMission.tiers[0].nom }}
+            {% endif %}
+            {% if dqe.lot.contratMission.typeAttributaire == 'GROUPEMENT' %}
+              <span>Chef de fil :
+                {{ dqe.lot.contratMission.chef.nom }}</span>
+              <br>
+              {% for t in dqe.lot.contratMission.tiers %}
+                <span>{{ t.nom }}</span>
+                <br>
+              {% endfor %}
+            {% endif %}
+          {% else %}
+            N/A
+          {% endif %}
+        {% else %}
+          N/A
+        {% endif %}
+      {% endif %}
+
+      {% if dqe.type == 'ENTREPRISE_TRAVAUX' %}
+        ENTREPRISE:
+        {% if dqe.lot %}
+          {% if dqe.lot.contratTravaux %}
+            {% if dqe.lot.contratTravaux.typeAttributaire == 'UNIQUE' %}
+              {{ dqe.lot.contratTravaux.tiers[0].nom }}
+            {% endif %}
+            {% if dqe.lot.contratTravaux.typeAttributaire == 'GROUPEMENT' %}
+              <span>Chef de fil :
+                {{ dqe.lot.contratTravaux.chef.nom }}</span>
+              <br>
+              {% for t in dqe.lot.contratTravaux.tiers %}
+                <span>{{ t.nom }}</span>
+                <br>
+              {% endfor %}
+            {% endif %}
+          {% else %}
+            N/A
+          {% endif %}
+        {% else %}
+          N/A
+        {% endif %}
+      {% endif %}
+    </div> #}
+
+    <div id="table" style="text-align: justify; margin-top: 30px">
+      <table>
+        <thead class="thead-bordered thead-light">
+          <tr style="font-size: 10px">
+            <th>N° DE PRIX</th>
+            <th>DESIGNATION</th>
+            <th>U</th>
+            <th>QTÉ</th>
+            <th>P.U. HT (F CFA)</th>
+            <th>MONTANT (F CFA)</th>
+          </tr>
+        </thead>
+        <tbody class="fs-12">
+          {% set currentSection = null %}
+          {% set sectionTotal = 0 %}
+          {% for option in dqe.options %}
+            {# SECTIONS BLOCK #}
+            {% if option.isParent == true and option.isFils == false %}
+              {# SECTION RECAP #}
+              {% if currentSection is not null %}
+                <tr style="background-color: #ddd">
+                  <td colspan="5" style="text-align: center">SOUS TOTAL {{currentSection}}</td>
+                  <td style="text-align: right">{{sectionTotal | number_format(0, ' ', ' ')}}</td>
+                </tr>
+                {% set sectionTotal = 0 %}
+              {% endif %}
+              {% set currentSection = option.libelle %}
+              {% set sectionTotal = option.total %}
+              {# END SECTION RECAP #}
+              <tr style="background-color: #ddd">
+                <td style="text-align: left">
+                  <span style="font-weight: bold;">{{option.code}}</span>
+                </td>
+                <td>{{option.libelle}}</td>
+                <td style="text-align: center">{{option.unite}}</td>
+                <td style="text-align: center">{{option.quantite}}</td>
+                <td style="text-align: right">{{option.prix | number_format(0, ' ', ' ')}}</td>
+                <td style="text-align: right">{{option.total | number_format(0, ' ', ' ')}}</td>
+              </tr>
+            {% endif %}
+            {# END SECTIONS BLOCK #}
+
+            {# SUB SECTIONS BLOCK #}
+            {% if option.isParent == true and option.isFils == true %}
+              <tr style="background-color: #eee">
+                <td style="text-align: left">
+                  <span style="font-weight: bold; margin-left: 5px;">{{option.code}}</span>
+                </td>
+                <td>{{option.libelle}}</td>
+                <td style="text-align: center">{{option.unite}}</td>
+                <td style="text-align: center">{{option.quantite}}</td>
+                <td style="text-align: right">{{option.prix | number_format(0, ' ', ' ')}}</td>
+                <td style="text-align: right">{{option.total | number_format(0, ' ', ' ')}}</td>
+              </tr>
+            {# {% set sectionTotal = sectionTotal + option.total %} #}
+            {% endif %}
+            {# END SUB SECTION BLOCK #}
+
+            {# CHILDREN BLOCK #}
+            {% if option.isParent == false and option.isFils == true %}
+              <tr>
+                <td style="text-align: left">
+                  <span style="margin-left: 10px;">{{option.code}}</span>
+                </td>
+                <td>{{option.libelle}}</td>
+                <td style="text-align: center">{{option.unite}}</td>
+                <td style="text-align: center">{{option.quantite}}</td>
+                <td style="text-align: right">{{option.prix | number_format(0, ' ', ' ')}}</td>
+                <td style="text-align: right">{{option.total | number_format(0, ' ', ' ')}}</td>
+              </tr>
+            {# {% set sectionTotal = sectionTotal + option.total %} #}
+            {% endif %}
+            {# END CHILDREN BLOCK #}
+          {% endfor %}
+          {# SECTION RECAP #}
+          {% if currentSection is not null %}
+            <tr style="background-color: #ddd">
+              <td colspan="5" style="text-align: center">SOUS TOTAL {{currentSection}}</td>
+              <td style="text-align: right">{{sectionTotal | number_format(0, ' ', ' ')}}</td>
+            </tr>
+          {% endif %}
+          {# END SECTION RECAP #}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {# Recapitulatif #}
+  <div>
+    <div id="table" style="text-align: justify; margin-top: 180px">
+      <table>
+        <tbody class="fs-12">
+          <tr>
+            <td colspan="3" style="text-align:center; font-weight: bold; text-decoration: underline;">RECAPITULATIF</td>
+          </tr>
+          {% for section in dqe.recap.recap %}
+            <tr>
+              <td style="font-weight: bold">
+                {{section.code}} : {{section.designation}}
+              </td>
+              <td style="text-align: right">
+                {{section.total | number_format(0, ' ', ' ')}}
+              </td>
+              <td style="text-align: center">
+                {% if section.total and section.total > 0 %}
+                  {{ ((section.total * 100) / dqe.recap.total) | number_format(2) }}%
+                {% else %}
+                  {{ 0 }}%
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot style="background-color: #aaa">
+          <tr>
+            <td>MONTANT TOTAL HORS TVA</td>
+            <td colspan="2" style="text-align: center">{{ dqe.recap.total | number_format(0, ' ', ' ')}}</td>
+          </tr> 
+          {# {% if dqe.rabais %}
+            {% for item in dqe.rabais %}
+              <tr>
+                <td>{{item.libelle}} ({{ item.taux }}%)</td>
+                <td colspan="2" style="text-align: center">-{{ item.montant | number_format(0, ' ', ' ')}}</td>
+              </tr>
+            {% endfor %}
+          {% endif %} #}
+          <tr>
+            <td>TVA 18%</td>
+            <td colspan="2" style="text-align: center">{{ (dqe.recap.total * 0.18) | number_format(0, ' ', ' ')}}</td>
+          </tr>
+          <tr>
+            <td>TOTAL GENERAL TTC</td>
+            <td colspan="2" style="text-align: center">{{ (dqe.recap.total + (dqe.recap.total * 0.18)) | number_format(0, ' ', ' ')}}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div style="margin-top: 10px; font-size: 12px;">
+        Soit {{ dqe.totalEnLettre | upper }}
+      </div>
+    </div>
+  </div>
+{% endblock %}

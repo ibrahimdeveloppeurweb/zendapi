@@ -1,0 +1,17 @@
+{% extends "shared/printer/client/rent_layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+
+    {% for item in 0..1 %}
+        {% if loop.last %}
+            <hr style="border: dashed; color: #ccc; margin: 15px 0;">
+            {{ include('shared/printer/client/_entete.html.twig') }}
+        {% endif %}
+        {{ include('printer/client/rent/_find.html.twig') }}
+    {% endfor %}
+    
+{% endblock %}

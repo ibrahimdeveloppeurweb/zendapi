@@ -1,0 +1,161 @@
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = payment.code %}
+{# {% set contract = payment.invoice.contract ? payment.invoice.contract : payment.invoice.short %} #}
+
+{# essai reçu 2 #}
+{{ include('printer/client/payment/receipt2paiement/_entete.html.twig') }}
+<div style="font-size: 13px; background-color: #EFEFEF; width: 25%; margin-left: 35%; padding: 1em;">
+    <div class="center">
+        <span>
+            <b style="font-size: 14px;">{{ title }}</b>
+        </span>
+    </div>
+</div>
+<div class="box-auto" style="font-size: 10px;">
+    <div class="leftbox">
+        <p class="uppercase"><b>CLIENT: </b>{{folder.customer.civilite}} {{folder.customer.nom}}</p>
+        {# <p class="uppercase"><b>BIEN: </b>{{contract.rental.house.nom}}</p>
+        <p class="uppercase"><b>LOCATIVE: </b>{{contract.rental.porte}}</p> #}
+    </div>
+    <div class="rightbox right">
+        <p class="uppercase"><b>REFERENCE: </b>{{ payment.code }}</p>
+        <p class="uppercase"><b>REFERENCE DOSSIER: </b>{{ folder.code }}</p>
+        <p class="uppercase"><b>DATE DE PAIEMENT: </b>{{ payment.date|date("d/m/Y")}}</p>
+    </div>
+</div>
+<div style="height:50px;"></div>
+{# tableau debut #}
+    {# <div class="border p-1">
+      <div style="display: flex;">
+            <div>
+                <p>LIBELLÉ : <b></b>{{payment.invoice.libelle}}</p>
+                <p>MONTANT : <b>{{payment.invoice.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>PAYÉ : <b>{{payment.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                    {% if payment.invoice.etat == 'SOLDE'  %}
+                        <div><p>RESTE : <b><b class="bold" style="font-size:15px; color: red; text-align: right; text-transform: uppercase; font-style: italic;"> SOLDÉ </b></div></p>
+                    {% else  %}
+                        {% if payment.invoice.type == 'ENTREE' %}
+                            <p>RESTE : <b><b class="bold">{{payment.invoice.impaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                        {% else %}
+                            <p>RESTE : <b><b class="bold">{{ ((contract.loyer + contract.charge) - payment.montant) | number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                        {% endif %}
+                    {% endif  %}
+            </div>
+            <div style="float:right;">
+                <p>Réference : <b></b>{% if payment.mode == 'MOBILE MONEY' %}, <b class="uppercase">Reférence: {{payment.numero}}</b>, {% elseif payment.mode == 'CHEQUE' %}<b class="uppercase">N° chèque: {{payment.numero}} </b> {% endif %}</p>
+                <p>Mode : <b></b>{{payment.mode == 'ESPECE' ? 'EN ' ~ payment.mode : 'PAR ' ~ payment.mode}}</p>
+                <p>Numéro : <b></b>{% if payment.mode == 'MOBILE MONEY' %}, <b class="uppercase">N° de paiement: {{payment.source}}</b> {% elseif payment.mode == 'CHEQUE' %}<b class="uppercase">Source: {{payment.source}} </b> {% endif %}</p>
+            </div>
+      </div>-
+  </div> #}
+  {# tableau essai debut  #}
+<div style=" border: 1px solid #000; padding: 3px;border-radius: 1px; width: auto;">
+    <table style="font-size: 12px;" >
+        <tr>
+            <td style="width:50%;border: inherit;"><p>LIBELLÉ : <b></b>{{payment.invoice.libelle}}</p></td>
+            {# <td style="width:30%;border: inherit;"></td> #}
+            <td style="width:50%;border: inherit;">
+                <p>REFERENCE :
+                    {% if payment.mode == 'MOBILE MONEY' %} 
+                        <b class="uppercase">{{payment.numero}}</b>,
+                    {% elseif payment.mode == 'CHEQUE' %}
+                        <b>chèque {{payment.numero}} </b> 
+                    {% endif %}
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td style="width:50%;border: inherit;"><p>MONTANT : <b>{{payment.invoice.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p></td>
+            {# <td style="width:30%;border: inherit;"></td> #}
+            {# <td style="width:30%;border: inherit;"><p>Mode : <b></b>{{payment.mode == 'ESPECE' ? 'EN ' ~ payment.mode : 'PAR ' ~ payment.mode}}</p></td> #}
+            <td style="width:50%;border: inherit;"><p>MODE DE PAIEMENT : <b></b>{{payment.mode == 'ESPECE' ? 'EN ' ~ payment.mode : payment.mode}}</p></td>
+        </tr>
+        <tr>
+            <td style="width:50%;border: inherit;">
+                <p>
+                    PAYÉ : <b>{{payment.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b>
+                    {% if payment.etat != "VALIDE" %}
+                        <span style="color: red; font-style: italic;">(Paiement en attente de validation)</span>
+                    {% endif %}
+                </p>
+            </td>
+            {# <td style="width:30%;border: inherit;"></td> #}
+            <td style="width:50%;border: inherit;">
+                <p>N° DE PAIEMENT:
+                {% if payment.mode == 'MOBILE MONEY' %}
+                    <b class="uppercase"> {{payment.source}}</b> {# numero de paiement#}  
+                {% elseif payment.mode == 'CHEQUE' %}
+                    <b class="uppercase">{{payment.source}} </b> {# source de paiement#}               
+                {% endif %}
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <td style="width:50%;border: inherit;">
+                {% if payment.invoice.etat == 'SOLDE'  %}
+                            <div><p>RESTE : <b><b class="bold" style="font-size:15px; color: red; text-align: right; text-transform: uppercase; font-style: italic;"> SOLDÉ </b></div></p>
+                {% else  %}                        
+                    <p>RESTE : <b><b class="bold">{{ (folder.invoice.impaye) | number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                {% endif  %}
+            </td>
+            {# <td style="width:30%;border: inherit;"></td> #}
+            <td style="width:50%;border: inherit;"></td>
+        </tr>
+    </table>
+</div>
+  {# tableau essai fin #}
+{# tableau fin #}
+<br>
+<table>
+    <tr>
+        <td style="text-align: right; font-size: 8px;"><b class="bold">imprimer par: </b> {{user.nom}} <b class="bold">le: </b> {{ "NOW"|format_datetime(pattern="dd MMMM y hh:mm:ss", locale='fr') }} </td>
+        {# <td style="text-align: right; font-size: 8px;"><b class="bold">imprimer par: </b> {{user.nom}} <b class="bold">le: </b> {{payment.createdAt|format_datetime(pattern="dd MMMM Y à h:mm:ss", locale='fr')}}</td> #}
+    </tr>
+</table>
+{# NB & Visa agence #}
+<table border-style="none;">
+    <tr>
+        <td style="width: 25%;">
+            <div class="footer-items items-one" >
+                <div class="one-mode">
+                    <b>VISA AGENCE </b><br>
+                    {% if signPath is defined and signPath and signcheck == true  %}
+                        <img height="88" width="110" src="{{host ~ '/' ~ signPath}}"  class="opacity"/>
+                    {% endif %}
+                    <br>
+                    <br>
+                    <div style="font-size: 8px">
+                        {# {{payment.mode == 'ESPECE' ? 'EN ' ~ 'ESPÈCE' : 'PAR ' ~ ((payment.mode == 'CHEQUE') ? 'CHÈQUE' : payment.mode)}} #}
+                    </div>
+                    <div style="font-size: 8px">
+                        {# {% if payment.mode == 'MOBILE MONEY' %} 
+                            <b class="uppercase">Reférence: </b>{{payment.numero}}
+                        {% elseif payment.mode == 'CHEQUE' %}
+                            <b class="uppercase">N° chèque: </b> {{payment.numero}}
+                        {% endif %}
+                        <br>
+                        {% if payment.mode == 'MOBILE MONEY' %}
+                            <b class="uppercase">N° de paiement:</b> {{payment.source}}
+                        {% elseif payment.mode == 'CHEQUE' %}
+                            <b class="uppercase">Source: </b> {{payment.source}}
+                        {% endif %} #}
+                    </div>
+                </div>
+                <div class="one-qr">
+                </div>
+            </div>
+        </td>
+        <td style="border: hidden">
+            {# <div class="footer-items items-two" style="font-size: 12px;">
+                <b class="bold">NB : </b>Un locataire ne peut déménager avant:<br />
+                1 - Qu'il n'ait présenté son courrier de départ.<br />
+                2 - Qu'il n'ait fait faire toutes les réparations locatives à sa
+                charge avant l'état des lieux de sortie.<br />
+                3 - Qu'il n'ait présenté à l'agence une copie du reçu de ses
+                dernières consommations d'eau et d'électricité.
+            </div> #}
+        </td>
+    </tr>
+</table>
+<br>
+{{ include('printer/client/payment-customer/printer/receipt2paiement/_pied.html.twig') }}

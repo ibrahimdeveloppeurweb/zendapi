@@ -1,0 +1,94 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    <h2 style="font-size: 20px;">Bonjour {{ user.civilite ~ ' ' ~ user.nom }}<br></h2>
+                                                                    {# <h2 style="font-size: 20px;">Bonjour[Nom utilisateur]<br></h2> #}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous avez une nouvelle activité sur le compte de {{ prospect.civilite ~ ' ' ~ prospect.nom }} {{ '&#128276;' }}{{ '&#128276;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous trouverez ci-dessous un récapitulatif de l'activité que vous avez ajoutée : </p>
+                                                                        ------------------------------------------
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom du prospect : [Nom du prospect] </span> </p>   #}
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom du prospect : {{ prospect.civilite ~ ' ' ~ prospect.nom }} </span> </p>  
+                                                                        
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Type d'activité : [Type d'activité, par exemple : Réunion, Appel téléphonique, Visite sur site, etc.] </span> </p> #}
+                                                                        
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Date : [Date de l'activité] </span>  </p> #}
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Date : {{| date("d/m/Y")}} au {{ | date("d/m/Y") }} </span>  </p> #}
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Date : {{activité.createdAt| date("d/m/Y")}} </span>  </p>
+                                                                        {# Du {{| date("d/m/Y")}} au {{ | date("d/m/Y") }} #}
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Description : [Description brève de l'activité] </span> </p> #}
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Description : {{ activité.description }} </span> </p>
+                                                                        
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Votre contribution est précieuse, car elle permet de documenter et de suivre les interactions clés avec [Nom du Prospect] {{ '&#10024;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Cela aide à mieux comprendre l'évolution de cette opportunité et à collaborer efficacement avec d'autres utilisateurs et abonnés.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Si vous avez d'autres activités à ajouter ou si vous avez des questions concernant la gestion des activités liées à [Nom du Prospect], n'hésitez pas à explorer davantage votre CRM {{ '&#10069;&#10069;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes là pour vous aider à optimiser votre expérience {{ '&#10069;&#10069;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous remercions pour votre engagement et votre implication dans notre communauté. Vos actions contribuent à renforcer notre base de connaissances et à faciliter la collaboration {{ '&#10024;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous prions de bien vouloir vous connecter a votre CRM afin de suivre la gestion commercial {{ '&#10069;&#10069;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Cordialement {{ '&#128522;&#128522;&#128522;' }},</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %}

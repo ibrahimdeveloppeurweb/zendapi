@@ -1,0 +1,335 @@
+<?php
+
+namespace App\Repository\Client;
+
+use App\Utils\TypeVariable;
+use App\Entity\Admin\Agency;
+use App\Entity\Client\Treasury;
+use App\Entity\Client\PaymentRepayment;
+use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+
+/**
+ * @method PaymentRepayment|null find($id, $lockMode = null, $lockVersion = null)
+ * @method PaymentRepayment|null findOneBy(array $criteria, array $orderBy = null)
+ * @method PaymentRepayment[]    findAll()
+ * @method PaymentRepayment[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ */
+class PaymentRepaymentRepository extends ServiceEntityRepository
+{
+    /** @var TypeVariable $type */
+    private $type;
+    public function __construct(ManagerRegistry $registry, TypeVariable $type)
+    {
+        $this->type = $type;
+        parent::__construct($registry, PaymentRepayment::class);
+    }
+
+    /**
+    * @return float Returns an number of PaymentRepayment objects
+    */
+    public function findBySum($day, $agency, $compte)
+    {
+        $query = $this->agency($agency)->select('SUM(p.montant) as montant');
+        $query = $query
+            ->join('p.day', 'd')
+            ->andWhere('d.id = :uuid')
+            ->setParameter('uuid', $day->getId())
+        ;
+        if(isset($compte) && $compte){
+            $query = $query
+                ->andWhere('p.compte = :compte')
+                ->setParameter('compte', $compte)
+                ->andWhere('p.etat = :etat')
+                ->setParameter('etat', PaymentRepayment::ETAT['VALIDE'])
+                ->andWhere('p.status = :status')
+                ->setParameter('status', PaymentRepayment::STATUS['CONFIRMER'])
+            ;
+        }
+
+        $query = $query->andWhere('p.skipped = :skipped')
+            ->setParameter('skipped', false);
+        return (float)$query->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Somme ou nombre de paiement de reversement effectue dans une caisse ou non
+     * @param \DateTime|null $dateDeb
+     * @param \DateTime|null $dateFin
+     * @param Treasury|null $treasury
+     * @param Agency $agency
+     * @param string $operation
+     * @return float
+     */
+    public function findBoardTreasury(?\DateTime $dateDeb, ?\DateTime $dateFin, ?Treasury $treasury, Agency $agency, string $operation)
+    {
+        if ($operation === 'SUM') {
+            $query = $this->agency($agency)->select('SUM(p.montant) as montant');
+        }
+        if ($operation === 'COUNT') {
+            $query = $this->agency($agency)->select('COUNT(p.uuid)');
+        }
+        if(isset($treasury) && $treasury ){
+            $query = $query
+                ->join('p.treasury', 't')
+                ->andWhere('t.id = :uuid')
+                ->setParameter('uuid', $treasury->getId())
+            ;
+        }
+        if(isset($dateDeb) && $dateDeb){
+            $query = $query
+                ->andWhere('p.date >= :dateD')
+                ->setParameter('dateD', $dateDeb)
+            ;
+        }
+        if(isset($dateFin) && $dateFin){
+            $query = $query
+                ->andWhere('p.date <= :dateF')
+                ->setParameter('dateF', $dateFin)
+            ;
+        }
+        $query = $query
+            ->andWhere('p.etat = :etat')
+            ->setParameter('etat', PaymentRepayment::ETAT['VALIDE'])
+            ->andWhere('p.status = :status')
+            ->setParameter('status', PaymentRepayment::STATUS['CONFIRMER'])
+        ;
+
+        return (float)$query->getQuery()->getSingleScalarResult();
+    }
+    
+    /**
+    * @return PaymentRepayment[] Returns an array of PaymentRepayment objects
+    */
+    public function findByOnwer($owner)
+    {
+        $query = $this->createQueryBuilder('p');
+
+        if(isset($owner) && $owner){
+            $query = $query
+                ->join('p.invoice', 'I')
+                ->join('I.repayment', 'R')
+                ->join('R.owner', 'O')
+                ->andWhere('O.id = :uuid')
+                ->setParameter('uuid', $owner->getId())
+            ;
+        }
+
+        return $query->getQuery()->getResult();
+    }
+    
+    /**
+    * @return PaymentRepayment[] Returns an array of PaymentRepayment objects
+    */
+    public function findFilterByTreasury($data, $treasury, $agency)
+    {
+        $query = $this->agency($agency);
+
+        if(isset($treasury) && $treasury){
+            $query = $query
+                ->join('p.treasury', 't')
+                ->andWhere('t.id = :uuid')
+                ->setParameter('uuid', $treasury)
+                ->andWhere('p.status = :status')
+                ->setParameter('status', PaymentRepayment::STATUS['CONFIRMER'])
+            ;
+        }
+        if(isset($data->name) && $data->name){
+            $query = $query
+                ->join('p.invoice', 'i')
+                ->join('i.repayment', 'r')
+                ->join('r.owner', 'o')
+                ->andWhere('LOWER(o.nom) LIKE :nom')
+                ->setParameter('nom', '%'.$this->type->trim($data->name).'%')
+            ;
+        }
+        if (isset($data->user) && TypeVariable::is_not_null($data->user) && $data->user) {
+            $query = $query
+                ->join('p.createBy', 'u')
+                ->andWhere('u.id = :uuidU')
+                ->setParameter('uuidU', $data->user);
+        }
+        if(isset($data->dateD) && $data->dateD){
+            $dateD = new \DateTime($this->type->trim($data->dateD));
+            $query = $query
+                ->andWhere('p.date >= :dateD')
+                ->setParameter('dateD', $dateD)
+            ;
+        }
+        if(isset($data->dateF) && $data->dateF){
+            $dateF = new \DateTime($this->type->trim($data->dateF));
+            $query = $query
+                ->andWhere('p.date <= :dateF')
+                ->setParameter('dateF', $dateF)
+            ;
+        }
+        if(isset($data->create) && $data->create){
+            $create = new \DateTime($this->type->trim($data->create));
+            $query = $query
+                ->andWhere("p.createdAt = :create")
+                ->setParameter('create', $create)
+            ;
+        }
+        if(isset($data->code) && $data->code){
+            $query = $query
+                ->andWhere('LOWER(p.code) LIKE :code')
+                ->setParameter('code', '%'.$this->type->trim($data->code).'%')
+            ;
+        }
+        if(isset($data->etat) && $data->etat){
+            $query = $query
+                ->andWhere('p.etat = :etat')
+                ->setParameter('etat', $this->type->trim($data->etat))
+            ;
+        }
+        if(isset($data->min) && $data->min){
+            $query = $query
+                ->andWhere('p.montant >= :min')
+                ->setParameter('min', $this->type->trim($data->min))
+            ;
+        }
+        if(isset($data->max) && $data->max){
+            $query = $query
+                ->andWhere("p.montant <= :max")
+                ->setParameter('max', $this->type->trim($data->max))
+            ;
+        }
+        if(isset($data->ordre) && $data->ordre){
+            $query = $query
+                ->orderBy('p.date', $this->type->trim($data->ordre))
+            ;
+        }
+        if(isset($data->count) && (int)$data->count !== 0){
+            $query = $query
+                ->setMaxResults($data->count)
+            ;
+        }
+
+        return $query->getQuery()->getResult();
+    }
+
+    /**
+    * @return PaymentRepayment[] Returns an array of PaymentRepayment objects
+    */
+    public function findFilter($data, $agency)
+    {
+        $query = $this->agency($agency);
+        
+        if(isset($data->name) && TypeVariable::is_not_null($data->name) && $data->name){
+            $query = $query
+                ->join('p.invoice', 'i')
+                ->join('i.folder', 'f')
+                ->join('f.customer', 'c')
+                ->andWhere('LOWER(c.nom) LIKE :nom')
+                ->setParameter('nom', '%'.$this->type->trim($data->name).'%')
+            ;
+        }
+        if(isset($data->dateD) && TypeVariable::is_not_null($data->dateD) && $data->dateD){
+            $dateD = new \DateTime($this->type->trim($data->dateD));
+            $query = $query
+                ->andWhere('p.date >= :dateD')
+                ->setParameter('dateD', $dateD)
+            ;
+        }
+        if(isset($data->dateF) && TypeVariable::is_not_null($data->dateF) && $data->dateF){
+            $dateF = new \DateTime($this->type->trim($data->dateF));
+            $query = $query
+                ->andWhere('p.date <= :dateF')
+                ->setParameter('dateF', $dateF)
+            ;
+        }
+        if(isset($data->create) && TypeVariable::is_not_null($data->create) && $data->create){
+            $create = new \DateTime($this->type->trim($data->create));
+            $query = $query
+                ->andWhere("p.createdAt = :create")
+                ->setParameter('create', $create)
+            ;
+        }
+        if (isset($data->user) && TypeVariable::is_not_null($data->user) && $data->user) {
+            $query = $query
+                ->join('p.createBy', 'u')
+                ->andWhere('u.id = :uuidU')
+                ->setParameter('uuidU', $data->user);
+        }
+        if(isset($data->code) && TypeVariable::is_not_null($data->code) && $data->code){
+            $query = $query
+                ->andWhere('LOWER(p.code) LIKE :code')
+                ->setParameter('code', '%'.$this->type->trim($data->code).'%')
+            ;
+        }
+        if(isset($data->etat) && TypeVariable::is_not_null($data->etat) && $data->etat){
+            $query = $query
+                ->andWhere('p.etat = :etat')
+                ->setParameter('etat', $this->type->trim($data->etat))
+            ;
+        }
+        if(isset($data->min) && TypeVariable::is_not_null($data->min) && $data->min){
+            $query = $query
+                ->andWhere('p.montant >= :min')
+                ->setParameter('min', $this->type->trim($data->min))
+            ;
+        }
+        if(isset($data->max) && TypeVariable::is_not_null($data->max) && $data->max){
+            $query = $query
+                ->andWhere("p.montant <= :max")
+                ->setParameter('max', $this->type->trim($data->max))
+            ;
+        }
+        if(isset($data->ordre) && TypeVariable::is_not_null($data->ordre) && $data->ordre){
+            $query = $query
+                ->orderBy('p.date', $this->type->trim($data->ordre))
+            ;
+        }
+        if(isset($data->count) && TypeVariable::is_not_null($data->count) && (int)$data->count !== 0){
+            $query = $query
+                ->setMaxResults($data->count)
+            ;
+        }
+
+        return $query->getQuery()->getResult();
+    }
+    
+    /**
+     * @param Agency|null $agency
+     * @return QueryBuilder
+     */
+    public function agency(?Agency $agency)
+    {
+        if (isset($agency) && $agency) {
+            return $this->createQueryBuilder('p')
+                ->andWhere('p.agency = :agency')
+                ->setParameter('agency', $agency)
+            ;
+        }
+        return $this->createQueryBuilder('p');
+    }
+
+    // /**
+    //  * @return PaymentRepayment[] Returns an array of PaymentRepayment objects
+    //  */
+    /*
+    public function findByExampleField($value)
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.exampleField = :val')
+            ->setParameter('val', $value)
+            ->orderBy('p.id', 'ASC')
+            ->setMaxResults(10)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+    */
+
+    /*
+    public function findOneBySomeField($value): ?PaymentRepayment
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.exampleField = :val')
+            ->setParameter('val', $value)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+    }
+    */
+}

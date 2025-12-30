@@ -1,0 +1,145 @@
+
+{# LOGO ET COORDONNEES DE ZenAPI #}
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+	<tbody>
+		<tr>
+			<td class="esd-stripe" align="center">
+				<table class="es-content-body" width="770" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+					<tbody>
+						<tr>
+							<td class="esd-structure es-p15t es-p35r es-p35l" align="left">
+								<table width="100%" cellspacing="0" cellpadding="0">
+									<tbody>
+										<tr>
+											<td class="esd-container-frame" width="770" valign="top" align="center">
+												<table width="100%" cellspacing="0" cellpadding="0">
+													<tbody>
+														{% if bottom is not defined %}
+															{% if (user.owner is defined and user.owner) or (user.tenant is defined and user.tenant) or (user.customer is defined and user.customer) %}
+																<div class="esd-block-button es-p20b es-p10r es-p10l">
+																	<table>
+																			<td style="text-align:right;" class="esd-block-button es-p20b es-p10r es-p10l">
+																				<a href="https://play.google.com/store/apps/details?id=com.prodestic.zenapimobile" class="es-button es-button-1669049719120" target="_blank" style="font-weight: normal; border-width: 10px 10px; background: #4AAEE2 none repeat scroll 0% 0%; border-color: #4AAEE2; color: #ffffff; font-size: 18px; display: flex; align-items: center;">
+																					<span style="margin-right: 10px;">Télécharger depuis PlayStore</span>
+																					{# <img src="{{ host ~ '/' ~ 'assets/error/img/playstore.png'}}" alt="Playstore" height="40"> #}
+																					<img src="{{ host ~ '/' ~ 'uploads/default/playstore.png'}}" alt="Playstore" height="40">
+																				</a>
+																			</td>
+																			<td style="text-align:left;" class="esd-block-button es-p20b es-p10r es-p10l">
+																				<a href="https://apps.apple.com/fr/app/zenapi/id1666547762" class="es-button es-button-1669049719120" target="_blank" style="font-weight: normal; border-width: 10px 10px; background: #4AAEE2 none repeat scroll 0% 0%; border-color: #4AAEE2; color: #ffffff; font-size: 18px; display: flex; align-items: center;">
+																					<span style="margin-right: 10px;">Télécharger depuis AppStore</span>
+																					{# <img src="{{ host ~ '/' ~ 'assets/error/img/apple.png'}}" alt="apple" height="40"> #}
+																					<img src="{{ host ~ '/' ~ 'uploads/default/apple.png'}}" alt="Logo Apple" height="40">
+																				</a>
+																			</td>
+																	<table>
+																</div>
+															{% else %}
+																<tr>
+																	<td class="esd-block-button es-p20b es-p10r es-p10l" align="center">
+																		<span class="es-button-border" style="background: #ed8e20 none repeat scroll 0% 0%;">
+																			<a href="https://app.zenapi.immo/" class="es-button es-button-1669049719120" target="_blank" style="font-weight: normal; border-width: 15px 30px; background: #4AAEE2 none repeat scroll 0% 0%; border-color: #4AAEE2; color: #ffffff; font-size: 18px;">
+																				Connectez-vous
+																			</a>
+																		</span>
+																	</td>
+																</tr>
+															{% endif %}
+														{% endif %}
+														<tr>
+															{# <p style="font-size: 16px; color: #777777; line-height: 150%;">ZenAPI est désormais disponible sur Play Store & App Store.</p> #}
+															<p style="font-size: 16px; color: #777777; line-height: 150%;"><b style="font-weight: bolder; color: #FF6666;">Zen</b><b style="font-weight: bolder;color: #28629F">API</b> est désormais disponible sur Play Store & App Store.</p>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<table cellpadding="0" cellspacing="0" class="es-footer" align="center">
+	<tbody>
+		<tr>
+			<td class="esd-stripe" esd-custom-block-id="7684" align="center">
+				<table class="es-footer-body" width="770" cellspacing="0" cellpadding="0" align="center">
+					<tbody>
+						<tr>
+							<td class="esd-structure es-p35t es-p40b es-p35r es-p35l" align="left">
+								<table width="100%" cellspacing="0" cellpadding="0">
+									<tbody>
+										<tr>
+											<td class="esd-container-frame" width="770" valign="top" align="center">
+												<table width="100%" cellspacing="0" cellpadding="0">
+													<tbody>
+														<tr>
+														</tr>
+														<tr>
+															<td class="esd-block-text" align="center">
+															</td>
+														</tr>
+														<tr>
+															<td esdev-links-color="#777777" align="center" class="esd-block-text es-m-txt-c es-p20t es-p20b" esd-links-underline="none">
+																<p style="font-size: 16px; color: #777777; line-height: 150%;">&nbsp;<a target="_blank" href="https://support.zenapi.net/" style="text-decoration: none;">Cliquez ici afin de poser votre problème</a><br>
+																Si vous avez des questions ou des difficultés {% if user is defined and user.tenant is defined %}pour régler votre loyer{% elseif user is defined and user.owner is defined %} liées à la gestion de votre mobilier{% endif %}, n'hésitez pas à nous contacter, nous serons ravis de vous aider. Vous pouvez également consulter notre portail de support à l'adresse&nbsp;&nbsp; &nbsp;</p>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<table cellpadding="0" cellspacing="0" class="es-content" align="center">
+	<tbody>
+		<tr>
+			<td class="esd-stripe" esd-custom-block-id="7766" align="center">
+				<table class="es-content-body" style="border-bottom:10px solid #ff6666;background-color: #ff6666;" width="769" cellspacing="0" cellpadding="0" bgcolor="#ff6666" align="center">
+					<tbody>
+						<tr>
+							<td class="esd-structure" align="left">
+								<table width="100%" cellspacing="0" cellpadding="0">
+									<tbody>
+										<tr>
+											<td class="esd-container-frame" width="770" valign="top" align="center">
+												<table width="100%" cellspacing="0" cellpadding="0">
+													<tbody>
+														<tr>
+															<td class="esd-block-menu" esd-tmp-divider="0|solid|#ff6666" esd-tmp-menu-color="#ff6666">
+																<table class="es-menu" width="100%" cellspacing="0" cellpadding="0" align="center">
+																	<tbody>
+																		<tr class="links-images-top">
+																			
+																		</tr>
+																	</tbody>
+																</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</td>
+		</tr>
+	</tbody>
+</table>

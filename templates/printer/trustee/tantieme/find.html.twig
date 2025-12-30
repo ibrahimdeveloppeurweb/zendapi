@@ -1,0 +1,97 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{# {% set qrcode = qrcode is defined and qrcode ? qrcode : null %} #}
+{% set code = tantieme.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="display: flex;">
+        {% if owner.photoSrc %}
+            <div>
+                <img src="{{ host ~ '/' ~ owner.photoSrc}}" alt="{{ owner.nom }}" width="155px;" style="border-radius: 10px;">
+            </div>
+        {% else %}
+            <p>{{ owner.type == "ENTREPRISE" ? "LE LOGO ICI" : "LA PHOTO ICI"}}</p>
+        {% endif %}       
+    </div>
+    
+    <hr>
+    <div class="box">
+        <div class="leftbox">
+            <p>Matricule: <b>{{ owner.code }}</b></p>
+            <p>Type: <b>{{ owner.type }}</b></p>
+            <p>{{owner.type == "ENTREPRISE" ? "Raison sociale" : "Nom & Prénoms" }}: <b>{{ owner.type == "ENTREPRISE" ? owner.nom : owner.civilite ~ ' ' ~ owner.nom }}</b></p>
+            <p>E-mail: <b>{{ owner.email }}</b></p>
+            <p>Contact: <b>{{ owner.telephone }}</b></p>
+            <p>{{owner.type == "ENTREPRISE" ? "Siège social" : "Lieu de résidence" }}: <b>{{ owner.domicile }}</b></b></p>
+            <p>Adresse postale: <b>{{ owner.codePostal }}</b></p>
+            <p>{{owner.type == "ENTREPRISE" ? "Siège social" : "Lieu de résidence" }}: <b>{{ owner.profession }}</b></b></p>
+            {% if owner.type == "ENTREPRISE" %}
+                <p>Capital: <b>{{ owner.capital|number_format(2, '.', ' ') }} {{setting.country.monnaieCode}}</b></p>
+                <p>Nom du responsable: <b>{{ owner.civilite }} {{ owner.nomResponsable }}</b></p>
+            {% endif %}
+            <p>{{owner.type == "ENTREPRISE" ? "Date naissance du responsable" : "Né(e) le" }}: <b>{{ owner.dateN|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></b></p>
+            <p>{{owner.type == "ENTREPRISE" ? "Lieu naissance du responsable" : "Lieu de naissance" }}: <b>{{ owner.lieuN }}</b></b></p>
+            <p>{{owner.type == "ENTREPRISE" ? "Nationnalité du responsable" : "Nationnalité" }}: <b>{{ owner.nationalite }}</b></b></p>
+            <p>{{owner.type == "ENTREPRISE" ? "Sexe du responsable" : "Sexe" }}: <b>{{ owner.sexe }}</b></b></p>
+        </div>
+        
+        <div class="rightbox">
+            {% if owner.type == "ENTREPRISE" %}
+                <p>N° Compte contribualbe: <b>{{ owner.ncc }}</b></p>
+                <p>N° Régistre de commerce: <b>{{ owner.nrc }}</b></p>
+                <p>Téléphone du responsable: <b>{{ owner.telResponsable }}</b></p>
+            {% endif %}
+            {% if owner.type == "PARTICULIER" %}
+                <p>Situation matrimoniale: <b>{{ owner.situationMatrimoniale }}</b></p>
+                <p>Nombre d'enfant: <b>{{ owner.enfant }}</b></p>
+                <p>Contact en cas d'urgence: <b>{{ owner.nomUrgence }}</b></p>
+                <p>Numéro d'urgence: <b>{{ owner.contactUrgence }}</b></p>
+                <p>Affinité partagée: <b>{{ owner.affiniteUrgence }}</b></p>
+                <p>Nature de la pièce: <b>{{ owner.naturePiece }}</b></p>
+                <p>Validité de la pièce: <b>{{ owner.dateExpirePiece|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+                <p>Date de d'emmission: <b>{{ owner.dateEmission|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></p>
+            {% endif %}
+            <p>Créer le: <b>{{ owner.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ owner.createBy.nom }} {{ owner.createBy.prenom }}</b></p>
+            <p>Modifier le: <b>{{ owner.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ owner.update }}</b></p>
+        </div>
+    </div>
+    <hr>
+    
+    {% if owner.houses|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="6" class="center" style="background: transparent; color: #000">LISTE DES BIENS</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center" style="width: 2em;">N°</td>
+                    <td class="center">CODE</td>
+                    <td class="center">NOM</td>
+                    <td class="center">TYPE</td>
+                    <td class="center">DISPONIBLE</td>
+                    <td class="center">LOCALISATION</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% for item in owner.houses %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{ i }}</td>
+                            <td class="left">{{item.code}}</td>
+                            <td class="left">{{item.nom}}</td>
+                            <td class="left">{{item.type}}</td>
+                            <td class="left">{{item.disponible}}</td>
+                            <td class="left">{{item.quartier}} - {{item.commune}}{{item.commune}} - {{item.ville}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}   

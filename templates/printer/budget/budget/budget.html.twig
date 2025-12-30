@@ -1,0 +1,40 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+
+    <table>
+        <tr>
+        <td>POSTE BUDGETAIRES</td>
+        <td>BUDGET</td>
+        <td>CHARGES REELLES</td>
+        <td>ECARTS</td>
+        </tr>
+    {% for row in groupedOptions %}
+        <tr>
+            <td style="text-decoration: underline;">{{row.loadCategoryLibelle}}</td>
+            <td>{{row.totalMontantP|number_format (0, ' ', ' ')}}</td>
+            <td>{{ row.totalMontantV|number_format (0, ' ', ' ')}}</td>
+            <td>{{ (row.totalMontantV - row.totalMontantP )|number_format (0, ' ', ' ')}}</td>
+        </tr>
+        {% for detail in row.typeLoadLibelles %}  
+            <tr>
+                <td>{{ detail.libelle }}</td>
+                <td>{{ detail.montantP|number_format (0, ' ', ' ')}}</td>
+                <td>{{ detail.montantV|number_format (0, ' ', ' ')}}</td>
+                <td>{{ (detail.montantV - detail.montantP)|number_format (0, ' ', ' ')}}</td>
+            </tr>
+        {% endfor %}    
+    {% endfor %}
+            <tr>
+                <td style="text-decoration: underline;">TOTAL CHARGES FONCTIONNNELLE</td>
+                <td>{{row.totalMontantP|number_format (0, ' ', ' ')}}</td>
+                <td>{{row.totalMontantV|number_format (0, ' ', ' ')}}</td>
+                <td>{{(row.totalMontantV - row.totalMontantP)|number_format (0, ' ', ' ')}}</td>
+            </tr>
+</table>
+
+{% endblock %}

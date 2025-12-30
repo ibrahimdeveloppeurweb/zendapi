@@ -1,0 +1,36 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">LIBELLÉ</td>
+                <td class="center">DATE</td>
+                <td class="center">SUPERFICIE</td>
+                <td class="center">NOMBRE DE MAISON</td>
+                <td class="center">LOCALISATION</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% for item in promotions %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="left">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="center">{{item.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</td>
+                        <td class="left">{{item.superficie}} m²</td>
+                        <td class="center">{{item.nbrMaison}}</td>
+                        <td class="left">{{item.quartier}} - {{item.commune}} - {{item.ville}}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}     

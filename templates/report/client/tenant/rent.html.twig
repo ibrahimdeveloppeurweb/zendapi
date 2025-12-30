@@ -1,0 +1,52 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{title}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="left" style="width: 2rem;">N°</td>
+                <td class="center">LOCATIVE</td>
+                <td class="center">LOCATAIRE</td>
+                <td class="center">LOYER</td>
+                <td class="center" style="width: 4rem;">ETAT</td>
+                <td class="center">TOTAL</td>
+                <td class="center">PAYE</td>
+                <td class="center">RESTANT</td>  
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set totalL = 0 %}
+                {% set totalC = 0 %}
+                {% set totalR = 0 %}
+                {% for item in rents %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="left">{{ i }}</td>
+                        <td class="left">{{item.contract.rental.house.nom}} - porte {{item.contract.rental.porte}}</td>
+                        <td class="left">{{item.contract.tenant.searchableTitle}}</td>
+                        <td class="left">{{item.mois}}</td>
+                        <td class="center">{{item.invoice.etat}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.invoice.paye|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.invoice.impaye|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set totalL = totalL + item.montant %}
+                    {% set totalC = totalC + item.invoice.paye %}
+                    {% set totalR = totalR + item.invoice.impaye %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL</td>
+                    <td class="tabletitle right bold" style="font-size: 13px;">{{totalL|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td class="tabletitle right bold" style="font-size: 13px;">{{totalC|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td class="tabletitle right bold" style="font-size: 13px;">{{totalR|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}   

@@ -1,0 +1,53 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block all %}   
+    {% block Objet %}Objet: {{titre}} {% endblock %}
+    {% block content %} {{message}} {% endblock %}    
+
+    {% block body %}
+
+         <div style="margin-top:20px; text-align: center">
+            <p>INFORMATIONS SUR VOTRE FACTURE</p>
+        </div>
+        <div  style="margin-top:20px">
+            {% if invoice.options %}
+            <div id="table">
+                    <table style="margin-top: 15px; margin-bottom: 10px;">
+                        <tr class="tabletitle">
+                            <td class="center">DÉSIGANTION</td>
+                            <td class="center">TOTAL</td>
+                        </tr>
+                        <tbody class="fs-12">
+                            {% if type == 'ENTREE' %}
+                                <tr>
+                                    <td class="left">{{ 'Caution (' ~ invoice.contract.loyer|number_format(0, ' ', ' ') ~ ' x ' ~ invoice.contract.moisCaution ~ ' mois)' }}</td
+                                    <td class="right">{{invoice.contract.caution|number_format(0, ' ', ' ')}}</td>
+                                </tr>
+                                <tr>
+                                    <td class="left">{{ 'Avance (' ~ invoice.contract.loyerCharge|number_format(0, ' ', ' ') ~ ' x ' ~ invoice.contract.moisAvance ~ ' mois)' }}</td>
+                                    <td class="right">{{invoice.contract.avance|number_format(0, ' ', ' ')}}</td>
+                                </tr>
+                            {% endif %}
+                            {% for item in invoice.options %}
+                                <tr>
+                                    <td class="left">{{item.libelle}}</td>
+                                    <td class="right">{{item.total|number_format(0, ' ', ' ')}}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="no-border right">TOTAL PAYÉ</td>
+                                <td class="tabletitle fs-12 right bold">{{invoice.paye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="5" class="no-border right">TOTAL IMPAYÉ</td>
+                                <td class="tabletitle fs-12 right bold">{{invoice.impaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+            </div>
+            {% endif %}
+        </div>
+    {% endblock %}
+{% endblock %}

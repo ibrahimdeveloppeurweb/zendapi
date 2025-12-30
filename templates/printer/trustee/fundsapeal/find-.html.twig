@@ -1,0 +1,107 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = fundsApeal.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %} 
+
+{% block body %}
+
+    <div style="width: 100%;clear: both;">
+            <ul style="width: 220px;text-align: center; float: right;display: block;">
+                <li style="list-style: none;font-size: 11px;">{{ fundsApeal.trustee.ville }}, le {{ fundsApeal.createdAt |format_datetime('medium', 'none', locale='fr') }}</li>
+                <br> 
+                <br> 
+                <li style="list-style: none;">{{ fundsApeal.owner.nom }}</li>
+                <li style="list-style: none;text-decoration: underline;">{{ fundsApeal.trustee.ville }}</li>
+            </ul>
+            <br> 
+            <br> 
+            <br> 
+    </div>
+
+    
+    <br><br><br><br><br><br>
+
+
+    <div style="width: 100%;clear: both;">
+            <p style="width: 100%;text-align: left; float: left;display: block;">
+                Lots : {{ fundsApeal.numLot }}  
+                {% if etage != "" %}
+                    /
+                    {% for e in etages %}
+                        {% if e == "1" or e == 1 %}
+                            {{ e }}<sup>er</sup>
+                        {% else %}
+                            {{ e }}<sup>ème</sup>
+                        {% endif %}
+                        {% if loop.last == false %}
+                            &
+                        {% endif %}
+                    {% endfor %}
+                    {{ etageSurfixe }}
+                {% endif %}
+                / Millièmes : {{ milliemesValue}}
+
+                {# / Millièmes: 
+                    {% for key, t in tantiemes %}
+                        {{ key|title }}: {{ t}}
+                        {% if loop.last == false %}
+                            ,
+                        {% endif %}
+                    {% endfor %}  #}
+            </p>
+    </div>
+    <br><br>
+
+    <div style="width: 600px;clear: both;">
+            <p style="width: 100%;float: left;display: block;font-style: italic;">
+               BUDGET {{ anneeEx }} : {{ prevu|number_format(0, '.', ' ') }} FCFA &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+               QUOTE-PART : {{ fundsApeal.quotePart|number_format(0, '.', ' ') }} FCFA
+            </p>
+    </div>
+    <br><br><br>
+
+
+    <div style="width: 100%;clear: both;">
+            <p style="width: 100%;text-align: left; float: left;display: block;text-decoration: underline;font-weight: 800;text-transform: uppercase;">
+                OBJET : APPELS DE CHARGES {{ fundsApeal.periode }}
+            </p>
+    </div>
+    <br><br><br>
+
+   
+    <div style="width: 100%;clear: both;">
+            <p style="width: 100%;text-align: left; display: block;clear: both;">
+                Messieurs,
+                <br>
+                Nous vous prions de bien vouloir nous faire parvenir un chèque d'un montant de <b>{{ montantTotal|number_format(0, '.', ' ') }} FCFA</b> à l'ordre 
+                {% if cheque == 'AICI' %}
+                    de: <b>{{ cheque }}</b>.
+                {% else %}
+                    du SYNDIC: <b>{{ cheque }}</b>.
+                {% endif %}
+                
+            </p>
+
+            <br><br><br>
+
+            <p style="width: 100%;text-align: left; display: block;clear: both;">
+                - <b>Provisions sur dépenses pour {{ fundsApeal.periode }}.................{{ fundsApeal.reste|number_format(0, '.', ' ') }} FCFA</b><br>
+            {% if montantImpayers > 0 %}
+                - <b>Impayés pour {{ periodeImpayers }}.................{{ montantImpayers|number_format(0, '.', ' ') }} FCFA</b>
+            {% endif %}
+        
+            </p>
+            <br><br>
+            <p style="width: 100%;text-align: left; display: block;clear: both;">
+                Vous en remerciant par avance, veuillez agréer, Messieurs, l'expression de nos salutations distinguées.
+            </p>
+            <br><br>
+            <p style="width: 150px;text-align: right; float: right;display: block;clear: both;margin:-right: 50px;">
+                <b>Le Syndic</b>
+            </p>
+    </div> 
+{% endblock %}   

@@ -1,0 +1,140 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = owner.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="center" style="margin-bottom: 20px; background-color: #cfcfcf; padding: 10px;">
+        {{title}}
+    </div>
+
+    <div style="page-break-after: never;">
+        <p align="center" style="font-weight: bold; font-size: 15px;color: black;margin-bottom: 10px;">I - <span style="text-decoration: underline;">IDENTIFICATION DU PROPRIETAIRE</span> </p>
+        <table style="border-collapse: collapse; margin-bottom: 10px;">
+            <tbody>
+                <tr>
+                    <td width="70px" height="70px">
+                    <div style="min-height: 100px;min-width: 300px;"><p>Type: <b>{{ owner.type }}</b></p>
+                    <p>Matricule: <b>{{ owner.code }}</b></p>
+                    <p>{{owner.type == "ENTREPRISE" ? "Sexe du responsable" : "Sexe" }}: <b>{{ owner.sexe }}</b></b></p>
+                    <p>{{owner.type == "ENTREPRISE" ? "Raison sociale" : "Nom & Prénoms" }}: <b>{{ owner.type == "ENTREPRISE" ? owner.nom : owner.civilite ~ ' ' ~ owner.nom }}</b></p>
+                    <p>{{owner.type == "ENTREPRISE" ? "Date naissance du responsable" : "Né(e) le" }}: <b>{{ owner.dateN|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></b></p>
+                    <p>{{owner.type == "ENTREPRISE" ? "Lieu naissance du responsable" : "Lieu de naissance" }}: <b>{{ owner.lieuN }}</b></b></p>
+                    <p>{{owner.type == "ENTREPRISE" ? "Nationnalité du responsable" : "Nationnalité" }}: <b>{{ owner.nationalite }}</b></b></p>
+                    <p>{{owner.type == "ENTREPRISE" ? "Siège social" : "Lieu de résidence" }}: <b>{{ owner.domicile }}</b></b></p>
+                    {% if owner.type == "ENTREPRISE" %}
+                        <p>Capital: <b>{{ owner.capital|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                        <p>Nom du responsable: <b>{{ owner.civilite }} {{ owner.nomResponsable }}</b></p>
+                    {% endif %}
+                    {% if owner.type == "PARTICULIER" %}
+                        <p>Nature de la pièce: <b>{{ owner.naturePiece }}</b></p>
+                        <p>Validité de la pièce: <b>{{ owner.dateExpirePiece|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+                        <p>N°: <b></b></p>
+                        <p>Délivré par: <b></b></p>
+                        <p>Contact en cas d'urgence: <b>{{ owner.nomUrgence }}</b></p>
+                        <p>Numéro d'urgence: <b>{{ owner.contactUrgence }}</b></p>
+                        <p>Affinité partagée: <b>{{ owner.affiniteUrgence }}</b></p>
+                        <p>Date de d'emmission: <b>{{ owner.dateEmission|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></p>
+                    {% endif %}
+                    <p>E-mail: <b>{{ owner.email }}</b></p>
+                    <p>Contact: <b>{{ owner.telephone }}</b></p>
+                    {# <p>{{owner.type == "ENTREPRISE" ? "Siège social" : "Lieu de résidence" }}: <b>{{ owner.profession }}</b></b></p> #}
+                    <p>Adresse postale: <b>{{ owner.codePostal }}</b></p>
+                    {% if owner.type == "ENTREPRISE" %}
+                        <p>N° Compte contribualbe: <b>{{ owner.ncc }}</b></p>
+                        <p>Téléphone du responsable: <b>{{ owner.telResponsable }}</b></p>
+                    {% endif %}
+                        </div>
+                    </td>
+                    <td width="70px" height="70px" padding="1em">
+                        
+                        <div style="min-height: 100px;min-width: 100px; margin-left: autopx;">
+                            <div style="border: dashed black; padding: 10px; display: inline-block;margin-left: 50px;">
+                            
+                                <div style="display: flex;">
+                                    {% if owner.photoSrc %}
+                                        <div>
+                                            <img src="{{ host ~ '/' ~ owner.photoSrc}}" alt="{{ owner.nom }}" width="155px;" style="border-radius: 10px;">
+                                        </div>
+                                    {% else %}
+                                        <p style="text-align: center;width: 155px;height: 155px;">{{ owner.type == "ENTREPRISE" ? "LE LOGO ICI" : "LA PHOTO ICI"}}</p>
+                                    {% endif %}       
+                                </div>
+                            </div>
+                            <div style="width: 75%; height: 15px;"></div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+
+        {% if owner.type == "PARTICULIER" %}
+        <p align="center" style="font-weight: bold; font-size: 15px;color: black;margin-bottom: 10px;">II - <span style="text-decoration: underline;">PERSONNE A CONTACTER EN CAS D'URGENCE</span> </p>
+
+        <table style="width: 44em; border-collapse: collapse;margin-bottom: 10px;">
+            <tr>
+                <td>
+                    <p>Contact en cas d'urgence: <b>{{ owner.nomUrgence }}</b></p>
+                    <p>Numéro d'urgence: <b>{{ owner.contactUrgence }}</b></p>
+                    <p>Affinité partagée: <b>{{ owner.affiniteUrgence }}</b></p>
+                    {# <p>{{owner.type == "ENTREPRISE" ? "Siège social" : "Lieu de résidence" }}: <b>{{ owner.domicile }}</b></b></p>  #}
+                </td>
+            <tr>
+        </table> 
+        {% endif %}
+
+        <p align="center" style="font-weight: bold; font-size: 15px;color: black;">
+            {% if owner.type == "PARTICULIER" %}
+                III
+            {% else %}
+                II
+            {% endif %}
+            - <span style="text-decoration: underline;">INFORMATION BIEN PROPRIETAIRE</span>
+        </p>
+
+        {% if owner.houses|length > 0 %}
+            <div id="table">
+                <table style="margin-top: 15px; margin-bottom: 10px;">
+                    
+                    <tr class="tabletitle fs-12">
+                        <td class="center" style="width: 2em;">N°</td>
+                        <td class="center">CODE</td>
+                        <td class="center">TYPE</td>
+                        <td class="center">NOM</td>
+                        <td class="center">LOCALISATION</td>
+                        <td class="center">NBRE LOCATIVE</td>
+                        <td class="center">VALEUR MENSUELLE</td>
+                    </tr>
+                    <tbody class="fs-12">
+                        {% set i = 0 %}
+                        {% set total = 0 %}
+                        {% for item in owner.houses %}
+                            {% set i = i + 1 %}
+                            <tr>
+                                <td class="center">{{ i }}</td>
+                                <td class="left">{{item.code}}</td>
+                                <td class="left">{{item.type}}</td>
+                                <td class="left">{{item.nom}}</td>
+                                <td class="left">{{item.commune ~ ' ' ~ item.quartier }}</td>
+                                <td class="center">
+                                    {{ item.nbrLocative and item.nbrLocative is defined ? item.nbrLocative : 0 }}
+                                </td>
+                                <td class="center">{{item.valeurLocatives|number_format(0, ' ', ' ')}}</td>
+                            </tr>
+                            {% set total = total + item.valeurLocatives %}
+                        {% endfor %}
+                        <tr class="tabletitle fs-12">
+                            <td colspan="6" class="center" style="background: transparent; color: #000">TOTAL</td>
+                            <td style="background: transparent; color: #000" class="bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        {% endif %} 
+    </div>
+{% endblock %}   

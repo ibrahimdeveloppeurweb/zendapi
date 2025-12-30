@@ -1,0 +1,149 @@
+{# {% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} <div class="uppercase">{{title}}</div> {% endblock %}
+
+{% block body %}
+    <div style="display: flex;">
+        {% if rental.photoSrc %}
+            <img src="{{rental.photoSrc}}" alt="" width="315px;" style="border-radius: 10px;">
+        {% else %}
+            LA PHOTO ICI
+        {% endif %} 
+    </div>
+    <hr>
+
+    <div class="box">
+        <div class="leftbox">
+            <p>Code: <b>{{ rental.code }}</b></p>                
+            <p>Type de locative: <b>{{ rental.type }}</b></p>
+            <p>Numéro de port: <b>{{ rental.porte }}</b></p>
+            <p>Nombre de pièce(s): <b>{{ rental.piece }}</b></p>
+            <p>Numérotation: <b>{{ rental.house.numerotation == 1 ? "ALPHABET" : "LIBRE SAISIE" }}</b>
+            </p>
+            <p>Propriétaire: <b>{{ rental.house.owner.nom }}</b></p>
+            <p>Bien concerné: <b>{{ rental.house.nom }}</b></p>
+            <p>Etat: <b>{{ rental.etat }}</b></p>
+        </div>
+        
+        <div class="rightbox">
+            <p>Occupant: <b>{{ rental.occupant }}</b></p>
+            <p>Loyer net: <b>{{ rental.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            <p>Charge locative: <b>{{ rental.charge|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            <p>Superficie: <b>{{ rental.superficie }} m²</b></p>
+            <p>Créer le: <b>{{ rental.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ rental.createBy.nom }} {{ rental.createBy.prenom }}</b></p>
+            <p>Modifier le: <b>{{ rental.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ rental.update }}</b></p>
+        </div>
+    </div>
+    
+    <hr>
+    
+    {% if rental.contracts|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="5" class="center" style="background: transparent; color: #000">HISTORIQUE DES OCCUPANTS</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center" style="width: 2em;">N°</td>
+                    <td class="center">OCCUPANT</td>
+                    <td class="center">PÉRIODE</td>
+                    <td class="center">LOYER</td>
+                    <td class="center">CHARGE</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% for item in rental.contracts %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{ i }}</td>
+                            <td class="left">{{item.tenant.nom}} <span> {{ loop.last ? '(Occupant actuel)' : null }} <span/> </td>
+                            <td class="left">{{item.duree == 0 ? 'Expiré' : item.duree ~ ' Jour(s)'}}</td>
+                            <td class="left">{{item.loyer|number_format(0, ' ', ' ')}}</td>
+                            <td class="left">{{item.charge|number_format(0, ' ', ' ')}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}    #}
+
+
+
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} <div class="uppercase">{{title}}</div> {% endblock %}
+
+{% block body %}
+    
+    <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                <p>Code: <b>{{ rental.code }}</b></p>                
+                <p>Type de locative: <b>{{ rental.type }}</b></p>
+                <p>Numéro de port: <b>{{ rental.porte }}</b></p>
+                <p>Nombre de pièce(s): <b>{{ rental.piece }}</b></p>
+                <p>Numérotation: <b>{{ rental.house.numerotation == 1 ? "ALPHABET" : "LIBRE SAISIE" }}</b>
+                </p>
+                <p>Propriétaire: <b>{{ rental.house.owner.nom }}</b></p>
+                <p>Bien concerné: <b>{{ rental.house.nom }}</b></p>
+                <p>Etat: <b>{{ rental.etat }}</b></p>
+            </div>
+            <div style="float: right;margin-top: -26%;">
+                <p>Occupant: <b>{{ rental.occupant }}</b></p>
+                <p>Loyer net: <b>{{ rental.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Charge locative: <b>{{ rental.charge|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Superficie: <b>{{ rental.superficie }} m²</b></p>
+                <p>Créer le: <b>{{ rental.createdAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ rental.createBy.nom }} {{ rental.createBy.prenom }}</b></p>
+                <p>Modifier le: <b>{{ rental.updatedAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ rental.update }}</b></p>
+            </div>
+        </div>
+    </div> 
+    <br>
+    {% if rental.contracts|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="5" class="center" style="background: transparent; color: #000">HISTORIQUE DES OCCUPANTS</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center" style="width: 2em;">N°</td>
+                    <td class="center">OCCUPANT</td>
+                    <td class="center">PÉRIODE</td>
+                    <td class="center">LOYER</td>
+                    <td class="center">CHARGE</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% for item in rental.contracts %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{ i }}</td>
+                            <td class="left">{{item.tenant.nom}} <span> {{ loop.last ? '(Occupant actuel)' : null }} <span/> </td>
+                            <td class="left">{{item.duree == 0 ? 'Expiré' : item.duree ~ ' Jour(s)'}}</td>
+                            <td class="left">{{item.loyer|number_format(0, ' ', ' ')}}</td>
+                            <td class="left">{{item.charge|number_format(0, ' ', ' ')}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+    <br>
+    <div style="display: flex;">
+        {% if rental.photoSrc %}
+            {# <img src="{{rental.photoSrc}}" alt="" width="315px;" style="border-radius: 10px;"> #}
+            <img src="{{host ~ '/' ~ rental.photoSrc}}" alt="" width="315px;" style="border-radius: 10px;">
+        {% else %}
+            LA PHOTO ICI
+        {% endif %} 
+    </div>
+{% endblock %}   

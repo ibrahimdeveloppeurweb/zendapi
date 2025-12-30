@@ -1,0 +1,19 @@
+<div style="position:relative;">
+    <div style="float:left; height: 30px; width: 25%;">
+        {% if setting is defined and setting.photo is defined and setting.photo %}
+            <img height="80" width="130" src="{{ host ~ '/' ~ setting.photoSrc }}"/>
+        {% else %}
+            <p align="center" style="font-weight:lighter">VOTRE LOGO ICI</p>
+        {% endif %}
+    </div>
+    <div style="float:right;">
+        {% if setting is defined and setting.agree is defined and setting.agree %}
+            <img height="80" width="110" src="{{host ~ '/' ~ 'uploads/default/agree.png'}}"  class="opacity"/>
+        {% endif %}
+    </div>
+</div>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>

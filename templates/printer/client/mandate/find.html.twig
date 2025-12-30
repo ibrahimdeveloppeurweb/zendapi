@@ -1,0 +1,154 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = mandate.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="margin-top: 5px;" class="center bold">ENTRE LES SOUSSIGNES</div>
+    <div class="card p-1" style="margin-top: 10px;">
+        <p>Nom et Prénom(s) :<b>{{ mandate.house.owner.nom }}</b></p>
+        <p>
+            Né le :<b>{{ mandate.house.owner.dateN |format_datetime(pattern="dd MMMM y", locale='fr') }}</b>
+            Lieu de naissance : <b>{{ mandate.house.owner.lieuN }}</b>
+        </p> 
+        <p>Nationalité : <b>{{ mandate.house.owner.nationalite ? mandate.house.owner.nationalite : 'N/A' }}</b></p> 
+        <p>
+            Type pièce : <b>{{ mandate.house.owner.naturePiece }}</b>
+            Référence : <b>{{ mandate.house.owner.numPiece }}</b>
+        </p>  
+        <p>Domicile : <b>{{ mandate.house.owner.domicile }}</b></p>
+        <p>Cél :<b>{{mandate.house.owner.telephone}}</b></p> 
+        <p>Email : <b>{{ mandate.house.owner.email ? mandate.house.owner.email : 'N/A' }}</b></p> 
+        <p>Numéro compte contribuable : <b>{{ mandate.house.owner.ncc }}</b></p> 	
+        <p>Dénommé au titre du présent acte « LE MANDANT ».</p>                                 
+    </div>
+    <div style="margin-top: 15px;" class="bold">D’UNE PART</div>
+    <div class="card p-1" style="margin-top: 10px;">       
+        <p>L'agence (ou le bailleur) : <b>{{ setting.nom }}</b></p>    
+        {# <p>
+            Type pièce : <b>.................</b> 
+            Référence <b>.................</b>
+            établie le <b>.................</b>
+        </p> #}
+        <p>Registre du commerce N° : <b>{{ setting.nrc }}</b></p>   
+        <p>Numéro Compte Contribuable : <b>{{ setting.ncc }}</b></p> 
+        <p>Domicile ou Siège Sociale : <b>{{ setting.domicile }}</b></p> 
+        <p>Secteur d’activité : <b>{{ setting.secteur ? setting.secteur : 'IMMOBILIER' }}</p> 
+        <p>Contact : <b>{{ setting.contact }}</b></p> 
+        <p>Email : <b>{{ setting.email }}</b></p> 
+        <p>Représentée par son gérant : Mr/Mme/Mlle. <b>{{ setting.responsable }}</b></p> 
+        <p>Dénommé au titre du présent acte « LE MANDATAIRE »</p>      
+    </div>
+    <div style="margin-top: 15px;" class="bold">D’AUTRE PART</div>
+    <div style="margin-top: 15px;"> 
+        <p>LESQUELS ont convenu et arrêté le mandat de gérance qui suit : </p>   
+    </div>
+    <div style="margin-top: 30px;">       
+        <div class="Premier">
+            <span class="bold">1-DESIGNATION</span> 
+            <p>Par les présentes, le MANDANT donne MANDAT DE GERANCE  au MANDATAIRE,
+               ce qui est accepté par lui, sous les  conditions et moyennant les honoraires
+               ci-après fixés, le bien dont la désignation suit :
+            </p>
+            <p>
+                <b>{{ mandate.house.type }}</b> sis à <b>{{ mandate.house.ville}} {{ mandate.house.commune}} {{ mandate.house.quartier }}</b>
+                lot n° <b>{{ mandate.house.lot }}</b>
+                et comprenant <b>{{ mandate.house.nbrPiece }}</b>
+                {{ mandate.house.description ? mandate.house.description : '.........................' }}
+            </p>     
+        </div>
+        <div style="margin-top: 15px;"> 
+            <span class="bold">2-USAGE</span>       
+            <p>
+                Le MANDANT s'oblige à faire connaître par écrit au MANDATAIRE les suggestions
+                particulières, notamment la fixation du loyer. Le mandant s’oblige également à 
+                faire connaître au mandataire toute modification se rapportant à la propriété du
+                bien (démembrement, usufruit, etc.).
+            </p> 
+        </div>
+        <div style="margin-top: 15px;">
+            <span class="bold">3-MISSION – POUVOIR</span>      
+            <p>
+                En conséquence du présent mandat, le MANDANT autorise expressément le MANDATAIRE
+                à accomplir, pour son compte et en son nom, tous actes d’administration notamment :
+            </p> 
+            <p><br>
+             <ul style="color: #666;">
+                <li>Encaisser toute somme ou valeur relative au bien géré  et  donner quittance, </li> 
+                <li>Procéder à tous règlements  des charges de copropriété, des impositions et taxes, </li> 
+                <li>Procéder à la révision des loyers ;</li> 
+                <li>Faire exécuter toutes  réparations ; </li> 
+                <li>Rechercher des locataires, louer et relouer le bien ;</li> 
+                <li>Dresser ou faire dresser tout constat d’état des lieux ; </li> 
+                <li>Embaucher et congédier le personnel d’entretien et de gardiennage ; </li> 
+                <li>Souscrire, signer ou résilier tout contrat d’assurance ;</li> 
+                <li>Faire exécuter tous travaux. </li> 
+            </ul> 
+            </p> <br>
+            <p>De même, en cas de difficulté ou à défaut de paiement, le MANDANT donne mandat
+             exprès au MANDATAIRE qui l’accepte, de diligenter tant en demande qu’en défense 
+             toute action judiciaire, tout commandement, sommation, assignation et citations 
+             devant tout tribunal.  
+            </p><br>
+            <p>Il est précisé que le présent mandat confère au MANDATAIRE une obligation de moyen et non de résultat.</p> 
+        </div>        
+        <div style="margin-top: 15px;">
+            <span class="bold">4-RENUMERATION</span>  
+            <p>
+                Le mandataire aura droit à une rémunération fixée à 
+                <span class="italic bold"> {{ mandate.commission | lettre(0, 0) }} ({{ mandate.commission }}) POURCENTS (%).</span>
+            </p> 
+        </div>
+        <div style="margin-top: 15px;"> 
+            <span class="bold">5-REDDITION DES COMPTES</span>       
+            <p>Le mandataire rendra compte de sa gestion au moins une fois par an et remettra un état détaillé de tout ce qu'il aura reçu et dépensé.</p><br> 
+            <p>Les comptes seront soldés, déduction faite des frais, honoraires et avances occasionnées pour l'exécution du présent mandat</p><br>
+            <p>Modalités de règlement :<b> espèce / chèque ou virement bancaire.</b></p> 
+        </div>
+        <div style="margin-top: 15px;"> 
+            <span class="bold">6-DUREE</span>      
+            <p>
+                Le présent mandat est donné pour une durée d'un an qui  commencera à courir à compter du 
+                <b>{{ mandate.dateD |format_datetime(pattern="dd MMMM y", locale='fr') }}</b> au 
+                <b>{{ mandate.dateF|format_datetime(pattern="dd MMMM y", locale='fr') }}</b>. 
+                Il se renouvellera ensuite tacitement d'année en année. L'une ou l'autre des parties
+                pourra résilier le présent mandat au terme de chaque année à condition d'en aviser l'autre partie par
+                lettre recommandée avec avis de réception trois mois avant la date anniversaire que représente
+                la date de signature des présentes.
+            </p><br> 
+            <p>Il est précisé que ce délai de préavis commencera à courir à compter du jour de la réception de la lettre recommandée.</p><br>
+        </div>
+        <div style="height: 50px"></div>
+        <div style="margin-top: 30px;">
+            <span class="bold">7-REGLEMENT DE LITIGE</span> 
+            <p>
+                Tout litige qui surviendra au cours de l’exécution des présentes et de leur suite, relèvera exclusivement
+                de la compétence du tribunal de commerce d’Abidjan, après échec des règlements à l’amiable.
+            </p>  
+        </div>        
+    </div>
+    
+    <br>
+    <div class="box-auto">
+        <div class="leftbox">
+            <h5 class="card-title">LE MANDANT</h5>
+            <p><b>{{ mandate.house.owner.nom }}</b></p>
+            <p class="card-text">(Lu et approuvé – Bon pour mandat)</p>
+            <div class="border" style="width:120px; padding: 35px;">
+                {% if mandate.isSigned is defined and mandate.isSigned == true and mandate.house.owner is defined and mandate.house.owner and mandate.house.owner.signature is defined and mandate.house.owner.signature %}
+                    <img height="88" width="120" src="{{mandate.house.owner.signature.photoSrc}}"  class="opacity"/>
+                {% endif %}
+            </div>
+        </div>
+        <div class="rightbox right">
+            <h5 class="card-title">LE MANDATAIRE</h5>
+            <p><b>{{ mandate.agency.nom }}</b></p>
+            <p class="card-text">(Lu et approuvé – Mandat accepté)</p>
+            <div class="border" style="width:120px; padding: 35px; float: right;"></div>
+        </div>
+    </div>
+{% endblock %}

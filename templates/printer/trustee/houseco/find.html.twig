@@ -1,0 +1,146 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{# {% set qrcode = qrcode is defined and qrcode ? qrcode : null %} #}
+{% set code = house.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %}{{title}} {% endblock %}
+
+{% block body %}
+    <hr>
+    <div class="box">
+        <div class="leftbox">
+            <p>Code: <b>{{ house.code }}</b></p>
+            <p>Propreitaire: <b>{{ house.owner.searchableTitle }}</b></p>
+            <p>Contact: <b>{{ house.owner.telephone }}</b></p>                
+            <p>Nom: <b>{{ house.nom }}</b></p>
+            <p>Type: <b>{{ house.type }}</b></p>
+            <p>Disponible: <b>EN {{ house.disponible }}</b></p>
+            <p>Valeur venale: <b>{{ house.valeur|number_format(2, '.', ' ') }} {{setting.country.monnaieCode}}</b></p>
+            {% if house.disponible == "VENTE" %}
+                <p>Etat: <b>{{ house.etat }}</b></p>
+            {% endif %}
+            <p><b>{{ house.isMandat ? "MANDAT EN COURS" : "SANS MANDAT"}}</b></p>
+            {% if house.disponible == "VENTE" %}
+                {% if house.titre %}<p>Option titre de propriété: <b>{{ house.optionTitre }}</b></p>{% endif %}
+                <p>Village: <b>{{ house.village }}</b></p>
+                <p>Approuvé : <b>{{ house.approuve == true ? "OUI" : "NON"}}</b></p>
+                {% if house.approuve %}
+                    <p>N° D'approbation: <b>{{ house.numApprobation }}</b></p>                 
+                    <p>Date d'approbation: <b>{{ house.dateApprobation|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></p>                 
+                {% endif %}                   
+            {% endif %}           
+            <p>Lot: <b>{{ house.lot }}</b></p>                   
+            <p>Ilot: <b>{{ house.ilot }}</b></p>
+            <p>A l'angle ? <b>{{ house.angle == true ? "OUI" : "NON"}}</b></p>
+            <p>Près de l'eau ? <b>{{ house.presEau == true ? "OUI" : "NON"}}</b></p>
+        </div>
+        
+        <div class="rightbox">
+            <p>{{ house.disponible == "VENTE" ? "Montant de vente" : "Valeur locative" }}: <b>{{ house.disponible == "VENTE" ? house.montantV|number_format(2, '.', ' ') : house.valeurLocativeO|number_format(2, '.', ' ') }} {{setting.country.monnaieCode}}</b></p>
+            {% if house.disponible == "LOCATION" %}
+                <p>Nombre de locative: <b>{{ house.nbrLocative }}</b></p>
+                <p>
+                    Occupée: <b>{{ house.nbrLocative }}</b> 
+                    Valeur: <b>{{ house.valeurLocativeO|number_format(2, '.', ' ') }} {{setting.country.monnaieCode}}</b>
+                </p>
+                <p>
+                    Disponible: <b>{{ house.nbrLocativeD }}</b> 
+                    Valeur: <b>{{ house.valeurLocativeD|number_format(2, '.', ' ') }} {{setting.country.monnaieCode}}</b>
+                </p>
+                <p>
+                    Reservée: <b>{{ house.nbrLocativeR }}</b> 
+                    Valeur: <b>{{ house.valeurLocativeR|number_format(2, '.', ' ') }} {{setting.country.monnaieCode}}</b>
+                </p>
+            {% endif %}
+            {% if house.disponible == "VENTE" %}
+                <p>Dossier : <b>{{ house.folderCustomer ? house.folderCustomer.libelle : "AUCUN DOSSIER" }}</b></p>
+                <p>Acquereur : <b>{{ house.folderCustomer ? house.acquereur : "AUCUN ACQUEREUR" }}</b></p>
+                <p>Date acquisition : <b>{{ house.folderCustomer ? house.folderCustomer.date|format_datetime(pattern="dd MMMM Y", locale='fr') : "AUCUN DOSSIER" }}</b></p>
+                <p>Bornage effectué ? {{ house.bornage == true ? "OUI" : "NON"}}</p>
+                <p>Viabilisé ? {{ house.viabilisation == true ? "OUI" : "NON"}}</p>
+                {% if house.type != 'TERRAIN' %}
+                    {% if house.type != 'IMMEUBLE' %}
+                        <p>Nombre de salle d'eau: <b>{{ house.salleEau }}</b></p>                  
+                    {% endif %}
+                    <p>Nombre de parking : <b>{{ house.nbrParking }}</b></p>
+                    <p>Nombre de niveau : <b>{{ house.nbrNiveau }}</b></p>
+                    <p>Jardin : {{ house.jardin == true ? "OUI" : "NON"}}</p>
+                    <p>Piscine : {{ house.piscine == true ? "OUI" : "NON"}}</p>
+                    <p>Bas fond : {{ house.basFond == true ? "OUI" : "NON"}}</p>
+                {% endif %}
+            {% endif %}
+            {% if house.disponible == "VENTE" %}
+                {% if house.type != 'TERRAIN' %}
+                    {% if house.type != 'IMMEUBLE' %}
+                        <p>Nombre de salle d'eau: <b>{{ house.salleEau }}</b></p>                  
+                    {% endif %}
+                    <p>Nombre de parking: <b>{{ house.nbrParking }}</b></p>
+                    <p>Nombre de niveau: <b>{{ house.nbrNiveau }}</b></p>
+                    <p>Jardin: <b>{{ house.jardin == true ? "OUI" : "NON"}}</b></p>
+                    <p>Piscine: <b>{{ house.piscine == true ? "OUI" : "NON"}}</b></p>
+                    <p>Bas fond: <b>{{ house.basFond == true ? "OUI" : "NON"}}</b></p>
+                {% endif %}
+            {% endif %}
+            <p>Longitude: <b>{{ house.lng }}</b></p>
+            <p>Latitude: <b>{{ house.lat }}</b></p>
+            <p>Créer le: <b>{{ house.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ house.createBy.nom }} {{ house.createBy.prenom }}</b></p>
+            <p>Modifier le: <b>{{ house.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ house.update }}</b></p>
+        </div>
+    </div>
+    <hr>
+
+    {% if house.disponible == 'LOCATION' and house.rentals|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="6" class="center" style="background: transparent; color: #000">LISTE DES LOCATIVES</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center">LOCATIVE</td>
+                    <td class="center">OCCUPANT</td>
+                    <td class="center">ETAT</td>
+                    <td class="center">LOYER NET</td>
+                    <td class="center">CHARGE</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% set totalM = 0 %}
+                    {% set totalC = 0 %}
+                    {% set totalT = 0 %}
+                    {% for item in house.rentals %}
+                        <tr>
+                            <td class="left">{{item.libelle}}</td>
+                            <td class="left">{{item.occupant}}</td>
+                            <td class="left">{{item.etat}}</td>
+                            <td class="right">{{item.montant|number_format(2, '.', ' ')}}</td>
+                            <td class="right">{{item.charge|number_format(2, '.', ' ')}}</td>
+                            <td class="right">{{item.total|number_format(2, '.', ' ')}}</td>
+                        </tr>
+                        {% set totalM = totalM + item.montant %}
+                        {% set totalC = totalC + item.charge %}
+                        {% set totalT = totalT + item.total %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 right bold">{{totalM|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                        <td class="tabletitle fs-12 right bold">{{totalC|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                        <td class="tabletitle fs-12 right bold">{{totalT|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <hr/ style="margin: 10px 0">
+    {% endif %}
+    <div style="display: flex;" style="width:100%; justify-content:center; text-align: center">
+        <div>
+            <img src="{{host ~ '/' ~ house.photoSrc}}" alt="{{ house.nom }}" width="315px;" style="border-radius: 10px;">
+        </div>
+    </div>
+{% endblock %}   

@@ -1,0 +1,30 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = provider.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="margin-top: 30px; margin-left: 40px">
+
+        {% if (provider.type == 'ENTREPRISE') %}
+            <p>Raison sociale :<b>{{provider.nom}}</b></p>
+            <p>N° Compte contribualbe: <b>{{ provider.ncc }}</b></p>
+            <p>N° Régistre de commerce: <b>{{ provider.siegeSocial }}</b></p>
+        {% else %}   
+            <p>Nom et prénoms :<b>{{provider.civilite}} {{provider.nom}}</b></p>
+            <p>Téléphone : <b>{{ provider.telephone }}</b></p>
+            <p>Code postal : <b>{{ provider.codePostal }}</b></p>
+            <p>Nature de la pièce: <b>{{ provider.naturePiece }}</b></p>
+        {% endif %}
+
+        <p>Type : <b>{{provider.type}}</b></p>
+        <p>Email : <b>{{provider.email}}</b></p>
+        <p>Créer le : <b>{{ provider.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ provider.create }}</b> </p>
+        <p>Modifier le : <b>{{provider.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ provider.update }}</b> </p>
+        
+    </div>
+{% endblock %}   

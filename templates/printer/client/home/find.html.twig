@@ -1,0 +1,40 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div>
+        {% if home.photoSrc %}
+            <div>
+                <img src="{{home.photoSrc}}" width="155px;" style="border-radius: 10px;">
+            </div>
+        {% else %}
+            LA PHOTO ICI
+        {% endif %}
+    </div>
+    
+    <hr>
+    <div class="box">
+        <div class="leftbox">
+            <p>Code: <b>{{ home.code }}</b></p>
+            <p>Ilot: <b>N° {{ home.ilot }}</b></p>
+            <p>Lot: <b>N° {{ home.lot }}</b></p>
+            <p>Superficie: <b>{{ home.superficie }} m²</b></p>
+            <p>Etat: <b>{{ home.etat }}</b></p>
+            <p>Promotion: <b>{{ home.promotion.libelle }}</b></p> 
+            {% if home.etat == 'VENDU' %}<p>Acquereur: <b>{{ home.acquereur }}</b></p>{% endif %}
+        </div>
+        
+        <div class="rightbox">
+            <p>Type de maison: <b>{{ home.type.libelle }}</b></p> 
+            <p>Montant: <b>{{ home.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>            
+            <p>Créer le: <b>{{ home.createdAt|format_datetime(pattern="dd/MM/Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ home.createBy.nom }} {{ home.createBy.prenom }}</b></p>
+            <p>Modifier le: <b>{{ home.updatedAt|format_datetime(pattern="dd/MM/Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ home.update }}</b></p>
+        </div>
+    </div>
+    <hr>
+{% endblock %} 

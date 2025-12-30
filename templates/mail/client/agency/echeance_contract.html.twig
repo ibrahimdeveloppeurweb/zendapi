@@ -1,0 +1,109 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            {% if agency is defined %}
+                                                                <tr>
+                                                                    <td class="esd-block-text" align="center">
+                                                                        <h2 style="font-size: 20px;">Chère agence {{agency is defined ? agency.nom : 'N/A'}},<br></h2>
+                                                                    </td>
+                                                                </tr>
+                                                            {% endif %}
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">
+                                                                            Nous tenons à vous informer que le contrat référencé {{ contract is defined ? contract.code : 'N/A' }} 
+                                                                            du locataire {{ tenant is defined ? (tenant.civilite ~ ' ' ~ tenant.nom): 'N/A' }} 
+                                                                            arrive à échéance le {{ contract is defined ? (contract.dateFin | date("d/m/Y")) : 'N/A' }}.
+                                                                            Il ne reste que {{ days is defined ? days : 'N/A' }} jour(s) avant la fin du contrat.
+                                                                        </p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">
+                                                                            Veuillez prendre les mesures nécessaires en conséquence.
+                                                                        </p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">
+                                                                            Vous trouverez ci-dessous les détails du contrat:
+                                                                        </p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;">
+                                                                            <span style="font-weight: bold;">Référence : {{ contract is defined ? contract.code : 'N/A' }} </span>
+                                                                        </p>   
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;">
+                                                                            <span style="font-weight: bold;">Type : {{ contract is defined ? contract.type : 'N/A' }} </span>
+                                                                        </p>   
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;">
+                                                                            <span style="font-weight: bold;">Bien : {{ contract is defined ? contract.rental.house.nom : 'N/A' }} </span>
+                                                                        </p>   
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;">
+                                                                            <span style="font-weight: bold;">Locative : {{ contract is defined ? contract.rental.porte : 'N/A' }} </span>
+                                                                        </p>     
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;">
+                                                                            <span style="font-weight: bold;">Propriétaire : {{ contract is defined ? contract.rental.house.owner.nom : 'N/A' }} </span>
+                                                                        </p>    
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">
+                                                                            Si vous souhaitez voir plus de détails concernant le contrat, veuillez cliquer sur le lien suivant:
+                                                                            <a href="{{ host ~ path('download_printer_contract', {userKey: user.uuid, uuid: contract.uuid}) }}" style="display: flex; justify-content: center; align-items: center;">
+                                                                                <b style="margin-right: 15px;">Télécharger le contrat</b>
+                                                                                <img src='{{ host ~ asset('assets/error/img/download.png') }}' style="display: inline;" width="30" margin-top="5em"/>
+                                                                            </a>
+                                                                        </p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Merci à vous et bonne gestion locative !</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{title}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table>
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1rem;">N°</td>
+                <td class="center">DATE</td>
+                <td class="center">DOSSIER</td>
+                <td class="center">CLIENT</td>
+                <td class="center">TYPE</td>
+                <td class="center">MONTANT VERSE</td>
+                <td class="center">TOTAL ACOMPTE</td>
+                <td class="center">RESTE A PAYER</td>
+                <td class="center">POURCENTAGE</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set total = 0 %}
+                {% set impaye = 0 %}
+                {% set totalM = 0 %}
+                {% set totalpou = 0 %}
+                {% for item in paiements %}
+                    {% set i = i + 1 %}
+                    {% set total = total + item.montant %} {# TOTAL MONTANT VERSE #}
+                    {% set impaye = impaye + item.invoice.impaye %} {# TOTAL MONTANT RESTE A PAYER #}
+                    {% set facture = item.invoice.montant %}
+                    {% set totalM = totalM + facture %}
+                    {% set prc = ((item.montant / totalM) * 100) %} {# CACUL DU POURCENTAGE #}
+                    {% set totalpou = totalpou + prc %} {# TOTAL POURCENTAGE #}
+                    <tr>
+                        <td class="left" style="margin-left: 5px;">{{ i }}</td>
+                        <td class="center">{{item.date|format_datetime(pattern="dd-MM-Y", locale='fr')}}</td>
+                        <td class="left">
+                            <span>{{item.invoice.folder == null ? 'null' : item.invoice.folder.libelle}}</span>                            
+                        </td>
+                        <td class="left">{{item.tiers}}</td>
+                        <td class="left">{{item.mode }}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                        <td class="right"></td>
+                        <td class="right">{{item.invoice.impaye|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{ prc|round(1) }} %</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{ total|number_format(2, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td colspan="tabletitle fs-12 right bold"> 0 </td>
+                    <td colspan="tabletitle fs-12 right bold">{{impaye|number_format(2, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td class="tabletitle fs-12 right bold">{{ totalpou|round(1) }} % </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}

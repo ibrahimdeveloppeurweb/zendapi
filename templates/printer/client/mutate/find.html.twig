@@ -1,0 +1,124 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = mutate.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                <p>Code: <b>{{ mutate.code }}</b></p>
+                <p>Client: <b>{{ mutate.folder == null ? "Indefinie" : mutate.folder.customer.nom }}</b></p>
+                <p>Chargé d'affaire: <b>{{ mutate.folder == null ? "Indefinie" : mutate.folder.charge }}</b></p>
+                <p>Etat: <b>{{ mutate.etat }}</b></p>
+                <p>Montant: <b>{{ mutate.montant|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Frais de dossier: <b>{{ mutate.folder == null ? "Indefinie" : mutate.folder.montantFrais|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            </div>
+            <div style="float: right;">
+                <p>Motif: <b>{{ mutate.folder == null ? "Indefinie" : mutate.folder.motif }}</b></p>
+                <p>Créer le: <b>{{ mutate.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ mutate.createBy.nom }} {{ mutate.createBy.prenom }}</b></p>
+                <p>Modifier le: <b>{{ mutate.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ mutate.update }}</b></p>
+            </div>
+        </div>
+    </div>
+    {% if mutate.options|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="7" class="center" style="background: transparent; color: #000">Liste des biens</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center" style="width: 1em;">N°</td>
+                    <td class="center">ANCIEN BIEN</td>
+                    <td class="center">NOUVEAU BIEN</td>
+                    <td class="center">Prix U</td>
+                    <td class="center">TVA </td>
+                    <td class="center">REMISE</td>
+                    <td class="center">TOTAL</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% set total = 0 %}
+                    {% for item in mutate.options %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{ i }}</td>
+                            <td class="left">{{item.old.searchableTitle}}</td>
+                            <td class="left">{{item.new.searchableTitle}}</td>
+                            <td class="right">{{item.prix|number_format(0, ' ', ' ')}}</td>
+                            <td class="right">{{item.tva}} %</td>
+                            <td class="right">{{item.remise}}</td>
+                            <td class="right">{{item.total|number_format(0, ' ', ' ')}}</td>
+                        </tr>
+                        {% set total = total + item.total %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="6" class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
+    {% if mutate.folder.options|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle">
+                    <td colspan="7" class="center" style="background: transparent; color: #000">Liste sur le suplement</td>
+                </tr>
+                <tr class="tabletitle">
+                    <td class="left" style="width: 2em;">N°</td>
+                    <td class="center">DÉSIGANTION</td>
+                    <td class="center">Prix.UNITAIRE</td>
+                    <td class="center">QTE</td>
+                    <td class="center">TVA </td>
+                    <td class="center">RÉMISE</td>
+                    <td class="center">TOTAL</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% set total = 0 %}
+                    {% for item in mutate.folder.options %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{ i }}</td>
+                            <td class="left">{{item.libelle}}</td>
+                            <td class="right">{{item.prix|number_format(0, ' ', ' ')}}</td>
+                            <td class="center">{{item.qte}}</td>
+                            <td class="right">{{item.tva}} %</td>
+                            <td class="right">{{item.remise|number_format(0, ' ', ' ')}}</td>
+                            <td class="right">{{item.total|number_format(0, ' ', ' ')}}</td>
+                        </tr>
+                        {% set total = total + item.total %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="6" class="no-border right">TOTAL HT</td>
+                        <td class="tabletitle fs-12 right bold">{{mutate.montantHt|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="no-border right">TOTAL REMISE</td>
+                        <td class="tabletitle fs-12 right bold">{{mutate.montantRemise|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="no-border right">TOTAL TVA</td>
+                        <td class="tabletitle fs-12 right bold">{{mutate.montantTva|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="no-border right">TOTAL TTC</td>
+                        <td class="tabletitle fs-12 right bold">{{mutate.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}   

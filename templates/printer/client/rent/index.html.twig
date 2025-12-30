@@ -1,0 +1,153 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    {% set totalGeneralLoyer = 0 %}
+    {% set totalGeneralCharge = 0 %}
+    {% set totalGeneralMontant = 0 %}
+    {% set totalGeneralImpaye = 0 %}
+    {% set ownerRents = {} %}
+    
+    {# Grouper les loyers par propriétaire, puis par bien #}
+    {% for item in rents %}
+        {% set ownerId = item.contract.rental.house.owner.searchableTitle %}
+        {% set bienNom = item.contract.rental.house.nom %}
+        
+        {% if ownerRents[ownerId] is not defined %}
+            {% set ownerRents = ownerRents|merge({(ownerId): {}}) %}
+        {% endif %}
+        
+        {% if ownerRents[ownerId][bienNom] is not defined %}
+            {% set ownerRents = ownerRents|merge({
+                (ownerId): ownerRents[ownerId]|merge({(bienNom): []})
+            }) %}
+        {% endif %}
+        
+        {% set ownerRents = ownerRents|merge({
+            (ownerId): ownerRents[ownerId]|merge({
+                (bienNom): ownerRents[ownerId][bienNom]|merge([item])
+            })
+        }) %}
+    {% endfor %}
+    
+    {# Afficher par propriétaire, puis par bien #}
+    {% for ownerName, biens in ownerRents %}
+        <div style="margin-bottom: 40px; page-break-inside: avoid;">
+            <h2 style="margin-top: 25px; margin-bottom: 15px; padding: 10px; background-color: #333; color: white; font-weight: bold;">
+                PROPRIÉTAIRE : {{ ownerName|upper }}
+            </h2>
+            
+            {% set totalOwnerLoyer = 0 %}
+            {% set totalOwnerCharge = 0 %}
+            {% set totalOwnerPaye = 0 %}
+            {% set totalOwnerImpaye = 0 %}
+            
+            {# Afficher les biens du propriétaire #}
+            {% for bienNom, items in biens %}
+                <div style="margin-bottom: 20px; margin-left: 15px;">
+                    <h3 style="margin-top: 15px; margin-bottom: 10px; padding: 8px; background-color: #f5f5f5; border-left: 4px solid #666; font-weight: bold;">
+                        BIEN : {{ bienNom }}
+                    </h3>
+                    
+                    <table style="margin-bottom: 10px;">
+                        <tr class="tabletitle fs-10">
+                            <td class="center" style="width: 1em;">N°</td>
+                            <td class="center">LOCATAIRE</td>
+                            <td class="center">LOCATIVE</td>
+                            <td class="center">ETAT</td>
+                            <td class="center">MOIS</td>
+                            <td class="center">LOYER</td>
+                            <td class="center">CHARGE</td>
+                            <td class="center">MONTANT PAYÉ</td>  
+                            <td class="center">RESTANT</td>
+                        </tr>
+                        <tbody class="fs-10">
+                            {% set totalBienLoyer = 0 %}
+                            {% set totalBienCharge = 0 %}
+                            {% set totalBienPaye = 0 %}
+                            {% set totalBienImpaye = 0 %}
+                            
+                            {% for key, item in items %}
+                                <tr>
+                                    <td class="center">{{ key + 1 }}</td>
+                                    <td class="left">{{item.contract.tenant.searchableTitle}}</td>
+                                    <td class="left">Porte {{item.contract.rental.porte}}</td>
+                                    <td class="left">{{item.invoice.etat}}</td>
+                                    <td class="left">{{item.mois}}</td>
+                                    <td class="right">{{item.loyer|number_format(0, ' ', ' ')}}</td>
+                                    <td class="right">{{item.charge|number_format(0, ' ', ' ')}}</td>
+                                    <td class="right">{{item.invoice.paye|number_format(0, ' ', ' ')}}</td>
+                                    <td class="right">{{item.invoice.impaye|number_format(0, ' ', ' ')}}</td>
+                                </tr>
+                                {% set totalBienLoyer = totalBienLoyer + item.loyer %}
+                                {% set totalBienCharge = totalBienCharge + item.charge %}
+                                {% set totalBienPaye = totalBienPaye + item.invoice.paye %}
+                                {% set totalBienImpaye = totalBienImpaye + item.invoice.impaye %}
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #f9f9f9;">
+                                <td colspan="5" class="no-border right" style="font-weight: bold;">TOTAL {{ bienNom|upper }}</td>
+                                <td class="tabletitle right bold" style="font-size: 11px;">{{totalBienLoyer|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                                <td class="tabletitle right bold" style="font-size: 11px;">{{totalBienCharge|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                                <td class="tabletitle right bold" style="font-size: 11px;">{{totalBienPaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                                <td class="tabletitle right bold" style="font-size: 11px;">{{totalBienImpaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                {% set totalOwnerLoyer = totalOwnerLoyer + totalBienLoyer %}
+                {% set totalOwnerCharge = totalOwnerCharge + totalBienCharge %}
+                {% set totalOwnerPaye = totalOwnerPaye + totalBienPaye %}
+                {% set totalOwnerImpaye = totalOwnerImpaye + totalBienImpaye %}
+            {% endfor %}
+            
+            {# Total par propriétaire #}
+            <div style="margin-left: 15px; margin-top: 15px; padding: 10px; background-color: #e8e8e8; border: 2px solid #666;">
+                <table>
+                    <tfoot>
+                        <tr>
+                            <td colspan="1" class="no-border right" style="font-weight: bold; font-size: 13px;">TOTAL {{ ownerName|upper }}</td>
+                            <td class="tabletitle right bold" style="font-size: 13px; min-width: 80px;">{{totalOwnerLoyer|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                            <td class="tabletitle right bold" style="font-size: 13px; min-width: 80px;">{{totalOwnerCharge|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                            <td class="tabletitle right bold" style="font-size: 13px; min-width: 100px;">{{totalOwnerPaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                            <td class="tabletitle right bold" style="font-size: 13px; min-width: 80px;">{{totalOwnerImpaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        
+        {% set totalGeneralLoyer = totalGeneralLoyer + totalOwnerLoyer %}
+        {% set totalGeneralCharge = totalGeneralCharge + totalOwnerCharge %}
+        {% set totalGeneralMontant = totalGeneralMontant + totalOwnerPaye %}
+        {% set totalGeneralImpaye = totalGeneralImpaye + totalOwnerImpaye %}
+    {% endfor %}
+    
+    {# Tableau récapitulatif général #}
+    <div id="table" style="margin-top: 40px; border-top: 3px solid #333; padding-top: 20px; page-break-before: avoid;">
+        <h2 style="margin-bottom: 15px; color: #333; text-align: center; font-weight: bold;">RÉCAPITULATIF GÉNÉRAL</h2>
+        <table style="border: 2px solid #333;">
+            <tr class="tabletitle fs-12" style="background-color: #333; color: white;">
+                <td class="center" style="padding: 10px;">DESCRIPTION</td>
+                <td class="center" style="padding: 10px;">LOYER</td>
+                <td class="center" style="padding: 10px;">CHARGE</td>
+                <td class="center" style="padding: 10px;">MONTANT PAYÉ</td>
+                <td class="center" style="padding: 10px;">RESTANT</td>
+            </tr>
+            <tfoot>
+                <tr style="background-color: #e0e0e0;">
+                    <td class="tabletitle left bold" style="font-size: 14px; padding: 12px;">TOUS LES PROPRIÉTAIRES</td>
+                    <td class="tabletitle right bold" style="font-size: 14px; padding: 12px;">{{totalGeneralLoyer|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    <td class="tabletitle right bold" style="font-size: 14px; padding: 12px;">{{totalGeneralCharge|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    <td class="tabletitle right bold" style="font-size: 14px; padding: 12px;">{{totalGeneralMontant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    <td class="tabletitle right bold" style="font-size: 14px; padding: 12px;">{{totalGeneralImpaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}

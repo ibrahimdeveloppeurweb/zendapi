@@ -1,0 +1,50 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">CLIENT</td>
+                <td class="center">DOSSIER</td>
+                <td class="center">MONTANT DES BIENS</td>
+                <td class="center">MONTANT CLIENT </td>
+                <td class="center">MONTANT AGENCE</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set totalB = 0 %}
+                {% set totalAr = 0 %}
+                {% set totalP = 0 %}
+                {% for item in terminates %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="left">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.folder.customer.searchableTitle}}</td>
+                        <td class="left">{{item.folder.libelle}}</td>
+                        <td class="right">{{item.folder.montantBien|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.montantAgence|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set totalB = totalB + item.folder.montantBien %}
+                    {% set totalAr = totalAr + item.montant %}
+                    {% set totalP = totalP + item.montantAgence %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="no-border right">TOTAL</td>
+                    <td class="tabletitle right" style="font-size: 13px;">{{totalB|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td class="tabletitle right" style="font-size: 13px;">{{totalAr|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    <td class="tabletitle right" style="font-size: 13px;">{{totalP|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

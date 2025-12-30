@@ -1,0 +1,154 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+
+    <div class="box-auto">
+        <div class="leftbox">
+            <div id="table">
+                <table>
+                    <tbody class="fs-12">
+                    <tr><td><b>BAILLEUR</b></td></tr>
+                    <tr>
+                        <td>
+                            <b>{{ notice.contract.agency.nom }}</b>
+                            <p>{{ notice.contract.agency.quartier ~" "~ notice.contract.agency.commune ~" "~ notice.contract.agency.ville }}</p>
+                            <p>{{ notice.contract.agency.adresse }} {{ notice.contract.agency.country.nom|trans }}</p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="rightbox right">
+            <p class="uppercase"><b>{{ notice.contract.tenant.searchableTitle }}</b></p>
+            <p class="uppercase"><b>{{ notice.contract.tenant.domicile }} {{ notice.contract.agency.country.nom|trans }}</b></p>
+            <p class="uppercase"><b>Cel: {{ notice.contract.tenant.telephone }}</b></p>
+        </div>
+    </div>
+    <div style="padding: 50px;"></div>
+
+    <div class="box-auto">
+        <div id="table">
+            <table>
+                <tr class="tabletitle fs-12">
+                    <td class="center">DATE D'EMISSION</td>
+                    <td class="center">DATE D'ECHEANCE</td>
+                    <td class="center">PÉRIODE</td>
+                    <td class="center">DÉBUT</td>
+                    <td class="center">FIN</td>
+                </tr>
+                <tbody class="fs-12">
+                <tr>
+                    <td class="center">{{notice.createdAt|date("d/m/Y")}}</td>
+                    <td class="center">{{notice.rent.invoice.echeance|date("d/m/Y")}}</td>
+                    <td class="center">{{ notice.libelle }}</td>
+                    <td class="center">{{ notice.contract.dateEntr | date("d/m/Y")}}</td>
+                    <td class="center">{{ notice.contract.dateFin | date("d/m/Y")}}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="table" style="margin-bottom: 15px; margin-top: 15px;">
+        <table>
+            <tr class="tabletitle fs-12">
+                <td colspan="3" class="center" style="background: transparent; color: #000">APPEL DE LOYER N°</td>
+            </tr>
+            <tr class="tabletitle fs-12">
+                <td class="center">RÉFÉRENCE BAILLEUR</td>
+                <td class="center">RÉFÉRENCE LOCATAIRE</td>
+                <td class="center">RÉFÉRENCE BIEN</td>
+            </tr>
+            <tbody class="fs-12">
+            <tr>
+                <td class="center">{{ notice.contract.agency.code }}</td>
+                <td class="center">{{ notice.contract.tenant.code }}</td>
+                <td class="center">{{ notice.contract.rental.house.code }}</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <p>Référence à rappeler avec toute correspondance</p>
+        <div id="table">
+            <table style="margin-bottom: 15px;">
+                <tr class="tabletitle fs-12">
+                    <td class="center">PÉRIODE</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                {% set total = notice.rent.invoice.montant %}
+                <tr>
+                    <td class="left">{{notice.rent.mois}}</td>
+                    <td class="right">{{notice.rent.invoice.montant|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                </tr>
+                {% for item in notice.options %}
+                    <tr>
+                        <td class="left">{{item.mois}}</td>
+                        <td class="right">{{item.impaye|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                    </tr>
+                    {% set total = total + item.impaye %}
+                {% endfor %}
+                </tbody>
+                <tfoot>
+                <tr>
+                    <td class="no-border right">TOTAL NET</td>
+                    <td class="tabletitle fs-15 right bold">{{total|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                </tr>
+                <tr>
+                    <td class="no-border right">MONTANT À PAYER</td>
+                    <td class="tabletitle fs-15 right bold">{{total|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div style="display: flex">
+        <div style="margin-bottom: 15px; width: 50%;">
+            <div id="table" style="margin-bottom: 15px;">
+                <table>
+                    <tbody class="fs-12">
+                    <tr>
+                        <td class="center"><b>Locataire / Bien</b></td>
+                    </tr>
+                    <tr>
+                        <td class="center">
+                            <b>{{ notice.contract.tenant.searchableTitle }} </b>/
+                            <p>{{ notice.contract.rental.house.nom }}</p>
+                            <p>{{ notice.contract.rental.house.quartier }}</p>
+                            <p>{{ notice.contract.rental.house.ville }}</p>
+                            <p>{{ notice.contract.agency.country.nom|trans }}</p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="box-auto">
+        <p>Coupon à joindre avec votre règlement</p>
+        <hr style="border: dashed; color: #ccc; margin: 10px 0;">
+        <div class="leftbox">
+            <p><b>Ref:</b> {{ notice.code }}</p>
+            <p><b>Locataire:</b> {{ notice.contract.tenant.searchableTitle }}</p>
+            <p><b>Bailleur:</b> {{ notice.contract.agency.nom }}</p>
+        </div>
+        <div class="rightbox right">
+            <p><b>Montant à payer:</b> {{ notice.montant|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</p>
+            <p><b>À payer avant le:</b> {{ notice.contract.limite }}</p>
+            <p>
+                <b>Période:</b>
+                Du {{ notice.rent.date | date("d/m/Y")}}
+                au {{ notice.contract.dateFin | date("d/m/Y")}}
+            </p>
+        </div>
+    </div>
+{% endblock %}

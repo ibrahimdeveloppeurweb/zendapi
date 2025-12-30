@@ -1,0 +1,126 @@
+{% extends "shared/printer/admin/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    {% set numeroTitle = "" %}
+    {% set numeroTitle = "" %}
+    {% set reste = disburs.aDecaisser - disburs.decaisse %}
+
+    {% if disburs.mode == 'VIREMENT' %}
+        {{numeroTitle == "N° virement"}}
+        {{sourceTitle == "Banque"}}
+    {% elseif disburs.mode == 'CHEQUE' %}
+        {{numeroTitle == "N° cheque"}}
+        {{sourceTitle == "Banque"}}
+    {% elseif disburs.mode == 'MOBILE MONEY' %}
+        {{numeroTitle == "Emetteur(trice)"}}
+        {{sourceTitle == "N° Marchand"}}
+    {% endif %}
+
+    <div style="margin-top: 30px; margin-left: 30px">
+        <p>Code : <b>{{ disburs.code }}</b></p>
+        <p>Libelle : <b>{{ disburs.libelle }}</b></p>
+        <p>Date : <b>{{ disburs.date|format_datetime(pattern="dd MMMM à hh:mm:ss", locale='fr') }}</b></p>
+        <p>Agence: <b>{{ disburs.agency.nom }}</b></p>
+        <p>Etat : <b>{{ disburs.etat }}</b></p>
+        <p>Montant à  total : <b>{{ disburs.montant|number_format(0, '.', ' ') }}</b></p>
+        <p>Frais + Suppléments : <b>{{ (disburs.frais + disburs.montantHt)|number_format(0, '.', ' ') }}</b></p>
+        <p>Montant décaissé: <b>{{disburs.decaisse|number_format(0, '.', ' ')}}</b></p>
+        {# <p>Reste à  décaisser : <b>{{ disburs.decaisse|number_format(0, '.', ' ') }}</b></p> #}
+        <p>Mode de paiement : <b>{{ disburs.mode}}</b></p>
+        {% if disburs.mode != 'ESPECE' %}
+            <p>{{sourceTitle}} : <b>{{ disburs.source}}</b></p>
+            <p>{{numeroTitle}} : <b>{{ disburs.numero}}</b></p>
+        {% endif %}
+
+        <p>Crée le : <b>{{ disburs.createdAt|format_datetime(pattern="dd MMMM à hh:mm:ss", locale='fr')}}</b>   Par :  <b>{{ disburs.create }}</b> </p>
+        <p>Modifié le : <b>{{ disburs.updatedAt|format_datetime(pattern="dd MMMM à hh:mm:ss", locale='fr') }}</b>   Par :  <b>{{ disburs.update }}</b> </p>
+    </div>
+    {% if disburs.optionsDisburs %}    
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle">
+                    <td colspan="4" class="center" style="background: transparent; color: #000">Liste des transactions</td>
+                </tr>
+                <tr class="tabletitle">
+                    <th>Référence</th>
+                    <th>Operateur</th>
+                    <th>Frais</th>
+                    <th>Montant</th>
+                </tr>
+                <tbody class="fs-12">
+                    {% set totalFrais = 0 %}
+                    {% set totalMontant = 0 %}
+                    {% for item in disburs.optionsDisburs %}
+                        <tr>
+                            <td class="left">{{item.reference}}</td>
+                            <td class="center">{{item.operateur}}</td>
+                            <td class="right">{{item.frais|number_format(0, '.', ' ')}}</td>
+                            <td class="right">{{item.montant|number_format(0, '.', ' ')}}</td>
+                        </tr>
+                        {% set totalFrais = totalFrais + item.frais %}
+                        {% set totalMontant = totalMontant + item.montant %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2" class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 right bold">{{totalFrais|number_format(0, '.', ' ')}} XOF </td>
+                        <td class="tabletitle fs-12 right bold">{{totalMontant|number_format(0, '.', ' ')}} XOF </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
+
+    {% if disburs.options %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td colspan="6" class="center" style="background: transparent; color: #000">Option suplementaire</td>
+            </tr>
+            <tr class="tabletitle">
+                <th>Désignation</th>
+                <th>Prix unitaire</th>
+                <th>Qté</th>
+                <th>TVA</th>
+                <th>Remise</th>
+                <th>Montant total</th>
+            </tr>
+            <tbody class="fs-12">
+                {% set total = 0 %}
+                {% set totalP = 0 %}
+                {% set totalQt = 0 %}
+                {% set totalRemise = 0 %}
+                {% for item in disburs.options %}
+                    <tr>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="right">{{item.prix|number_format(0, '.', ' ')}}</td>
+                        <td class="right">{{item.qte|number_format(0, '.', ' ')}}</td>
+                        <td class="right">{{item.tva|number_format(0, '.', ' ')}}</td>
+                        <td class="right">{{item.remise|number_format(0, '.', ' ')}}</td>
+                        <td class="right">{{item.total|number_format(0, '.', ' ')}}</td>
+                    </tr>
+                    {% set total = total + item.total %}
+                    {% set totalP = totalP + item.prix %}
+                    {% set totalQt = totalQt + item.qte %}
+                    {% set totalRemise = totalRemise + item.remise %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{totalP|number_format(0, '.', ' ')}} XOF </td>
+                    <td class="tabletitle fs-12 right totalP">{{totalQt|number_format(0, '.', ' ')}} XOF </td>
+                    <td class="tabletitle fs-12"></td>
+                    <td class="tabletitle fs-12 right totalI">{{totalRemise|number_format(0, '.', ' ')}} XOF </td>
+                    <td class="tabletitle fs-12 right totalI">{{total|number_format(0, '.', ' ')}} XOF </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% endif %}
+{% endblock %}   

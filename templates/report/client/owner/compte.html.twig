@@ -1,0 +1,98 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{title}} {% endblock %}
+
+{% block body %}
+    {% for house in counts %}
+        <div style="page-break-after: always;">
+            <div class="box-auto">
+                <div class="leftbox">
+                    <p>Type client: <b>{{ house.owner.type }}</b></p>
+                    <p>{{ house.owner.type == "ENTREPRISE" ? "Raison sociale" : "Nom & Prénoms" }}: <b>{{ house.owner.type == "ENTREPRISE" ? house.owner.nom : house.owner.civilite ~ ' ' ~ house.owner.nom }}</b></p>
+                    <p>E-mail: <b>{{ house.owner.email }}</b></p>
+                    <p>Contact: <b>{{ house.owner.telephone }}</b></p>
+                    <p>Adresse postale: <b>{{ house.owner.codePostal }}</b></p>
+                </div>
+                <div class="rightbox right">
+                    <p style="text-align: left">{{ house.owner.type == "ENTREPRISE" ? "Domaine d'activité" : "Profession"}}: <b>{{ house.owner.profession }}</b></p>
+                    {% if house.owner.type == "ENTREPRISE" %}
+                        <p style="text-align: left">N° CC: <b>{{ house.owner.ncc }}</b></p>
+                        <p style="text-align: left">N° RC: <b>{{ house.owner.nrc }}</b></p>
+                        <p style="text-align: left">Telephone du responsable: <b>{{ house.owner.telResponsable }}</b></p>
+                    {% endif %}
+                    {% if house.owner.type == "PARTICULIER" %}
+                        <p style="text-align: left">Contact d'urgence: <b>{{ house.owner.nomUrgence }}</b></p>
+                        <p style="text-align: left">N° d'urgence: <b>{{ house.owner.contactUrgence }}</b></p>
+                        <p style="text-align: left">N° de la pièce: <b>{{ house.owner.numPiece }}</b></p>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="height:110px;"></div>
+
+            {% if (dateD is defined and dateD != 'null' and dateD != null) or (dateF is defined and dateF != 'null' and dateF != null) %}
+                <p align="center" style="font-weight: bold;font-size: 17px;color: black;">
+                    PÉRIODE : du {{ dateD is defined and dateD != 'null' and dateD != null ? dateD|format_datetime(pattern="dd MMMM y", locale='fr') : null }} au 
+                    {{ dateF is defined and dateF != 'null' and dateF != null ? dateF|format_datetime(pattern="dd MMMM y", locale='fr') : (dateD is defined and dateD != 'null' and dateD != null ? "NOW"|format_datetime(pattern="dd MMMM y", locale='fr') : null) }}
+                </p>
+            {% endif %}
+
+            {# TABLEAU DE REVERSEMENTS #}
+            <div id="table">
+                <table style="margin-top: 15px; margin-bottom: 10px;">
+                    <tr class="tabletitle fs-12">
+                        <td colspan="10" class="center" style="background: transparent; color: #000">LISTE DES REVERSEMENTS</td>
+                    </tr>
+                    <tr class="tabletitle fs-12">
+                        <td class="center" style="width: 1em;">N°</td>
+                        <td class="center" style="width: 6em;">RÉFÉRENCE</td>
+                        <td class="center" style="width: 10em;">TYPE CONTRAT</td>
+                        <td class="center">PROPRIÉTAIRE</td>
+                        <td class="center">DÉBUT</td>
+                        <td class="center">FIN</td>
+                        <td class="center">MONTANT</td>
+                        <td class="center">COMMISSION</td>
+                        <td class="center">À REVERSER</td>
+                        <td class="center">VERSÉ</td>
+                    </tr>
+                    <tbody class="fs-12">
+                        {% set totalM = 0 %}
+                        {% set totalR = 0 %}
+                        {% set totalC = 0 %}
+                        {% set totalV = 0 %}
+                        {% set i = 0 %}
+                        {% for item in house.repayments %}
+                            {% set i = i + 1 %}
+                            <tr>
+                                <td class="center">{{ i }}</td>
+                                <td class="left">{{item.code}}</td>
+                                <td class="center">{{item.type}}</td>
+                                <td class="left">{{item.owner.nom}}</td>
+                                <td class="center">{{item.dateD|format_datetime(pattern="dd/MM/Y", locale='fr')}}</td>
+                                <td class="center">{{item.dateF|format_datetime(pattern="dd/MM/Y", locale='fr')}}</td>
+                                <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                                <td class="right">{{item.commission|number_format(0, ' ', ' ')}}</td>
+                                <td class="right">{{item.aReverser|number_format(0, ' ', ' ')}}</td>
+                                <td class="right">{{item.verse|number_format(0, ' ', ' ')}}</td>
+                            </tr>
+                            {% set totalM = totalM + item.montant %}
+                            {% set totalC = totalC + item.commission %}
+                            {% set totalR = totalR + item.aReverser %}
+                            {% set totalV = totalV + item.verse %}
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="6" class="no-border right">TOTAL</td>
+                            <td class="tabletitle fs-12 right bold">{{totalM|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                            <td class="tabletitle fs-12 right bold">{{totalC|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                            <td class="tabletitle fs-12 right bold">{{totalR|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                            <td class="tabletitle fs-12 right bold">{{totalV|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}

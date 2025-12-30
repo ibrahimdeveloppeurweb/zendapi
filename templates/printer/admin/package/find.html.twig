@@ -1,0 +1,43 @@
+{% extends "shared/printer/admin/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div>
+        <p>Référence  : <b>{{package.code }}</b></p>
+        <p>Libelle : <b>{{ package.libelle }}</b></p>
+        <p>Pack: <b>{{ package.pack }}</b></p>
+        <p>Etat: <b>{{ package.etat }}</b></p>
+        <p>Montant : <b>{{ package.montant|number_format(0, ' ', ' ')}} XOF</b></p>
+        <p>Crée le : <b>{{ package.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr')}}</b></p>
+        <p>Modifié le : <b>{{ package.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+        <p>Par :  <b>{{ package.create }}</b> </p>
+        <p>Par :  <b>{{ package.update }}</b> </p>
+    </div>
+    {% if package.options %}    
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle">
+                    <td class="center">LIBELLE</td>
+                    {% if package.type == 'AUTRES' or package.pack == 'FACTURATION' %}                    
+                        <td class="center">MONTANT</td>
+                    {% endif %}
+                    <td class="center">{{ package.type == 'AUTRES' ? 'QUANTITE' : 'NOMBRE'}}</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% for item in package.options %}
+                        <tr>
+                            <td class="left">{{item.value}}</td>
+                            {% if package.type == 'AUTRES' or package.pack == 'FACTURATION' %}                    
+                                <td class="center">{{item.montant}}</td>
+                            {% endif %}
+                            <td class="center">{{item.nbr == 0 ? "Ilimité": item.nbr}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}   

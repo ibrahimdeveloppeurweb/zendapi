@@ -1,0 +1,48 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="center" style="margin-bottom: 20px; background-color: #cfcfcf; padding: 10px;">
+        {{title}}
+    </div>
+    <div clas="card" style="display: flex;">
+        <div>
+            <p>Trésorerie: <b>{{ nom }}</b></p>                
+            {# <p>Période: <b>{{ repayment.house.nom }}</b></p> #}
+            <p>Période: <b>Du {{ dateD|format_datetime(pattern="dd/MM/Y", locale='fr') }} Au {{ dateF|format_datetime(pattern="dd/MM/Y", locale='fr') }}</b></p>
+        </div>
+    </div>
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px; font-size: 13px;">
+            <tr class="tabletitle">
+                <td class="center">DATE</td>
+                <td class="center">DÉSIGNATION</td>
+                <td class="center">RECETTE</td>
+                <td class="center">DÉPENSE</td>
+                <td class="center">SOLDE</td>
+            </tr>
+            <tbody>
+                {% for item in statements %}
+                    <tr>
+                        <td class="left">{{item.date|format_datetime(pattern="dd/MM/Y", locale='fr')}}</td>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="center">{{ (item.type == 'CREDIT' ? item.montant : '') | number_format(0, ' ', ' ') }}</td>
+                        <td class="right">{{ (item.type == 'DEBIT' ? item.montant : '') | number_format(0, ' ', ' ') }}</td>
+                        <td class="center">{{ item.montant | number_format(0, ' ', ' ') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="2" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right">{{totalC | number_format(0, ' ', ' ')}}</td>
+                    <td class="tabletitle fs-12 right">{{totalD | number_format(0, ' ', ' ')}}</td>
+                    <td class="tabletitle fs-12 right">{{(totalC - totalD) | number_format(0, ' ', ' ')}}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}

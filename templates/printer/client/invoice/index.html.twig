@@ -1,0 +1,42 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">LIBELLÉ</td>
+                <td class="center">LOCATAIRE</td>
+                <td class="center">ETAT</td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set total = 0 %}
+                {% for item in invoices %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="left">{{item.contract.tenant.searchableTitle}}</td>
+                        <td class="left">{{item.etat}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set total = total + item.montant %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-15 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}   

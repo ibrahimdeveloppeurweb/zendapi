@@ -1,0 +1,46 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">TYPE</td>
+                <td class="center">NOM ET PRÉNOMS</td>
+                <td class="center">EMAIL</td>
+                <td class="center">CONTACT</td>
+                <td class="center">PROFESSION</td>
+                <td class="center">NBRE BIEN</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set totalBien = 0 %}
+                {% for item in owners %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.type}}</td>
+                        <td class="left">{{item.nom}}</td>
+                        <td class="left">{{item.email}}</td>
+                        <td class="left">{{item.telephone}}</td>
+                        <td class="left">{{item.profession}}</td>
+                        <td class="right">{{item.houses|length}}</td>
+                    </tr>
+                    {% set totalBien = totalBien + item.houses|length %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="no-border right">TOTAL DE BIEN</td>
+                    <td class="tabletitle fs-12 right">{{totalBien}}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}

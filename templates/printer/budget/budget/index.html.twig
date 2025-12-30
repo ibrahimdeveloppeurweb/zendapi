@@ -1,0 +1,56 @@
+{# {% extends "shared/printer/client/layout.html.twig" %} #}
+{% extends "shared/printer/client/layout_funds.html.twig" %}
+
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %} 
+ <div style="position: relative;top: -130px;width: 100%;color: #000 !important;">
+        <div style="width: 100%;clear: both;">
+            <p style="font-size: 35px; text-align: left; font-weight: 700; color: #2a72aa;">
+                {{ trustee.nom|upper }}
+            </p>
+        </div>
+        <hr>
+        <br>
+        <br>
+        <br>        
+    <div style="background-color: white;border: 2px ridge #1F2427;border-radius: 5px;width: 710px;font-weight: bold;font-size: 15px; padding: 3px;margin: auto" align="center">
+		<div style="padding: 0px;margin: 0px; "> {{title}}</div>
+	</div>
+        <br>
+        <br>  
+        <table>
+                <tr class="tabletitle" style="font-size: 15px">
+                    <td>ANNÉE D'EXERCICE</td>
+                    <td>SYNDIC</td>
+                    <td>ETAT</td>
+                    <td>STATUS</td>
+                    <td>BUDGET</td>
+                    <td>CHARGES RÉELLES</td>
+                    <td>ECART</td>
+                    <td>CRÉE LE</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% for item in budget %}
+                        <tr>
+                            <td>Année d'exercice {{item.anneeEx}}</td>
+                            <td>{{item.trustee.nom}}</td>
+                            <td>
+                                {{item.etat}}
+                            </td>
+                            <td>
+                            {{item.statut}}
+                            </td>
+                            <td>{{item.valide|number_format (0, ' ', ' ')}} XOF</td>
+                            <td>{{item.charges|number_format (0, ' ', ' ')}} XOF</td>
+                            <td>{{item.ecart|number_format (0, ' ', ' ')}} XOF</td>
+                            <td>{{item.createdAt|date("d/m/Y")}}</td>
+                        </tr> 
+                    {% endfor %}
+                </tbody>
+        </table>
+</div>
+{% endblock %}

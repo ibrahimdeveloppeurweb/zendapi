@@ -1,0 +1,131 @@
+
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %}
+	{{title}}
+{% endblock %}
+
+{% block entete %}
+	{{entete}}
+{% endblock %}
+
+{% block body %}
+    <div style="position: relative;top: -130px;width: 100%;color: #000 !important;">
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <div style="width: 100%;clear: both;">
+            <p style="font-size: 35px; text-align: left; font-weight: 900px; color: #2a72aa;">
+                {{ budget.trustee.nom|upper }}
+            </p>
+        </div>
+        <hr>
+        <br>
+        <div id="invoice-mid" style="margin-top:0px; padding:0px 0px 10px 0px;">
+            <h5 class="tabletitle" style="border-radius: 5px;">
+                {{title}}
+            </h5>
+        </div>
+        <div style="display: flex;" top="10;">
+            <div>
+                <p>Code: <b>{{ budget.code }}</b></p>
+                <p>Libelle: <b>{{ budget.libelle }}</b></p>
+                <p>Début du mandat: <b>{{ budget.trustee.currentMandate.dateD|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr')}}</b></p>
+                <p>Fin du mandat : <b>{{ budget.trustee.currentMandate.dateF|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr')}}</b></p>
+                <p>Crée le : <b>{{ budget.createdAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr')}}</b></p>
+                <p>Modifié le : <b>{{ budget.updatedAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr')}}</b></p>
+                <p>Statut : <b>{{ budget.statut}}</b></p>
+                </div>
+            <div style="float: right;margin-top: -110">
+                <p>Ville: <b>{{ budget.trustee.ville }}</b></p>
+                <p>Commune: <b>{{ budget.trustee.commune }}</b></p>
+                <p>Quartier:<b>{{ budget.trustee.quartier }}</b></p>
+                <p>Etat: <b>{{ budget.etat }}</b></p>
+                <p>Par: <b>{{ budget.create }}</b></p>
+                <p>Par: <b>{{ budget.update }}</b></p>
+            </div>
+        </div>
+        <br>
+        <div id="invoice-mid" style="margin-top:0px; padding:0px 0px 10px 0px;">
+            <h5 class="tabletitle" style="border-radius: 5px;">
+                DÉTAILS DES TYPES DE CHARGE
+            </h5>
+        </div>
+        <br>
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle">
+                    <td class="center">POSTES BUDÉTAIRES </td>
+                    {% if type == 'ELABORETED' %}
+                        <td class="center">MONTANT PRÉVU</td>
+                    {% endif %}
+                    <td class="center"> {{type == "ELABORETED" ? "MONTANT VALIDÉ" : "BUDGET" }}</td>
+                    {% if type == 'BUDGET' %}
+                        <td class="center">CHARGES RÉELLES</td>
+                    {% endif %}
+                    <td class="center">ÉCART</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% for row in resultat.groupedOptions %}
+                        <tr>
+                            <td class="text-left bold">{{ row['loadCategoryLibelle'] | upper}}</td>
+                            {% if type == 'ELABORETED' %}
+                                <td class="center text-left bold">{{ row['totalMontantP']|number_format (0, ' ', ' ') }} {{setting.country.monnaieCode}} </td>                               
+                            {% endif %}
+                            <td class="center text-left bold">{{ row['totalMontantV']|number_format (0, ' ', ' ') }} {{setting.country.monnaieCode}} </td>
+                            {% if type == 'BUDGET' %}
+                                <td class="center text-left bold">{{ row['totalCharges']|number_format (0, ' ', ' ') }} {{setting.country.monnaieCode}} </td>
+                            {% endif %}	
+                            {% if type == 'BUDGET' %}
+                                <td class="center text-left bold">{{ (row['totalMontantV'] - row['totalCharges'])|number_format (0, ' ', ' ') }} {{setting.country.monnaieCode}} </td>	                        
+                            {% endif %}		
+                            {% if type == 'ELABORETED' %}
+                                <td class="center text-left bold">{{ (row['totalMontantV'] - row['totalMontantP'])|number_format (0, ' ', ' ') }} {{setting.country.monnaieCode}} </td>	                        
+                            {% endif %}					
+                        </tr>
+                        {% for detail in row.typeLoadLibelles %}
+                        <tr>						
+                                <td classe="ml-4">{{ detail.libelle | upper}}</td>
+                                {% if type == 'ELABORETED' %}
+                                    <td class="center" style="word-wrap: break-word;">{{ detail.montantP|number_format (0, ' ', ' ')}} </td>
+                                {% endif %}
+                                <td class="center" style="word-wrap: break-word;">{{ detail.montantV|number_format (0, ' ', ' ')}} </td>
+                                {% if type == 'BUDGET' %}
+                                    <td class="center" style="word-wrap: break-word;">{{ (detail.charges)|number_format (0, ' ', ' ')}}</td>
+                                {% endif %}
+                                {% if type == 'ELABORETED' %}
+                                    <td class="center" style="word-wrap: break-word;">{{ (detail.montantV - detail.montantP)|number_format (0, ' ', ' ')}}</td>
+                                {% endif %}
+                                {% if type == 'BUDGET' %}
+                                    <td class="center" style="word-wrap: break-word;">{{ (detail.montantV - detail.charges)|number_format (0, ' ', ' ')}}</td>
+                                {% endif %}
+                        </tr>
+                            {% endfor %}
+
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="center" class="no-border right">TOTAL</td>
+                        {% if type == 'ELABORETED' %}
+                            <td class="center" class="word-wrap: break-word;tabletitle fs-12 right bold">{{resultat.totalMontantP|number_format(0, '.', ' ')}} {{setting.country.monnaieCode}} </td>
+                        {% endif %}
+                        <td class="center" class="word-wrap: break-word;tabletitle fs-12 right bold">{{resultat.totalMontantV|number_format(0, '.', ' ')}} {{setting.country.monnaieCode}} </td>					
+                        {% if type == 'ELABORETED' %}
+                            <td class="center" class="word-wrap: break-word;tabletitle fs-12 right bold">{{ (resultat.totalMontantV - resultat.totalMontantP)|number_format(0, '.', ' ') }} {{setting.country.monnaieCode}} </td>                    
+                        {% endif %} 
+                        {% if type == 'BUDGET' %}
+                            <td class="center" class="word-wrap: break-word;tabletitle fs-12 right bold">{{(resultat.totalCharges)|number_format(0, '.', ' ')}} {{setting.country.monnaieCode}} </td>
+                        {% endif %} 
+                        {% if type == 'BUDGET' %}
+                            <td class="center" class="word-wrap: break-word;tabletitle fs-12 right bold">{{(resultat.totalMontantV - resultat.totalCharges)|number_format(0, '.', ' ')}} {{setting.country.monnaieCode}} </td>
+                        {% endif %} 
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+{% endblock %}

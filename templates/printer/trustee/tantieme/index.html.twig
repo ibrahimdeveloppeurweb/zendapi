@@ -1,0 +1,42 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">PROPRIETAIRE</td>
+                <td class="center">SYNDIC</td>
+                <td class="center">TANTIÈME PARTICULIER</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {# {% set totalBiens = 0 %} #}
+                {% for item in tantiemes %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="center">{{item.code}}</td>
+                        <td class="center">{{item.owner.nom}}</td>
+                        <td class="center">{{item.trustee.nom}}</td>
+                        <td class="center">{{item.tantiemeParticulier}}</td>
+                    </tr>
+                    {# {% set totalBiens = totalBiens + item.houses|length %} #}
+                {% endfor %}
+            </tbody>
+            {# 
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="no-border right">TOTAL DE BIENS</td>
+                    <td class="tabletitle fs-15 right bold">{{totalBiens}} </td>
+                </tr>
+            </tfoot> 
+            #}
+        </table>
+    </div>
+{% endblock %}

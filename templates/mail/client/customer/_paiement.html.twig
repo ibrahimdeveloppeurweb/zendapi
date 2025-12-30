@@ -1,0 +1,134 @@
+{# {% extends "shared/mail/layout.html.twig" %}
+
+{% block all %}  
+    {% block objet %}Objet: {{titre}} {% endblock %}
+    {% block content %} {{message}} {% endblock %}    
+        
+    {% block body %}
+        <div style="margin-top:20px; text-align: center">
+            <p class="onyourmind">AUTRES INFORMATIONS</p>
+        </div>
+        <div style="margin-top: 30px;">
+            <table class="table table-sm table-striped table-bordered nowrap table-hover">
+            <thead class="thead-light">
+                <tr>
+                <th style="text-align: left">Désignation</th>
+                <th style="text-align: left">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in payment.invoice.options %}
+                <tr>
+                <td>{{item.libelle}}</td>
+                <td>{{item.total}}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+            </table>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-sm-12">
+            <table class="table table-responsive invoice-table invoice-total">
+                <tbody>
+                <tr>
+                <th>TOTAL HT : </th>
+                <td>{{ payment.invoice.montantHt|number_format(0, ' ', ' ')}} XOF</td>
+                </tr>
+                <tr>
+                <th>TOTAL PAYE : </th>
+                <td> {{ payment.invoice.paye|number_format(0, ' ', ' ')}} XOF</td>
+                </tr>
+                <tr>
+                <th>TOTAL IMPAYE : </th>
+                <td  class="text-danger"> {{ payment.invoice.impaye|number_format(0, ' ', ' ')}} XOF</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>     
+    {% endblock %} 
+{% endblock %} #}
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    <h2 style="font-size: 20px;">Bonjour {{ payment.invoice.folder.customer.civilite ~ ' ' ~ payment.invoice.folder.customer.nom }}<br></h2>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous informons que nous avons bien reçu votre paiement lié à votre dossier.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous trouverez ici dessous les détails :</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom de l'agence : </span>{{ payment.agency.nom }}</p>   
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Référence du dossier a réglé : </span>{{ payment.code }}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom du client : </span>{{ payment.invoice.folder.customer.nom }}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Période : </span>{{ payment.date|date("d/m/Y")}}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Date de paiement : </span>{{ payment.createdAt|date("d/m/Y")}}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Montant de Reversement : </span>{{ payment.invoice.paye | number_format (0, ' ', ' ')}} {{ payment.agency.country.monnaieCode }}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Effectué par : </span>{{ payment.effectue }}</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Veuillez noter que les informations relatives à votre dossier sont confidentielles et ne doivent pas être partagées avec des tiers non-autorisés.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Pour faciliter le paiement de votre loyer, nous vous invitons à utiliser notre application mobile ZenAPI. Cette application vous permet de régler votre loyer en ligne en quelques clics, en utilisant Mobile Money ou une carte Visa, Mastercard.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous remercions pour votre paiement et pour l'intérêt que vous portez à nos services,</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %}

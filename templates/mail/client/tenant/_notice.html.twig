@@ -1,0 +1,111 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+{% set total = 0 %}
+{% for item in invoiceNotices %}
+    {% set total = total + item.impaye %}
+{% endfor %}
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    <h2 style="font-size: 20px;">Bonjour
+                                                                        {% if notice.contract.tenant.type == 'ENTREPRISE' %}
+                                                                            {{ notice.contract.tenant.nom }}
+                                                                        {% else %}
+                                                                            {{ notice.contract.tenant.civilite ~ ' ' ~ notice.contract.tenant.nom }}
+                                                                        {% endif %}
+                                                                        <br>
+                                                                    </h2>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous espérons que vous allez bien.</p>
+                                                                        <br>
+                                                                        <br>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">
+                                                                            Nous vous adressons ce message à titre de rappel concernant l’échéance prochaine de votre loyer pour la période du {{ notice.rent.mois }}
+                                                                            à régler au plus tard le {{ notice.contract.limite | date("d") }} du mois, conformément aux clauses de votre contrat de location
+                                                                        </p>
+                                                                        <br>
+                                                                        <br>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Aussi, passez ce délai, un frais de recouvrement de 10% s'appliquera automatiquement à votre loyer.</p>
+                                                                        <br>
+                                                                        <br>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous trouverez ci-dessous les détails relatifs à votre échéance :</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom de l'agence : {{ notice.contract.agency.nom }} </span></p>   
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">N° de contrat de bail : {{ notice.contract.code }} </span></p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Intitulé : {{ notice.libelle }}  </span></p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Période : {{ notice.rent.mois }} </span></p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Date d'échéance : {{ notice.contract.limite | date("d/m/Y") }} </span></p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Montant total des loyers dû : {{ notice.montant | number_format(0, ' ', ' ')}} {{ notice.contract.agency.country.monnaieCode }} </span></p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Veuillez trouver ci-dessous votre AVIS D'ECHEANCE.</p>
+                                                                        ------------------------------------------
+                                                                            <a href="{{ host ~ path('download_printer_notice', {userKey: user.uuid, uuid: notice.uuid}) }}" style="display: flex; justify-content: center; align-items: center;">
+                                                                                <b style="margin-right: 15px;text-align: center;">Télécharger votre avis d'échéance</b>
+                                                                                <img src="{{host ~ '/' ~ 'uploads/default/download.png'}}"style="display: inline;" width="30" margin-top="5em"/>
+                                                                            </a>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Pour vous simplifier la vie, nous vous proposons d'utiliser notre application mobile ZenAPI pour régler votre loyer. Avec cette application, vous pouvez régler votre loyer en ligne en quelques clics, sans avoir à vous déplacer, en utilisant soit Mobile Money, soit une carte de crédit Visa ou Mastercard. C'est simple, rapide et sécurisé. Nous vous invitons à télécharger notre application dès maintenant et à profiter de ses nombreux avantages. Si vous avez des questions, n'hésitez pas à nous contacter. Nous sommes là pour vous aider.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Dans l'attente de votre réponse, veuillez agréer, {{ notice.contract.tenant.civilite ~ ' ' ~ notice.contract.tenant.nom }}, l'expression de nos salutations distinguées.</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %}

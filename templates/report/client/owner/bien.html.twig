@@ -1,0 +1,50 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} LISTE ET SITUATION DES BIENS GERES {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">PROPRIÉTAIRE</td>
+                <td class="center">NOM DU BIEN</td>
+                <td class="center">TYPE</td>
+                <td class="center">VILLE</td>
+                <td class="center">QUARTIER</td>
+                <td class="center">DISPONIBLE</td>
+                <td class="center">VALEUR LOCATIVE</td>
+                <td class="center">HONORAIRE %  </td>
+                <td class="center">MONTANT </td>
+            </tr>
+            <tbody class="fs-12">
+                {% set total = 0 %}
+                {% set i = 0 %}
+                {% for item in houses %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.owner.nom}}</td>
+                        <td class="left">{{item.nom}}</td>
+                        <td class="left">{{item.type}}</td>
+                        <td class="left">{{item.ville}}</td>
+                        <td class="left">{{item.quartier}}</td>
+                        <td class="left">{{item.disponible}}</td>
+                        <td class="right">{{item.valeurLocatives|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.mandate ? item.mandate.commission : 0}}%</td>
+                        <td class="right">{{((item.valeurLocatives * (item.mandate ? item.mandate.commission : 0)) / 100)|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set total = total + ((item.valeurLocatives * (item.mandate ? item.mandate.commission : 0)) / 100) %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="9" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}   

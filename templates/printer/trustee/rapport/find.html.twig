@@ -1,0 +1,482 @@
+{# {% extends "printer/trustee/rapport/layout.html.twig" %} #}
+{% extends "shared/printer/client/layout_funds.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+ <div style="position: relative;top: -130px;width: 100%;color: #000 !important;">
+        {% if trustee is defined  and trustee != null  %}
+            <div style="width: 100%;clear: both;">
+                <p style="font-size: 35px; text-align: left; font-weight: 900px; color: #2a72aa;">
+                    {{ trustee.nom|upper }}
+                </p>
+            </div>
+        {% endif  %}                   
+        <hr>
+        <br>
+        <br>
+        
+	<div style="background-color: white;border: 2px ridge #1F2427;border-radius: 5px;width: 710px;font-weight: bold;font-size: 15px; padding: 3px;margin: auto" align="center">
+		<div style="padding: 0px;margin: 0px; "> {{title}} </div>
+	</div>
+        <br>   
+
+        <div class="box-auto">
+            {% if syndic_data is defined and syndic_data is not null %}
+                <table style="font-size: 5">
+                    <tr class="tabletitle">
+                        <th align="center">COPROPRIETAIRES</th>
+                        {% for type in syndic_types %}
+                            <th align="center">
+                                {{ type.libelle }}
+                            </th>
+                        {% endfor %}
+                    </tr>
+                    <tbody>
+                        {% set column_sums = [] %}
+                        {% for key, type in syndic_types %}
+                            {% set column_sum = 0 %}
+                            {% for  item in syndic_data %}
+                
+                                {% set column_sum = column_sum + item.data[key] %}
+                            {% endfor %}
+                            {% set column_sums = column_sums|merge([column_sum]) %}
+                        {% endfor %}
+                        {% for item in syndic_data %}
+                            <tr>
+                                <td>
+                                    <span>{{ item.nom }}</span>
+                                </td>
+                                {% for key, type in syndic_types %}
+                                    <td align="center">
+                                        <strong>{{ item.data[key] | number_format(0, ' ', ' ') }}</strong>
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                        <tr>
+                            <td align="center"><strong>Total</strong></td>
+                            {% for sum in column_sums %}
+                                <td align="center">
+                                    <strong>{{ sum | number_format(0, ' ', ' ') }}</strong>
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            {% endif %}
+            
+            {% if detail_data is defined and detail_data is not null %}
+                <table style="font-size: 5">
+                    <tr class="tabletitle">
+                        <td align="center">PRESTATIONS</td>
+                        <td align="center">JANVIER</td>
+                        <td align="center">FEVRIER</td>
+                        <td align="center">MARS</td>
+                        <td align="center">AVRIL</td>
+                        <td align="center">MAI</td>
+                        <td align="center">JUIN</td>
+                        <td align="center">JUILLET</td>
+                        <td align="center">AOUT</td>
+                        <td align="center">SEPTEMBRE</td>
+                        <td align="center">OCTOBRE</td>
+                        <td align="center">NOVEMBRE</td>
+                        <td align="center">DECEMBRE</td>
+                        <td align="center">TOTAL</td>
+                    </tr>
+                    <tbody>
+                        {% for item in detail_data.data %}
+                            <tr>
+                                <td>{{item.prestation}}</td>
+                                <td align="right">{{item.janvier | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.fevrier | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.mars | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.avril | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.mai | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.juin | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.juillet | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.aout | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.septembre | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.octobre | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.novembre | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.decembre | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.total | number_format(0, ' ', ' ')}}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="tabletitle">
+                            <td align="center">TOTAUX</td>
+                            <td align="right"> {{ detail_data.total_janvier | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_fevrier | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_mars | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_avril | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_mai | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_juin | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_juillet | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_aout | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_septembre | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_octobre | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_novembre | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total_decembre | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ detail_data.total | number_format(0, ' ', ' ') }} </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+            
+            {% if ccrea_data is defined and ccrea_data is not null %}
+                <table style="font-size: 8">
+                    <tr class="tabletitle">
+                        <td align="center">POSTES BUDGÉTAIRES</td>
+                        {% for annee in ccrea_data.ccrea_annees %}
+                            <td align="center">
+                                CHARGES RÉELLES {{ annee }}
+                            </td>
+                        {% endfor %}
+                        <td align="center">ECARTS</td>
+                    </tr>
+                    <tbody>
+                        {% for item in ccrea_data.data %}
+                            <tr>
+                                <td colspan="4">{{ item.groupName }}</td>
+                            </tr>
+                            {% for option in item.data %}
+                            <tr>
+                                <td>{{ option.libelle }}</td>
+                                <td align="right">
+                                    {% if option.chargesR_2 is defined %}
+                                    <span>{{ option.chargesR_2 | number_format(0, ' ', ' ') }}</span>
+                                    {% endif %}
+                                </td>
+                                <td align="right">
+                                    {% if option.chargesR_1 is defined %}
+                                    <span>{{ option.chargesR_1 | number_format(0, ' ', ' ')  }}</span>
+                                    {% endif %}
+                                </td>
+                                <td align="right">
+                                    {{ ((option.chargesR_1 is defined ? option.chargesR_1 : 0) - (option.chargesR_2 is defined ? option.chargesR_2 : 0)) | number_format(0, ' ', ' ')  }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% endfor %}
+                        </tbody>
+                        <tfoot>
+                        <tr class="tabletitle">
+                            <td align="center">TOTAUX</td>
+                            <td align="right">{{ ccrea_data.ccrea_total_chargesR_n_1 | number_format(0, ' ', ' ')  }}</td>
+                            <td align="right">{{ ccrea_data.ccrea_total_chargesR_n | number_format(0, ' ', ' ')  }}</td>
+                            <td align="right">{{ ccrea_data.ccrea_total_ecart | number_format(0, ' ', ' ')  }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+
+            {% if cbrcr_data is defined and cbrcr_data is not null %}
+                <table style="font-size: 8">
+                    <tr class="tabletitle">
+                        <td align="center">POSTES BUDGETAIRES</td>
+                        <td align="center">BUDGET</td>
+                        <td align="center">CHARGES REELLES</td>
+                        <td align="center">ECARTS</td>
+                    </tr>
+                    <tbody>
+                        {% for item in cbrcr_data.data %}
+                            <tr>
+                                <td colspan="4" class="text-left bold">{{ item.loadCategoryLibelle }}</td>
+                            </tr>
+                            {% for option in item.items %}
+                                <tr>
+                                    <td>{{ option.typeLoad.code }} - {{ option.typeLoad.libelle }}</td>
+                                    <td align="right">{{ option.montantV | number_format(0, ' ', ' ') }}</td>
+                                    <td align="right">{{ option.chargesR | number_format(0, ' ', ' ') }}</td>
+                                    <td align="right">{{ (option.montantV - option.chargesR) | number_format(0, ' ', ' ') }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="tabletitle">
+                        <td align="center">TOTAUX</td>
+                        <td align="right">{{ cbrcr_data.total_budget | number_format(0, ' ', ' ') }}</td>
+                        <td align="right">{{ cbrcr_data.total_cr | number_format(0, ' ', ' ') }}</td>
+                        <td align="right">{{ cbrcr_data.total_ecart | number_format(0, ' ', ' ') }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+
+            {% if crrnc_data is defined and crrnc_data is not null %}
+                <table style="font-size: 5">
+                    <tr class="tabletitle">
+                        <td align="center">POSTES BUDGETAIRES</td>
+                        <td align="center">TOTAL</td>
+                        {% for item in crrnc_data.crrnc_owners %}
+                            <td align="center">
+                                <span>{{ item.nom }}</span>
+                                <br/>
+                                <span>{{ item.tantieme }}</span>
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    <tbody>
+                        {% for item in crrnc_data.data %}
+                            <tr>
+                                <td colspan="{{ (crrnc_data.crrnc_owners | length) + 2 }}" align="left">{{ item.loadCategoryLibelle }}</td>
+                            </tr>
+                            {% for option in item.items %}
+                                <tr>
+                                    <td>{{ option.typeLoad.code }} - {{ option.typeLoad.libelle }}</td>
+                                    <td align="right">{{ option.chargeR | number_format(0, ' ', ' ') }}</td>
+                                    {% if crrnc_data.crrnc_owners and ((crrnc_data.crrnc_owners | length) > 0) %}
+                                        {% for owner in crrnc_data.crrnc_owners %}
+                                            <td align="right">
+                                                {{ ((option.chargeR * owner.tantieme) / crrnc_data.crrnc_total_tantieme) | number_format(0, ' ', ' ') }}
+                                            </td>
+                                        {% endfor %}
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="tabletitle">
+                            <td align="center">TOTAUX</td>
+                            <td align="right">{{ crrnc_data.crrnc_total_chargesR | number_format(0, ' ', ' ') }}</td>
+                            {% for owner in crrnc_data.crrnc_owners %}
+                            <td align="right">
+                                {{ ((crrnc_data.crrnc_total_chargesR * owner.tantieme) / crrnc_data.crrnc_total_tantieme) | number_format(0, ' ', ' ') }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+
+            {% if af_data is defined and af_data is not null %}
+                <table style="font-size: 5">
+                    <tr>
+                        <tr class="tabletitle">
+                            <td rowspan="2" align="center">COPROPRIETAIRES</td>
+                            <td colspan="2" align="center">TOTAL</td>
+                            <td colspan="2" align="center">1er Trimestre</td>
+                            <td colspan="2" align="center">2eme Trimestre</td>
+                            <td colspan="2" align="center">3eme Trimestre</td>
+                            <td colspan="2" align="center">4eme Trimestre</td>
+                        </tr>
+                        <tr class="tabletitle">
+                            <td align="center">Emis</td>
+                            <td align="center">Encaissé</td>
+
+                            <td align="center">Emis</td>
+                            <td align="center">Encaissé</td>
+
+                            <td align="center">Emis</td>
+                            <td align="center">Encaissé</td>
+
+                            <td align="center">Emis</td>
+                            <td align="center">Encaissé</td>
+
+                            <td align="center">Emis</td>
+                            <td align="center">Encaissé</td>
+                        </tr>
+                    </tr>
+                    <tbody>
+                        {% for item in af_data.data %}
+                            <tr>
+                                <td>{{item.owner}}</td>
+                                <td align="right">{{ item.totalE | number_format(0, ' ', ' ') }}</td>
+                                <td align="right">{{ item.totalEnc | number_format(0, ' ', ' ') }}</td>
+                                <td align="right">{{item.totalE_t1 | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.totalEnc_t1 | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.totalE_t2 | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.totalEnc_t2 | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.totalE_t3 | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.totalEnc_t3 | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.totalE_t4 | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.totalEnc_t4 | number_format(0, ' ', ' ')}}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="tabletitle">
+                            <td align="center">TOTAUX</td>
+                            <td align="right">{{ af_data.totalE | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ af_data.totalEnc | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ af_data.totalE_t1 | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ af_data.totalEnc_t1 | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ af_data.totalE_t2 | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ af_data.totalEnc_t2 | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ af_data.totalE_t3 | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ af_data.totalEnc_t3 | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ af_data.totalE_t4 | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ af_data.totalEnc_t4 | number_format(0, ' ', ' ') }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+
+            {% if sc_data is defined and sc_data is not null %}
+                <table style="font-size: 8">
+                    <tr>
+                        <tr class="tabletitle">
+                            <th rowspan="2" align="center">COPROPRIETAIRES</th>
+                            <th rowspan="2" align="center">Charges appellées</th>
+                            <th rowspan="2" align="center">Charges réelles</th>
+                            <th rowspan="2" align="center">Versements reçus</th>
+                            <th rowspan="2" align="center">Charges imputées</th>
+                            <th rowspan="2" align="center">Solde antérieur</th>
+                            <th colspan="2" align="center">Solde</th>
+                        </tr>
+                        <tr class="tabletitle">
+                            <th>Débiteur</th>
+                            <th>Créditeur</th>
+                        </tr>
+                    </tr>
+                    <tbody>
+                        {% for item in sc_data.data %}
+                            <tr>
+                                <td>{{ item.owner }}</td>
+                                <td align="right">{{ item.fundsapeals | number_format(0, ' ', ' ') }}</td>
+                                <td align="right">{{ item.chargesR | number_format(0, ' ', ' ') }}</td>
+                                <td align="right">{{ item.payments | number_format(0, ' ', ' ') }}</td>
+                                <td align="right">{{ item.chargesI | number_format(0, ' ', ' ') }}</td>
+                                <td align="right">{{ item.solde | number_format(0, ' ', ' ') }}</td>
+                                <td align="right">
+                                    {{ (((( item.fundsapeals + item.chargesR + item.solde) - item.payments) > 0) ? (( item.fundsapeals + item.chargesR + item.solde) - item.payments) : 0) | number_format(0, ' ', ' ') }}
+                                </td>
+                                <td align="right">
+                                    {{ (((( item.fundsapeals + item.chargesR + item.solde) - item.payments) < 0) ? ((item.fundsapeals + item.chargesR + item.solde) - item.payments) : 0) | number_format(0, ' ', ' ') }}
+                                </td>                                
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="tabletitle">
+                            <td align="center">TOTAL</td>
+                            <td align="right">{{ sc_data.sc_total_fundsapeals | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ sc_data.sc_total_chargesR | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ sc_data.sc_total_payments | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ sc_data.sc_total_chargesI | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ sc_data.sc_total_solde | number_format(0, ' ', ' ') }}</td>
+                            <td align="right" colspan="2"></td>                                                        
+                            {# <td align="right">{{ sc_data.sc_total_soldeD | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ sc_data.sc_total_soldeC | number_format(0, ' ', ' ') }}</td>                            #}
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+
+            {% if scrf_data is defined and scrf_data is not null %}
+                <table style="font-size: 8">
+                    <tr class="tabletitle" style="font-size: 15px">
+                        <tr class="tabletitle">
+                            <th rowspan="2" align="center">COPROPRIETAIRES</th>
+                            <th rowspan="2" align="center">Appels de fonds émis</th>
+                            <th rowspan="2" align="center">Versements reçus</th>
+                            <th rowspan="2" align="center">Solde au {{ scrf_data.scrf_date_n_1 }}</th>
+                            <th colspan="2" align="center">Solde au {{ scrf_data.scrf_date_n }} </th>
+                        </tr>
+                        <tr class="tabletitle">
+                            <th class="text-center">Débiteur</th>
+                            <th class="text-center">Créditeur</th>
+                        </tr>
+                    </tr>
+                     <tbody class="fs-12">
+                        {% for item in scrf_data.data %}
+                            <tr>
+                                <td>{{ item.owner }}</td>
+                                <td align="right">{{ item.fundsapeals | number_format(0, ' ', ' ') }}</td>
+                                <td align="right">{{ item.payments | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{ item.solde | number_format(0, ' ', ' ') }}</td>
+                                <td align="right">
+                                    {% if ((item.fundsapeals - item.payments) + item.solde) > 0 %}
+                                        {{ ((item.fundsapeals - item.payments) + item.solde) | number_format(0, ' ', ' ') }}
+                                    {% endif %}
+                                </td>
+                                <td align="right">
+                                    {% if ((item.fundsapeals - item.payments) + item.solde) < 0 %}
+                                        {{ ((item.fundsapeals - item.payments) + item.solde) | number_format(0, ' ', ' ') }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="tabletitle">
+                            <td align="center">TOTAUX</td>
+                            <td align="right">{{ scrf_data.scrf_total_fundsapeals | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ scrf_data.scrf_total_payments | number_format(0, ' ', ' ') }}</td>
+                            <td align="right">{{ scrf_data.scrf_total_soldes | number_format(0, ' ', ' ') }}</td>
+                            <td align="right"></td>
+                            <td align="right"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+
+            {% if charges_data is defined and charges_data is not null %}
+                <table style="font-size: 5">
+                    <tr>
+                        <tr class="tabletitle">
+                            <th align="center">PRESTATIONS</th>
+                            <th align="center">JANVIER</th>
+                            <th align="center">FEVRIER</th>
+                            <th align="center">MARS</th>
+                            <th align="center">AVRIL</th>
+                            <th align="center">MAI</th>
+                            <th align="center">JUIN</th>
+                            <th align="center">JUILLET</th>
+                            <th align="center">AOUT</th>
+                            <th align="center">SEPTEMBRE</th>
+                            <th align="center">OCTOBRE</th>
+                            <th align="center">NOVEMBRE</th>
+                            <th align="center">DECEMBRE</th>
+                            <th align="center">TOTAL</th>
+                        </tr>
+                    </tr>
+                    <tbody>
+                        {% for item in charges_data.data %}
+                            <tr *ngFor="let item of charges_data">
+                                <td>{{item.prestation}}</td>
+                                <td align="right">{{item.janvier | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.fevrier | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.mars | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.avril | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.mai | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.juin | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.juillet | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.aout | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.septembre | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.octobre | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.novembre | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.decembre | number_format(0, ' ', ' ')}}</td>
+                                <td align="right">{{item.total | number_format(0, ' ', ' ')}}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="tabletitle">
+                            <td align="center">TOTAUX</td>
+                            <td align="right"> {{ charges_data.total_janvier | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_fevrier | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_mars | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_avril | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_mai | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_juin | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_juillet | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_aout | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_septembre | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_octobre | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_novembre | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total_decembre | number_format(0, ' ', ' ') }} </td>
+                            <td align="right"> {{ charges_data.total | number_format(0, ' ', ' ') }} </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}   

@@ -1,0 +1,57 @@
+{% extends "shared/printer/admin/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table" style="font-size: 8px;">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">LIBELLÉ</td>
+                <td class="center">DATE</td>
+                <td class="center">AGENCE</td>
+                <td class="center">TOTAL</td>
+                <td class="center">FRAIS + SUPPLÉMENTS</td>
+                <td class="center">DÉCAISSÉ</td>
+                <td class="center">ETAT</td>
+                <td class="center">MODE DE PAIEMENT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set totalA = 0 %}
+                {% set totalF = 0 %}
+                {% set totalD = 0 %}
+                {% for item in disbursies %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="left">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="left">{{item.date|format_datetime(pattern="dd MMMM à hh:mm:ss", locale='fr')}}</td>
+                        <td class="left">{{item.agency.nom}}</td>
+                        <td class="right">{{item.montant|number_format(0, '.', ' ')}}</td>
+                        <td class="right">{{(item.frais + item.montantHt)|number_format(0, '.', ' ')}}</td>
+                        <td class="right">{{item.decaisse|number_format(0, '.', ' ')}}</td>
+                        <td class="right">{{item.etat}}</td>
+                        <td class="right">{{item.mode}}</td>
+                    </tr>
+                    {% set totalD = totalD + item.decaisse %}
+                    {% set totalF = totalF + (item.frais + item.montantHt) %}
+                    {% set totalA = totalA + item.montant %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{totalA|number_format(0, '.', ' ')}} XOF </td>
+                    <td class="tabletitle fs-12 right bold">{{totalF|number_format(0, '.', ' ')}} XOF </td>
+                    <td class="tabletitle fs-12 right bold">{{totalD|number_format(0, '.', ' ')}} XOF </td>
+                    <td colspan="2" class="no-border right"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

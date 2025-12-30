@@ -1,0 +1,46 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">TYPE</td>
+                <td class="center">SUPERFICIE</td>
+                <td class="center">PROMOTION</td>
+                <td class="center">ILOT</td>
+                <td class="center">LOT</td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set total = 0 %}
+                {% for item in homes %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="left">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.type.libelle}}</td>
+                        <td class="center">{{item.superficie}} m²</td>
+                        <td class="left">{{item.promotion.libelle}}</td>
+                        <td class="center">Ilot N° {{item.ilot}}</td>
+                        <td class="center">Lot N° {{item.lot}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set total = total + item.montant %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

@@ -1,0 +1,156 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = invoice.code %}
+
+{% block title %}
+	{{title}}
+{% endblock %}
+
+{% block entete %}
+	{{entete}}
+{% endblock %}
+
+{% block body %}
+	<table
+		style="border: none;">
+		<!-- tableau du haut-->
+		<tr>
+			<td style="border: none;min-width: 50px;min-height: 100px">
+				<div style="min-height: 100px;min-width: 50px;font-size: 13px;text-align:right">
+					<p>
+						<b>Facture
+							{{invoice.code}}</b>
+					</p>
+					<p>
+						<b>Facture :
+						</b>
+						{{invoice.date | format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</p>
+					<p>
+						<b>Date prévue de livraison :
+						</b>
+						{{invoice.echeance |format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</p>
+					<p>
+						<b>Code fournisseur :
+						</b>
+						{{invoice.provider.code}}</p>
+				</div>
+			</td>
+		</tr>
+	</table>
+	<!--  -->
+	{# <br> #}
+	<table style="border: none;">
+		<tr>
+			<td style="border: none;">
+				<span>Émetteur</span>
+				<table
+					style="border: none;min-height: 100px;min-width: 300px;background-color: #F2F2F2 ;">
+					<!-- Premier tableau -->
+					<tr>
+						<td style="border: none #000;min-width: 200px;min-height: 100px">
+							<div style="min-height: 100px;min-width: 300px;">
+								<p>
+									<b>{{invoice.provider.nom}}</b><br></p>
+								<p>{{invoice.provider.ville}}
+									{{invoice.provider.commune}}
+									{{invoice.provider.quartier}}<br></p>
+								<p>{{invoice.provider.codePostal}}<br></p>
+								<p>Tél.:{{invoice.provider.telephone}}
+									<br></p>
+								<p{{invoice.provider.email}}<br></p>
+							</div>
+						</td>
+					</tr>
+				</table>
+			</td>
+			<td style="border: none">
+				<table
+					style="border: none;min-height: 100px;min-width: 50px;margin-right: 20%;">
+					<!-- Deuxième tableau -->
+					<span style="margin-left: 10px;">Adressé à</span>
+					<tr>
+						<td style="border: 1px solid #000;margin-right: 20%;" min-height="100px" ;min-width="200px">
+							<div style="min-height: 100px;min-width: 300px;">
+								<p>
+								<b>AICI</b><br></p>
+								<p>Syndic: {{invoice.trustee.nom}}<br></p>
+								<p>10 rue Paris village Plateau - Abidjan<br></p>
+								<p>Tél: 225 27 20 22 11 11<br></p>
+								<p>Email: contact@aici.ci<br></p>
+								<p>Site web:
+									<a href="https://aici.ci">aici.ci</a><br></p>
+							</div>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+
+
+	<div style="margin-top: 5px;">
+		<div id="table">
+			<table style="margin-top: 15px; margin-bottom: 10px;">
+				<tr class="tabletitle fs-12">
+					<td class="center" style="width: 1em;">N°</td>
+					<td class="center">DESIGNATION</td>
+					<td class="center">PRIX.UNITAIRE</td>
+					<td class="center" style="width: 4em;">QTÉ</td>
+					<td class="center" style="width: 4em;">TVA</td>
+					<td class="center">REMISE</td>
+					<td class="center">TOTAL</td>
+				</tr>
+				<tbody class="fs-12">
+					{% set i = 0 %}
+					{% set total = 0 %}
+					{% for item in invoice.options %}
+						{% set i = i + 1 %}
+						<tr>
+							<td class="center">{{ i }}</td>
+							<td class="left">{{item.libelle}}</td>
+							<td class="right">{{item.prix|number_format(2, '.', ' ')}}</td>
+							<td class="center">{{item.qte}}</td>
+							<td class="right">{{item.tva}}
+								%</td>
+							<td class="right">{{item.remise|number_format(2, '.', ' ')}}</td>
+							<td class="right">{{item.total|number_format(2, '.', ' ')}}</td>
+						</tr>
+						{% set total = total + item.total %}
+					{% endfor %}
+				</tbody>
+				<tfoot>
+					<tr>
+						<td colspan="6" class="no-border right">TOTAL HT</td>
+						<td class="tabletitle fs-12 right bold">{{ invoice.montantHt|number_format(2, '.', ' ')}}
+							{{setting.country.monnaieCode}}</td>
+					</tr>
+					<tr>
+						<td colspan="6" class="no-border right">TOTAL REMISE</td>
+						<td class="tabletitle fs-12 right bold">{{ invoice.montantRemise|number_format(2, '.', ' ')}}
+							{{setting.country.monnaieCode}}</td>
+					</tr>
+					<tr>
+						<td colspan="6" class="no-border right">TOTAL TVA</td>
+						<td class="tabletitle fs-12 right bold">{{ invoice.montantTva|number_format(2, '.', ' ')}}
+							{{setting.country.monnaieCode}}</td>
+					</tr>
+					<tr>
+						<td colspan="6" class="no-border right">TOTAL TTC</td>
+						<td class="tabletitle fs-12 right bold">{{ invoice.montant|number_format(2, '.', ' ')}}
+							{{setting.country.monnaieCode}}</td>
+					</tr>
+				</tfoot>
+			</table>
+		</div>
+	</div>
+	<p align="left" style="font-weight: bold; font-size: 13px;color: black;margin-top: 5%;margin-right: 40px">
+		<span>Conditions de règlement :
+		</span>Règlement à 30 jours
+		<br>
+		<span>Mode de règlement :
+		</span>Espèce
+	</p>
+	{# <p align="left" style="font-weight: bold; font-size: 13px;color: black;margin-top: 5%;margin-right: 40px">  #}
+
+{% endblock %}

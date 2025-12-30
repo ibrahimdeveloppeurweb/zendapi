@@ -1,0 +1,25 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+<br>
+<table>
+        <tr class="tabletitle" style="font-size: 15px">
+            <td align="center">CODE</td>
+            <td align="center">LIBELLÉ</td>
+            <td align="center">CRÉE LE</td>
+        </tr>
+        <tbody class="fs-12">
+            {% for item in category %}
+                <tr>
+                    <td align="center">{{item.code}}</td>
+                    <td align="center">{{item.libelle}}</td>
+                    <td align="center">{{item.createdAt|date("d/m/Y")}}</td>
+                </tr> 
+            {% endfor %}
+        </tbody>
+</table>
+{% endblock %}

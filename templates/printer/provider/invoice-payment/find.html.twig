@@ -1,0 +1,72 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %}
+	{{title}}
+{% endblock %}
+
+{% block entete %}
+	{{entete}}
+{% endblock %}
+
+{% block body %}
+
+{# C'est du bon le bas #}
+
+    <div>
+        <p>Référence  : <b>{{ invoicesPayment.code }}</b></p>
+        <p>Date : <b>établie le {{invoicesPayment.date|date("d/m/Y")}}</b></p>
+        <p>Etat : <b>{{ invoicesPayment.etat }}</b></p>
+        <p>Montant  : <b>{{ invoicesPayment.montant|number_format(0, '.', ' ')}}  {{setting.country.monnaieCode}}</b></p> 
+        {# <p>Effectué Par  : <b>{{invoicesPayment.effectue}}</b></p>  #}
+        <p>Mode de paiment : <b>{{invoicesPayment.mode}}</b></p> 
+        {% if invoicesPayment.mode == 'CHEQUE'  %} 
+            <p>Source : <b>{{invoicesPayment.source}}</b></p> 
+            <p>Numéro du chèque : <b>{{invoicesPayment.numero}}</b></p>
+        {% endif %}
+        <p>Crée le : <b>{{ invoicesPayment.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ invoicesPayment.create }}</b> </p>
+        {# <p>Modifié le : <b>{{invoicesPayment.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ invoicesPayment.update }}</b> </p>    #}
+    </div>
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">DESIGNATION</td>
+                <td class="center">PRIX U.</td>
+                <td class="center">QTE</td>
+                <td class="center">TVA</td>
+                <td class="center">REMISE</td>
+                <td class="center">TOTAL</td>
+            </tr>
+            <tbody class="fs-12">
+                {% for item in invoicesPayment.invoice.options %}
+                    <tr>
+                        <td class="left">{{ item.libelle }}</td>
+                        <td class="right">{{ item.prix|number_format(0, '.', ' ') }}</td>
+                        <td class="left">{{ item.qte }}</td>
+                        <td class="left">{{ item.tva }}</td>
+                        <td class="right">{{ item.remise|number_format(0, '.', ' ') }}</td>
+                        <td class="right">{{ item.total|number_format(0, '.', ' ') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL HT</td>
+                    <td class="tabletitle fs-12 right bold">{{ invoicesPayment.invoice.montantHt|number_format(0, '.', ' ') }} {{setting.country.monnaieCode}}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL REMISE</td>
+                    <td class="tabletitle fs-12 right bold">{{ invoicesPayment.invoice.montantRemise|number_format(0, '.', ' ') }} {{setting.country.monnaieCode}}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL TVA</td>
+                    <td class="tabletitle fs-12 right bold">{{ invoicesPayment.invoice.montantTva|number_format(0, '.', ' ') }} {{setting.country.monnaieCode}}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL TTC</td>
+                    <td class="tabletitle fs-12 right bold">{{ invoicesPayment.montant|number_format(0, '.', ' ') }} {{setting.country.monnaieCode}}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+{% endblock %}

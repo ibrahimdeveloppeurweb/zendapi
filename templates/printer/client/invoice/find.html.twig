@@ -1,0 +1,293 @@
+{% extends "printer/client/invoice/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = invoice.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="box-auto">
+        <div style="float:left">
+            <p style="color: black;">
+                <b>Locataire : </b>
+                {% if invoice.contract %}
+                    <span>{{invoice.contract.tenant.searchableTitle}}</span>
+                {% endif %}
+
+                {% if invoice.short %}
+                    <span>{{invoice.short.tenant.searchableTitle}}</span>
+                {% endif %}
+
+                {% if invoice.groupedContract %}
+                    <span>{{invoice.groupedContract.tenant.searchableTitle}}</span>
+                {% endif %}
+            </p>
+            <p style="color: black;">
+                <b>Bien :</b>
+                {% if invoice.contract %}
+                    <span>{{invoice.contract.rental.house.nom}}</span>
+                {% endif %}
+
+                {% if invoice.short %}
+                    <span>{{invoice.short.rental.house.nom}}</span>
+                {% endif %}
+
+                {% if invoice.groupedContract %}
+                    <span>{{invoice.groupedContract.house.nom}}</span>
+                {% endif %}
+            </p>
+            <p style="text-align: left;color: black;">
+                <b>Locative(s) : </b>
+                {% if invoice.contract %}
+                    <span>{{invoice.contract.rental.porte}}</span>
+                {% endif %}
+
+                {% if invoice.short %}
+                    <span>{{invoice.short.rental.porte}}</span>
+                {% endif %}
+
+                {% if invoice.groupedContract %}
+            <ul>
+                {% for rental in invoice.groupedContract.rentals %}
+                    <li><span>{{rental.porte}}</span></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            </p>
+        </div>
+        <div style="float:right">
+            <p style="text-align: left;color: black;">
+                <b>Type de contrat : </b>
+                {% if invoice.contract %}
+                    <span>{{invoice.contract.type}}</span>
+                {% endif %}
+
+                {% if invoice.short %}
+                    <span>{{invoice.short.type}}</span>
+                {% endif %}
+
+                {% if invoice.groupedContract %}
+                    <span>{{invoice.groupedContract.type}}</span>
+                {% endif %}
+            </p>
+            <p style="text-align: left;color: black;">
+                <b>Date de facturation : </b>
+                <span>{{invoice.contract ? invoice.contract.dateF|format_datetime(pattern="dd MMMM Y", locale='fr')}}</span>
+            </p>
+            <p style="text-align: left;color: black;">
+                <b>Date d'échéance : </b>
+                <span>{{invoice.contract ? invoice.contract.dateE|format_datetime(pattern="dd MMMM Y", locale='fr')}}</span>
+            </p>
+        </div>
+    </div>
+    {% if type == 'ENTREE' %}
+        <br/><br/><br/><br/>
+        <div>
+            <b style="font-size: 15px;">Déclare qu'il est consentant pour occuper le(s) bien(s) ci-après désigné(s) en vue de sa prise en location.</b>
+            <br/>
+            <br/>
+            <p style="color: black;">
+                Cette location est faite sur la base d'un loyer mensuel de <b>
+                    {% if invoice.contract %}
+                        {{invoice.contract.loyerCharge|number_format(0, '.', ' ')}}
+                    {% endif %}
+                    {% if invoice.groupedContract %}
+                        {{invoice.groupedContract.loyerCharge|number_format(0, '.', ' ')}}
+                    {% endif %}
+                    {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b>
+                et notamment sous les conditions financières suivantes exigibles avant la prise en jouissance du/des bien(s).
+            </p>
+        </div>
+    {% endif %}
+
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">DÉSIGNATION</td>
+                <td class="center">PRIX UNITAIRE</td>
+                <td class="center">QTÉ</td>
+                <td class="center">TVA</td>
+                <td class="center">REMISE</td>
+                <td class="center">TOTAL</td>
+            </tr>
+            <tbody class="fs-12">
+            {% set caution = 0 %}
+            {% set avance = 0 %}
+            {% set total = 0 %}
+            {% if type == 'ENTREE' %}
+                {% set total = invoice.contract ?  total + (invoice.contract.loyer * invoice.contract.moisCaution) + (invoice.contract.avance + invoice.contract.pasPorte) :  total + invoice.groupedContract.pasPorte %}
+
+                {% if invoice.contract is defined %}
+                    <tr>
+                        <td class="left">{{ 'Dépôt de garantie '}}</td>
+                        <td class="right">
+                            {% if invoice.contract %}
+                                {{invoice.contract.loyer|number_format(0, '.', ' ')}}
+                            {% endif %}
+                            {% if invoice.groupedContract %}
+                                {{invoice.groupedContract.loyer|number_format(0, '.', ' ')}}
+                            {% endif %}
+                        </td>
+                        <td class="center">
+                            {% if invoice.contract %}
+                                {{ invoice.contract.moisCaution }}
+                            {% endif %}
+                            {% if invoice.groupedContract %}
+                                {{ 0 }}
+                            {% endif %}
+                        </td>
+                        <td class="right">{{ 0 }} %</td>
+                        <td class="right">{{ 0|number_format(0, '.', ' ') }}</td>
+                        <td class="right">
+                            {% if invoice.contract %}
+                                {{(invoice.contract.loyer * invoice.contract.moisCaution)|number_format(0, '.', ' ')}}
+                            {% endif %}
+                            {% if invoice.groupedContract %}
+                                {{ invoice.groupedContract.loyer |number_format(0, '.', ' ')}}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="left">{{ 'Avance (' ~ cleanedMonths|join(', ') ~ ')' }}</td>
+                        <td class="right">
+                            {% if invoice.contract %}
+                                {{invoice.contract.loyerCharge|number_format(0, '.', ' ')}}
+                            {% endif %}
+                            {% if invoice.groupedContract %}
+                                {{invoice.groupedContract.loyerCharge|number_format(0, '.', ' ')}}
+                            {% endif %}
+                        </td>
+                        <td class="center">
+                            {% if invoice.contract %}
+                                {{ invoice.contract.moisAvance }}
+                            {% endif %}
+                            {% if invoice.groupedContract %}
+                                {{ 0 }}
+                            {% endif %}
+                        </td>
+                        <td class="right">{{ 0 }} %</td>
+                        <td class="right">{{ 0|number_format(0, '.', ' ') }}</td>
+                        <td class="right">
+                            {% if invoice.contract %}
+                                {{invoice.contract.avance|number_format(0, '.', ' ')}}
+                            {% endif %}
+                            {% if invoice.groupedContract %}
+                                {{ 0 }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <td class="left">{{ 'Pas de porte' }}</td>
+                    <td class="right">
+                        {% if invoice.contract %}
+                            {{invoice.contract.pasPorte|number_format(0, '.', ' ')}}
+                        {% endif %}
+                        {% if invoice.groupedContract %}
+                            {{invoice.groupedContract.pasPorte|number_format(0, '.', ' ')}}
+                        {% endif %}
+                    </td>
+                    <td class="center">1</td>
+                    <td class="right">{{ 0 }} %</td>
+                    <td class="right">{{ 0|number_format(0, '.', ' ') }}</td>
+                    <td class="right">
+                        {% if invoice.contract %}
+                            {{invoice.contract.pasPorte|number_format(0, '.', ' ')}}
+                        {% endif %}
+                        {% if invoice.groupedContract %}
+                            {{invoice.groupedContract.pasPorte|number_format(0, '.', ' ')}}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% set caution = invoice.contract ? invoice.contract.caution : 0 %}
+                {% set avance = invoice.contract ? invoice.contract.avance : 0 %}
+            {% endif %}
+            {% for item in invoice.options %}
+                <tr>
+                    <td class="left">{{item.libelle}}</td>
+                    <td class="right">{{item.prix|number_format(0, '.', ' ')}}</td>
+                    <td class="center">{{item.qte|number_format(0, '.', ' ')}}</td>
+                    <td class="right">{{item.tva|number_format(0, '.', ' ')}} %</td>
+                    <td class="right">{{item.remise|number_format(0, '.', ' ')}}</td>
+                    <td class="right">{{item.total|number_format(0, '.', ' ')}}</td>
+                </tr>
+                {% set total = total + item.total %}
+            {% endfor %}
+            </tbody>
+            <tfoot>
+            <tr>
+                <td colspan="5" class="no-border right">TOTAL HT</td>
+                {% if type == 'ENTREE' %}
+                    <td class="tabletitle fs-12 right">{{invoice.montant|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                {% else %}
+                    <td class="tabletitle fs-12 right">{{(invoice.montantHt + caution + avance)|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                {% endif %}
+            </tr>
+            <tr>
+                <td colspan="5" class="no-border right">TOTAL TVA</td>
+                <td class="tabletitle fs-12 right">{{invoice.montantTva|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+            </tr>
+            <tr>
+                <td colspan="5" class="no-border right">TOTAL TTC</td>
+                {% if type == 'ENTREE' %}
+                    <td class="tabletitle fs-12 right">{{(invoice.montant + invoice.montantTva)|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                {% else %}
+                    <td class="tabletitle fs-12 right">{{invoice.montant|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                {% endif %}
+            </tr>
+            <tr>
+                <td colspan="5" class="no-border right">TOTAL PAYÉ</td>
+                {% if type == 'ENTREE' %}
+                    {#<td class="tabletitle fs-12 right">{{(total != invoice.impaye ? invoice.paye : total)|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>#}
+                    <td class="tabletitle fs-12 right">{{(invoice.paye)|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                {% else %}
+                    <td class="tabletitle fs-12 right">{{invoice.paye|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                {% endif %}
+            </tr>
+            <tr>
+                <td colspan="5" class="no-border right">TOTAL IMPAYÉ</td>
+                <td class="tabletitle fs-12 right">{{invoice.impaye|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    {% if type == 'ENTREE' %}
+        <br/>
+        {# <br/> #}
+        <div>
+            <p style="font-size: xx-small; font-weight:lighter; color: black;">
+                {{invoice.agency.nom}} et le locataire susnommé conviennent de ce qui suit : En cas de désistement du locataire pour une raison
+                quelconque, le forfait dû à {{invoice.agency.nom}} ne devra faire l’objet d’aucune contestation de la part du Client. De même,
+                le loyer restera dû au bailleur pendant le temps nécessaire à la relocation sans préjudice des dommages et intérêts
+                qui ont pu résulter de l'abus. Le non-paiement du solde est considéré comme un désistement du locataire. La remise
+                des clefs ne s'effectue qu’après la signature du contrat de bail, au solde total de la facture d'entrée et du dépôt
+                complet des pièces exigées pour l'ouverture du dossier.
+            </p>
+        </div>
+    {% endif %}
+
+
+
+    <div class="box-auto" style="font-size: 15px;margin-top: 25px;">
+        <div class="leftbox">
+            <p class="uppercase" style="color: #000000;">
+                <b>VISA AGENCE </b><br>
+                {% if signPath is defined and signPath %}
+                    <img height="88" width="110" src="{{host ~ '/' ~ signPath}}"  class="opacity"/>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    <br/>
+    <br/>
+
+    <div>
+        <div>
+            <p style="text-align: left; font-size: 8px;color: #000000;"><b class="bold">IMPRIME PAR: </b> {{user.nom}} <b class="bold">le: </b> {{ "NOW"|format_datetime(pattern="dd MMMM y hh:mm:ss", locale='fr') }} </p>
+        </div>
+    </div>
+
+{% endblock %}   

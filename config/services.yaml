@@ -1,0 +1,83 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices/configuration.html#application-related-configuration
+parameters:
+    locale: fr_FR
+    url_success: '%env(URL_SUCCESS)%'
+    url_error: '%env(URL_ERROR)%'
+    app.host.billing.url: '%env(BILLING_URL)%'
+    refresh_token_ttl: '%env(TOKEN_REFRESH)%'
+    aws_sdk.config.default:
+        version: 'latest'
+        region: 'eu-west-1'
+    aws_sdk.credentials.default:
+        credentials:
+            key: 'app-sms'
+            secret: 'pD@cTXxtB]{p45i'
+
+services:
+    # extension pour le formatage des dates
+    twig.extension.intl:
+        class: Twig\Extra\Intl\IntlExtension
+        tags:
+            - { name: twig.extension }
+
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+            - '../src/Tests/'
+
+    # controllers are imported separately to make sure services can be injected
+    # as action arguments even if you don't extend any base controller class
+    App\Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
+
+    App\Events\UserEvent:
+        tags:
+        - {name: "doctrine.event_listener", event: prePersist}
+        - {name: "doctrine.event_listener", event: preUpdate}
+        - {name: "doctrine.event_listener", event: preRemove}
+
+    App\Events\UuidEvent:
+        tags:
+        - {name: "doctrine.event_listener", event: prePersist}
+        - {name: "doctrine.event_listener", event: preUpdate}
+        - {name: "doctrine.event_listener", event: postPersist}
+
+    App\Events\CodeGenerateEvent:
+        tags:
+        - {name: "doctrine.event_listener", event: prePersist}
+        
+    App\EventListener\EventListener:
+        tags:
+            - {name: "Kernel.event_listener", event: "security.authentication.success"}
+
+    App\Events\ChatEvent:
+        tags:
+        - {name: "doctrine.event_listener", event: postPersist}
+    # twig extension
+    App\Twig\TwigExtension:
+        tags: ['twig.extension']
+
+    App\Services\IAMService:
+        arguments:
+            $baseUrl: '%env(IAM_BASE_URL)%'
+            $apiKey: '%env(IAM_API_KEY)%'
+    
+        

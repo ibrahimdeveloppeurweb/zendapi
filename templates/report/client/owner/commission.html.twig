@@ -1,0 +1,40 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{title}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">PROPRIÉTAIRE</td>
+                <td class="center">DEBUT</td>
+                <td class="center">FIN</td>
+                <td class="center">COMMISSION</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set total = 0 %}
+                {% set i = 0 %}
+                {% for item in repayments %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.owner.nom}}</td>
+                        <td class="center">{{item.dateD|date("d/m/Y")}}</td>
+                        <td class="center">{{item.dateF|date("d/m/Y")}}</td>
+                        <td class="right">{{item.commission|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    </tr>
+                    {% set total = total + item.commission %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}   

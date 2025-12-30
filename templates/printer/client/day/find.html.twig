@@ -1,0 +1,22 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="display: flex;" top="10;">
+        <div>
+            <p>REFERENCE: <b>{{ day.code }}</b></p>
+            <p>TRESORERIE: <b>{{ day.treasury.nom }}</b></p>
+            <p>SOLDE INITIALE: <b>{{ day.soldeI|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            <p>SOLDE FINALE: <b>{{ day.soldeF|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            </div>
+        <div style="float: right;">
+            <p>Créer le: <b>{{ day.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ day.createBy.nom }} {{ day.createBy.prenom }}</b></p>
+            <p>Modifier le:<b>{{ day.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par: <b>{{ day.update }}</b></p>
+        </div>
+    </div>
+{% endblock %}

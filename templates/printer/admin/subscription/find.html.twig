@@ -1,0 +1,76 @@
+{% extends "shared/printer/admin/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="margin-top: 30px">
+        <p>Référence  : <b>{{subscription.code }}</b></p>
+        <p>Client : <b>{{ subscription.agency.nom }}</b></p>
+        <p>Libelle : <b>{{ subscription.libelle }}</b></p>
+        <p>Type : <b>{{ subscription.type }}</b></p>
+        <p>Formule : <b>{{ subscription.package.libelle }}</b></p>
+        <p>Etat : <b>{{ subscription.etat }}</b></p>
+        <p>Montant : <b>{{ subscription.montant|number_format(0, ' ', ' ')}} XOF</b></p>
+        <p>Date: <b>{{ subscription.date|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b></p>
+        <p>Echéance : <b>{{ subscription.echeance|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b></p>
+        <p>Crée le : <b>{{ subscription.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ subscription.create }}</b> </p>
+        <p>Modifié le : <b>{{ subscription.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr') }}</b>   Par :<b>{{ subscription.update }}</b> </p>
+    </div>
+
+    <div style="margin-top: 30px">
+        <table class="table table-sm table-striped table-bordered nowrap table-hover">
+            <thead class="thead-light">
+                <tr class="tabletitle">
+                    <th>DÉSIGNATION</th>
+                    <th>PRIX.U</th>
+                    <th>QTE</th>
+                    <th>TVA</th>
+                    <th>RÉMISE</th>
+                    <th>TOTAL</th>
+                </tr>
+            </thead>
+            <tbody class="fs-12">
+            {% for item in subscription.bill.options %}
+                <tr>
+                    <td>{{item.libelle}}</td>
+                    <td>{{item.prix|number_format(0, ' ', ' ')}} XOF</td>
+                    <td>{{item.qte}}</td>
+                    <td>{{item.tva}} %</td>
+                    <td>{{item.remise is defined ? item.remise|number_format(0, ' ', ' ') : 0}} XOF</span></td>
+                    <td>{{item.total|number_format(0, ' ', ' ')}} XOF</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top: 30px">
+        <table class="table table-responsive invoice-table invoice-total">
+            <tbody>
+            <tr>
+                <th>TOTAL HT : </th>
+                <td>{{ subscription.bill.montantHt|number_format(0, ' ', ' ')}} XOF</td>
+            </tr>
+            <tr>
+                <th>TOTAL REMISE : </th>
+                <td>{{ subscription.bill.montantRemise|number_format(0, ' ', ' ')}} XOF</td>
+            </tr>
+            <tr>
+                <th>TOTAL TVA : </th>
+                <td>{{ subscription.bill.montantTva|number_format(0, ' ', ' ')}} XOF</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <table class="width">
+      <tfoot>
+        <tr class="border border-success">
+          <td colspan="5" class="font-weight-bold font-size-default">TOTAL</td>
+          <td class="font-weight-bold font-size-default text-right">{{ subscription.bill.montant|number_format(0, ' ', ' ')}} XOF</td>
+        </tr>
+      </tfoot>
+    </table>
+{% endblock %}   

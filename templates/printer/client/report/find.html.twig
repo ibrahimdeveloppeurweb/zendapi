@@ -1,0 +1,44 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{# {% set code = report.code %} #}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="box-auto">
+        <div class="leftbox">
+            <p>Intitulé  : <b>{{ report.libelle }}</b></p>
+            <p>Promotion  : <b>{{ report.promotion }}</b></p>
+            <p>Maison : <b>{{ report.libelleHome }}</b></p>
+        </div>
+        <div class="rightbox right">
+            <p>Type de rapport : <b>{{report.type}}</b></p> 
+            <p>Date : <b> Établie le {{report.dateD|date("d/m/Y")}}</b></p>            
+        </div>
+    </div>
+    <div style="height:90px;"></div>
+	<div style="background-color: white;border: 2px ridge #1F2427;border-radius: 5px;width: 710px;font-weight: bold;font-size: 15px; padding: 3px;margin: auto" align="center">
+		<div style="padding: 0px;margin: 0px; ">DETAILS DES TÂCHES EFFECTUEÉS</div>
+	</div>
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">LIBELLE</td>
+                <td class="center">QUANTITÉ EFFECTUEÉ </td>
+                <td class="center">UNITE</td>                
+            </tr>
+            <tbody class="fs-12">
+                {% for item in report.options %}
+                    <tr>
+                        <td class="center">{{ item.task.libelle }}</td>
+                        <td class="center">{{ item.qte }}</td>
+                        <td class="center">{{ item.task.unite }}</td>
+                       </tr>
+                {% endfor %}
+            </tbody>         
+        </table>
+    </div>
+{% endblock %}   

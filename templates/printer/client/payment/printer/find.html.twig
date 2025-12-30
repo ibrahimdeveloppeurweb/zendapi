@@ -1,0 +1,16 @@
+{% extends "printer/client/payment/printer/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = payment.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block body %}
+
+    {% for item in 0..1 %}
+        {% if loop.last %}
+            <hr style="border: dashed; color: #ccc; margin: 10px 0;">
+        {% endif %}
+        {{ include('printer/client/payment/printer/_find.html.twig') }}
+    {% endfor %}
+{% endblock %}

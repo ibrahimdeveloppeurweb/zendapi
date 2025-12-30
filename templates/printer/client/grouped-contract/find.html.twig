@@ -1,0 +1,1109 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = contract.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="center" style="margin-top: 0px !important;">
+        <b class="underline">Texte de référence: </b>
+        <div style="margin-top: 5px; margin-bottom: 15px;">
+            {% if contract.type == 'HABITATION' %}
+                <p style="color: #000000">Loi N°2019-576 du 26 juin 2019 incluant Code de la Construction et de l’Habitat </p>
+            {% else %}
+                <p style="color: #000000">Article 101 à 134 du traité de l’OHADA, relatif au Droit Commercial Général </p>
+            {% endif %}
+        </div>
+    </div>
+    <div style="margin-top: 5px;" class="center bold">ENTRE</div>
+    <div class="border p-1" style="margin-top: 10px;">
+        <p style="color: #000000">L'agence (ou le bailleur) : <b>{{contract.agency.nom}}</b></p>
+        <p style="color: #000000">Ayant son siège social à: <b>{{setting.quartier}}</b>,</p>
+        <p style="color: #000000">Immatriculée au registre du commerce sous le n°: <b>{{setting.nrc}}</b>,</p>
+        <p style="color: #000000">Tel : <b>{{contract.agency.contact}}</b>,</p>
+        <p style="color: #000000">E-mail : <b>{{contract.agency.email}}</b>,</p>
+        <p style="color: #000000">Représentée par, son gérant : <b>{{contract.agency.responsable}}</b>,</p>
+        <p style="color: #000000">
+            Agissant au nom et comme mandataire du propriétaire : <b>{{contract.owner.nom}}</b><br>
+            dénommé au titre du présent acte <b>LE BAILLEUR</b> ou <b>l’AGENCE</b>
+        </p>
+    </div>
+
+    <div style="margin-top: 15px;" class="center bold">ET</div>
+    <div class="border p-1" style="margin-top: 15px;">
+        <p style="color: #000000">LE LOCATAIRE (ou dénomination) : <b>{{ contract.tenant.nom }}</b></p>
+        {% if contract.tenant.type == 'PARTICULIER' %}
+            <p style="color: #000000">
+                Référence identité (CNI ou N°CC) : <b>{{ contract.tenant.numPiece }}</b>
+                établie le <b>{{ contract.tenant.dateEmission|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b>
+            </p>
+            <p style="color: #000000">Domicile : <b>{{ contract.tenant.domicile ? contract.tenant.domicile : 'N/A' }}</b></p>
+            <p style="color: #000000">Profession : <b>{{ contract.tenant.profession  ? contract.tenant.profession : 'N/A' }}</b></p>
+        {% endif %}
+
+        {% if contract.tenant.type == 'ENTREPRISE' %}
+            <p style="color: #000000">Registre du commerce N° : <b>{{ contract.tenant.nrc }}</b></p>
+            <p style="color: #000000">Siège Sociale : <b>{{ contract.tenant.siegeSocial }}</b></p>
+            <p style="color: #000000">Secteur d’activité : <b>{{ contract.tenant.profession }}</b></p>
+        {% endif %}
+        <p style="color: #000000">Téléphone : <b>{{ contract.tenant.telephone }}</b></p>
+        <p style="color: #000000">E-mail : <b>{{ contract.tenant.email ? contract.tenant.email : 'N/A' }}</b></p>
+        <p style="color: #000000">Dénommé au titre du présent acte : <b>LE LOCATAIRE</b></p>
+    </div>
+    <p style="margin-top: 15px;color: #000000;">LESQUELS ont convenu et arrêté le contrat de bail qui suit : </p><br>
+
+    <div style="margin-top: 15px;" class="center bold underline">BAIL</div>
+    {% if contract.type == 'HABITATION' %}
+        <p style="color: #000000">
+            Le BAILLEUR donne à bail à titre d’habitation, pour une durée, sous les conditions et
+            moyennant le prix ci-après indiqués au LOCATAIRE qui accepte, les biens immobiliers
+            dont la désignation suit :
+        </p>
+    {% else %}
+        <p style="color: #000000">
+            Le BAILLEUR donne en location à USAGE PROFESSIONNEL, BAIL régi par les
+            articles 101 à 134 du Traité de l’OHADA, relatif au Droit Commercial Général pour la
+            durée, sous les conditions et moyennant le prix ci-après indiqués au LOCATAIRE qui
+            accepte, les biens et droits immobiliers dont la désignation suit :
+        </p>
+    {% endif %}
+    <div>
+        <div style="margin-top: 15px;" class="center bold underline">DESIGNATION</div>
+        <p style="color: #000000">
+            {# Une parcelle de terrain urbain bâti, sise à
+            <b><span class="uppercase">{{ contract.rental.house.quartier }}</span></b> formant le
+            lot n° <b>{{ contract.rental.house.lot }}</b> ilot <b>{{ contract.rental.house.ilot }}</b>. Les constructions y édifiées consistant en appartement de type
+            <b>{{ contract.rental.house.type }}</b> {{ contract.rental.etage is defined and contract.rental.etage ? 'au ' ~ contract.rental.etage : null }}. #}
+
+            Le(s) bien(s) : <br>
+                <ul>
+                    {% for rental in contract.rentals %}
+                        <li> de type <b>{{ rental.type }}</b>, portant le numéro <b>{{ rental.porte }}</b>, comprenant <b>{{ rental.piece }}</b> pièce(s)</li>
+                    {% endfor %}
+                </ul>
+        </p>
+        <p style="margin-top: 15px;color: #000000">Le LOCATAIRE déclare connaître parfaitement le(s) bien(s) loué(s) pour les/l'avoir vu(s) et visité(s) en vue du présent bail.</p>
+
+        <div style="height: 30px"></div><br><br><br><br>
+        <div style="margin-top: 15px;" class="center bold underline">ETAT DES LIEUX</div>
+        <p style="margin-bottom: 15px;color: #000000">
+            Le LOCATAIRE prend les lieux loués dans l’état où ils se trouveront lors de l’entrée en
+            jouissance et les rendra en fin de bail tels qu’il les aura reçus suivant l’état des lieux
+            qui aura été dressé par les parties.
+        </p>
+        <p style="margin-bottom: 15px;color: #000000">
+            Le LOCATAIRE disposera d’un délai de huit (8) jours à compter de la date de l’état des lieux pour faire
+            parvenir par lettre remise contre décharge, ses observations ou réserves éventuelles sur ledit état des lieux.
+            Passé ce délai, plus aucune réclamation
+            ne sera recevable et les lieux seront considérés comme ayant été loués en parfait état
+            de réparations de toute espèce.
+        </p>
+        <p style="margin-bottom: 15px;color: #000000">
+            Un état des lieux contradictoire intermédiaire pourra être réalisé en cours d’exécution
+            du contrat, afin de permettre au BAILLEUR de s’assurer que le LOCATAIRE jouit des
+            lieux en bon père de famille. Dans le cas contraire, le BAILLEUR pourra mettre le
+            LOCATAIRE en demeure de procéder aux réparations que le dépôt de garantie ne
+            pourra couvrir.
+        </p>
+        <p style="margin-bottom: 15px;color: #000000">
+            Un mois avant l’expiration du bail, un état des lieux contradictoire, en présence des
+            parties, est également fait par les parties ou leurs représentants dûment mandatés. LE
+            LOCATAIRE veillera à la remise des lieux dans leur état primitif (agencement, enduit
+            peinture intérieure, etc.).
+        </p>
+    </div>
+
+    {% if contract.type == 'HABITATION' %}
+        <div>
+            <div style="text-align: center; margin-top: 25px; margin-bottom: 25px;">
+                <b>TITRE I - <span class="underline">CLAUSES ET CONDITIONS PARTICULIERES</span></b>
+            </div>
+
+            <b class="underline">ARTICLE 1 - DUREE DU BAIL</b> :
+            <p style="margin-bottom: 15px;color: #000000">
+                Le présent bail est consenti et accepté pour une durée qui court à compter du
+                <b>{{ contract.dateSign|date("d/m/Y")}}</b> pour se terminer le
+                <b>{{ contract.dateFin|date("d/m/Y")}}</b>.<br>
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Il ne peut pas être rompu avant le terme de la première (1ère) année pour quelque raison que ce
+                soit.<br>En cas de résiliation avant terme, la partie qui aura pris l’initiative de la résiliation du bail
+                devra payer à l’autre une indemnité forfaitaire égale à deux (2) mois de loyer qui sont exigibles
+                au plus tard à la fin du préavis de trois (3) mois, période pendant laquelle les loyers restent dus.
+            </p>
+
+            <b class="underline">ARTICLE 2 – RENOUVELLEMENT DU BAIL</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                A l’expiration de la première année, ledit bail se renouvellera par tacite reconduction ou de manière
+                expresse ; et il pourra également être résilié  à tout moment, à charge par celle des parties qui
+                voudra faire cesser le présent bail de donner à l’autre un préavis de trois (3) mois par lettre remise
+                contre décharge ou par acte extrajudiciaire.
+            </p>
+
+            <b class="underline">ARTICLE 3 – LOYER</b> :
+            <p style="margin-bottom: 15px;color: #000000">
+                Le présent bail est consenti et accepté moyennant un loyer mensuel de
+                <b>{{ payeLoyer }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} {{ contract.loyerCharge|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b> payable par {{periode}} et d’avance au plus
+                tard le 05 du mois en cours, en espèce ou par chèque à l’AGENCE. Les charges sont evalué á la somme de {{ contract.charge|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+                <span class="underline italic bold" style="font-family: Book Antiqua;">
+                    En cas de chèque impayé, le LOCATAIRE sera tenu de payer 30 000 F CFA pour les frais de recouvrement dudit chèque.
+                </span>
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le loyer est portable et non quérable payé contre une quittance numérotée délivrée immédiatement par LE BAILLEUR.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas de non-respect de l’obligation de délivrance de quittance de paiement de loyer
+                par le BAILLEUR, le LOCATAIRE pourra faire la preuve du paiement par tous les moyens.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Passé le 10 du mois, le LOCATAIRE sera assujetti à des pénalités pour  retard de paiement fixé à  10% du montant
+                des loyers impayés. Tout mois entamé 24 heures après le 1er jour est considéré comme consommé entièrement.
+            </p>
+
+            <b class="underline">ARTICLE 4 – REVISION DU LOYER</b> :
+            <p style="margin-bottom: 15px;color: #000000">Les parties conviennent que le loyer pourra être révisé tous les trois (3) ans.</p>
+            <p style="margin-bottom: 15px;color: #000000">Les litiges relatifs à la révision du loyer peuvent être portés devant la juridiction compétente.</p>
+            <p style="margin-bottom: 15px;color: #000000">
+                La partie qui sollicite une augmentation ou une réduction du loyer doit préalablement
+                notifier son intention à l’autre partie par tout moyen, au moins trois (03) mois avant la
+                date d’effet de ladite révision et après la troisième année de la conclusion du bail ou
+                de la précédente révision, sous peine de nullité de la clause contractuelle consacrant
+                ladite révision.
+            </p>
+
+            <b class="underline">ARTICLE 5 – DEPOT DE GARANTIE (ou CAUTION)</b> :
+            <p style="margin-bottom: 15px;color: #000000">
+                A titre de provision et pour la garantie de l’exécution des clauses du présent contrat, le
+                LOCATAIRE a versé entre les mains du BAILLEUR, la somme de {{ payeCaution }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}(en lettre)  {{ contract.caution|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} (en chiffre)
+                en guise de dépôt de garantie (ou caution) représentant {{ contract.moisCaution }} mois de loyers.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Laquelle somme sera conservée par le BAILLEUR  pour le compte du LOCATAIRE
+                durant toute la durée du bail. Il garantit l’exécution des obligations du LOCATAIRE en fin
+                de contrat notamment les dégradations, les impayés ainsi que les divers
+                manquements qui pourraient survenir de son fait
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas de stipulation d’une garantie locative, un état des lieux écrit et contradictoire
+                doit être signé entre les parties, au plus tard le jour de l’entrée en jouissance des lieux
+                par le LOCATAIRE, et également le dernier jour de location, en fin de contrat.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le dépôt de garantie n’est pas productif d’intérêt. En outre, le LOCATAIRE ne peut se
+                servir du dépôt de garantie au paiement de loyers, même en fin du contrat
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                A l’expiration dudit bail, cette garantie locative est remboursée au LOCATAIRE dans un
+                délai d’un (01) mois à compter de la restitution des clés, déduction faite, le cas
+                échéant, des sommes dues au BAILLEUR, des résiliations des abonnements CIE et
+                SODECI et des sommes dont celui-ci pourrait-être tenu (penalités), sous réserve qu’elles soient
+                dûment justifiées.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas de transfert de propriété à titre gratuit ou onéreux des locaux loués, la
+                restitution du dépôt incombe au nouveau BAILLEUR. En cas d’insuffisance de dépôt
+                de garantie pour compenser les frais de réparations et les dépenses effectuées par le
+                BAILLEUR, celui-ci dispose d’une action en responsabilité contre le LOCATAIRE.
+            </p>
+            <br>
+            <b class="underline">ARTICLE 6 –  LOYERS D’AVANCE</b> :
+            <p style="margin-bottom: 15px;color: #000000">
+                LE LOCATAIRE verse entre les mains du BAILLEUR, à titre de loyers d’avance la sommes de (en   lettres)
+                {{ payeAvance }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} (en chiffre) {{ contract.avance }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+                contre remise de quittance. Pour les mois suivants: ({{avanceText}})
+            </p>
+
+            <b class="underline">ARTICLE 7 – DESTINATION DES LIEUX</b> :
+            <p style="margin-bottom: 15px;color: #000000">
+                Les lieux loués devront servir au LOCATAIRE à un usage d’habitation à l’exclusion de tout autre usage, même temporairement.
+            </p>
+
+            <b class="underline">ARTICLE 8 – ENREGISTREMENT</b> :
+            <p style="margin-bottom: 15px;color: #000000"> Le bail à usage d’habitation fait obligatoirement l’objet d’enregistrement auprès de l’administration fiscale. </p>
+            <p style="margin-bottom: 15px;color: #000000"> Le bail à usage d’habitation est enregistré conformément aux conditions et modalités prévues par le Code Général des Impôts. </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BAILLEUR ou son représentant remet au LOCATAIRE, dans le délai de trente (30)
+                jours calendaires, après l’accomplissement des formalités requises, un exemplaire de
+                l’acte d’enregistrement du bail à usage d’habitation délivré par l’administration fiscale.
+            </p>
+        </div>
+
+        <div>
+            <div>
+                <div style="text-align: center; margin-top: 25px; margin-bottom: 15px;">
+                    <b>TITRE II - <span class="underline">OBLIGATIONS DES PARTIES</span></b>
+                </div>
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <b style="margin-top: 10px;"><span class="underline">SECTION 1</span> - OBLIGATION DU BAILLEUR</b>
+                </div>
+            </div>
+            <b class="underline">ARTICLE 9 – ETAT BIEN LOUE – VICES OU DEFAUTS APPARENTS OU CACHES</b> :
+            <div style="margin-bottom: 15px; margin-top: 15px; color: #666;color: #000000">
+                Le BAILLEUR est tenu :
+                <ul>
+                    <li>De livrer au LOCATAIRE l’immeuble ou le local loué;</li>
+                    <li>D’entretenir l’immeuble ou le local à usage d’habitation en état de servir à l’usage pour lequel il a été loué;</li>
+                    <li>D’en faire jouir paisiblement le LOCATAIRE pendant la durée du bail.</li>
+                </ul>
+                Le BAILLEUR est tenu de remettre au LOCATAIRE un logement décent ne comportant aucun risque d’atteinte à la sécurité physique, à la santé ou aux biens du
+                LOCATAIRE et de tout occupant de son chef.
+            </div>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le logement donné au bail doit comporter tous les éléments le rendant conforme à un usage sain, sécurisé et paisible
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                LE BAILLEUR doit garantir le LOCATAIRE contre tous les vices ou défaut de
+                l’immeuble ou du local à usage d’habitation loué qui en empêchent l’usage normal,
+                quand bien même le BAILLEUR ne les aurait pas connus au moment de la conclusion
+                du bail. S’il résulte de ces vices ou défauts de quelque perte pour le LOCATAIRE, le
+                BAILLEUR est tenu de l’indemniser.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BAILLEUR est également tenu de livrer au LOCATAIRE l’immeuble ou le local loué
+                avec les équipements mentionnés au bail en bon état de fonctionnement et le garantir
+                des vices ou défauts affectant lesdits équipements.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BAILLEUR ne peut de son seul gré pendant la durée du bail ni changer la forme ou
+                la destination de l’immeuble ou du local loué, ni restreindre l’usage.
+            </p>
+
+            <b class="underline">ARTICLE 10 – GROSSES REPARATIONS</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le BAILLEUR est tenu d’entretenir l’immeuble ou le local loué, conformément à
+                l’usage prévu au contrat et d’y faire à ses frais, toutes les grosses réparations,
+                notamment celles concernant les murs porteurs ou de soutènement, les voûtes, les
+                toitures, les poutres, les mûrs de clôture, les canalisations et fosses d’aisance, les
+                puisards, les installations encastrées, les ascenseurs, les escaliers, les planchers, la
+                vétusté de l’immeuble ou du local, le ravalement des façades de l’immeuble ou du
+                local loué, et également tous les travaux rendus nécessaires par un cas de force majeure
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Lorsque le BAILLEUR n’effectue pas lesdites réparations, le LOCATAIRE peut, après
+                une mise en demeure infructueuse, se faire autoriser par la juridiction compétente à
+                exécuter les réparations aux frais du BAILLEUR
+            </p>
+            <p style="margin-bottom: 15px;color: #000000"> La juridiction compétente fixe le montant des réparations et les modalités de remboursement du LOCATAIRE. </p>
+            <p style="margin-bottom: 15px;color: #000000"> En cas d’urgence, le LOCATAIRE est fondé à faire les travaux incombant au BAILLEUR après l’avoir informé par tout moyen. </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le LOCATAIRE peut demande en justice la résiliation du bail pour défaut des travaux
+                incombant au BAILLEUR. La juridiction compétente, qui prononce la résiliation du bail
+                pour défaut incombant au BAILLEUR, peut allouer, le cas échéant, des dommages et
+                intérêts au LOCATAIRE ou à ses ayants droits.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En l’absence des travaux de réparation incombant au BAILLEUR, le LOCATAIRE peut
+                solliciter devant la juridiction compétente la réduction du loyer proportionnellement à
+                l’atteinte portée à la jouissance de l’immeuble ou du local loué.
+            </p>
+            <div style="text-align: center; margin-bottom: 25px;">
+                <b style="margin-top: 10px;"><span class="underline">SECTION 2</span> - OBLIGATION DU LOCATAIRE</b>
+            </div>
+
+            <b class="underline">ARTICLE 11 : DESTINATION DES LIEUX</b> :
+            <p style="margin-bottom: 15px;color: #000000">
+                Sauf stipulation contraire, le LOCATAIRE ne doit pas changer la destination de
+                l’immeuble ou du local loué ou le transformer et faire des travaux d’amélioration de
+                l’immeuble ou du local sans l’accord écrit du BAILLEUR.
+            </p>
+
+            <b class="underline">ARTICLE 12 : CESSION DE BAIL OU SOUS-LOCATION </b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">La présente location a été consentie au LOCATAIRE « intuitu personae »</p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Sauf disposition légale l’y autorisant ou autorisation expresse du BAILLEUR, le
+                LOCATAIRE ne peut céder son bail ni sous-louer ou laisser à la disposition de tiers,
+                même à titre gratuit, les lieux loués à peine de résiliation immédiate du présent contrat
+                de location à la simple constatation de l’infraction et sans qu’il n’ait besoin de recourir
+                à la procédure de mise en demeure
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Sont exemptés des dispositions de l’alinéa précédent, les ascendants et descendants
+                direct du LOCATAIRE lorsqu’ils continuent d’honorer les obligations contractuelles à
+                l’égard du BAILLEUR.
+            </p>
+
+            <b class="underline">ARTICLE 13 : ENTRETIEN ET REPARATIONS </b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE entretiendra les lieux loués en bon état de réparation locative, en jouira
+                en bon père de famille, suivant leur usage et ne pourra en aucun cas, rien faire ni
+                laisser, qui puisse les détériorer.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Il supportera toutes réparations qui deviendraient nécessaires par la suite et toutes
+                dégradations résultant de son fait ou de celui de son personnel de maison.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Il aura entièrement à sa charge, sans recours contre le BAILLEUR, l’entretien complet
+                de la plomberie, de l’électricité, des aménagements intérieurs, des enduits, des sols
+                en marbre, des sols carrelés, de tous les sanitaires sans exception et également la
+                réfection des peintures intérieures tous les deux (2) ans.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Il est formellement interdit de changer les couleurs de l’intérieur et de l’extérieur des
+                lieux loués sans l’autorisation préalable, expresse et par écrit du BAILLEUR les bris de
+                glaces, détérioration des fenêtres, des baies vitrées, des châssis narco, des grilles et
+                volets métalliques dus au fait que le LOCATAIRE ne les a pas fait fonctionnés
+                régulièrement à l’exception de ceux provoqués par les guerres civiles, les émeutes et
+                tremblement de terre, resteront à la charge du LOCATAIRE qui en supportera les
+                réparations.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Il est formellement interdit de marcher sur les toits en tôles et tuiles pour poser des
+                antennes de toute nature. Le LOCATAIRE supportera toutes dégradations résultant de
+                son fait ou de celui de son personnel dues à la pose d’une antenne. Le LOCATAIRE ne
+                pourra faire aucune installation électrique, câblage téléphonique et réseau internet,
+                sans avoir présenté le schéma de ces installations et obtenu l’accord préalable,
+                express et par écrit du BAILLEUR. Le LOCATAIRE devra installer les appareils de
+                climatisation conformément aux règles de l’art et le moteur de ces appareils à
+                l’extérieur sur des socles appropriés
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le LOCATAIRE devra  mettre des tuyaux pour l’écoulement de l’eau des moteurs de
+                climatisation de sorte que l’eau ne s’écoule pas sur les balcons, les terrasses, les
+                grilles métalliques, les volets roulants, les naccos et les baies vitrées. Le LOCATAIRE
+                aura entièrement à sa charge, toutes les dégradations résultant de son fait ou de celui
+                de son personnel. La vidange des fosses d’aisance est à la charge du LOCATAIRE
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le LOCATAIRE devra aviser le BAILLEUR, en temps utile, par lettre remise contre
+                décharge ou par téléphone, des grosses réparations qui seraient nécessaires  d’effectuer dans les lieux loués.
+            </p>
+
+            <b class="underline">ARTICLE 14 : AMENAGEMENTS-TRANSFORMATIONS-CONSTRUCTIONS </b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le  LOCATAIRE ne pourra faire aucun aménagement, aucune modification ou transformation de l’état ou de la disposition des locaux, sans avoir fait la proposition
+                au BAILLEUR en joignant le plan et le descriptif et estimatif des travaux sollicités et
+                sans l’autorisation préalable, expresse et par écrit du BAILLEUR.
+            </p>
+            <div style="margin-bottom: 15px; margin-top: 15px;color: #666;color: #000000">
+                Lorsque le LOCATAIRE effectue des travaux dans l’immeuble ou le local à usage d’habitation, autres
+                que les travaux de menu entretien, sans l’accord écrit du BAILLEUR, ce dernier peut demander :
+                <ul>
+                    <li>La résiliation du contrat;</li>
+                    <li>La remise en l’état de l’immeuble ou du local loué;</li>
+                    <li>La conservation à son profit des transformations ou améliorations effectuées sans que le LOCATAIRE puisse réclamer une indemnisation. </li>
+                </ul>
+            </div>
+
+            <b class="underline">ARTICLE 15 : DEGRADATIONS ET VOLS </b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE est responsable de toutes dégradations ou vols quelconques qui
+                pourraient être commis par son personnel ou par des tiers dans les locaux loués et il
+                en supportera les frais.
+            </p>
+
+            <b class="underline">ARTICLE 17 :  IMPOTS – PATENTES - CHARGES LOCATIVES </b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE s’acquittera, à partir du jour de l’entrée en jouissance, en sus du loyer
+                ci-dessus fixé, toutes contributions, taxes et autres, tous impôts afférents à son
+                occupation, à l’exception des impôts fonciers qui resteront à la charge du BAILLEURS (Voir annexes détaillé des charges locatives)
+            </p>
+
+            <b class="underline">ARTICLE 18 :  MOBILIER </b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE s’engage à garnir et à tenir constamment garni les lieux loués, de
+                meubles et objets mobiliers lui appartenant personnellement en qualité et de valeurs
+                suffisantes pour répondre du paiement de loyers et de l’exécution de toutes les
+                conditions du bail.
+            </p>
+
+            <b class="underline">ARTICLE 19 :  REGLEMENTS URBAINS </b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE satisfera en lieu et place du BAILLEUR à toutes les prescriptions de
+                police, de voirie et d’hygiène de manière que le BAILLEUR ne soit pas inquiété à cet
+                égard
+            </p>
+
+            <b class="underline">ARTICLE 20 :  ASSURANCES </b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE  s’engage, dès la signature du présent bail, à assurer contre l’incendie,
+                son mobilier, son matériel ainsi que les risques locatifs, le bris de glaces et les recours
+                des voisins et à maintenir cette assurance pendant le cours du présent bail, à en
+                acquitter exactement les primes et cotisations annuelles et à justifier du tout à la
+                première réquisition du BAILLEUR.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Enfin il s’engage à prévenir immédiatement le BAILLEUR de tout sinistre sous peine
+                de tous dommages et intérêts pour indemniser le BAILLEUR du préjudice qui pourrait
+                lui être causé par l’inobservation de cette clause.
+            </p>
+        </div>
+
+        <div style="height: 60px"></div>
+        <div>
+            <div style="text-align: center; margin-top: 25px; margin-bottom: 25px;">
+                <b>TITRE III - <span class="underline">FIN DU BAIL</span></b>
+            </div>
+
+            <b class="underline">ARTICLE 21 – LES CAUSE DE RESILIATION DU BAIL</b> :
+            <div style="margin-bottom: 15px; margin-top: 15px; color: #666;color: #000000">
+                Le bail à usage d’habitation peut être légitimement résilié avant son terme ou lorsqu’il est à durée déterminée
+                <ul>
+                    <li>En cas de force majeure;</li>
+                    <li>Par accord commun des parties;</li>
+                    <li>En cas de manquement à ses obligations par l’une des parties;</li>
+                    <li>Au terme d’un préavis de trois (03) mois notifié par écrit au BAILLEUR par le LOCATAIRE;</li>
+                    <li>
+                        Au terme d’un congés de trois (03) mois notifié par écrit au LOCATAIRE par le
+                        BAILLEUR qui veut exercer son droit de reprise du bien pour l’occuper lui-
+                        même ou pour le faire occuper de manière effective par un ascendant ou
+                        descendant ou allié jusqu’au troisième (3ème) degré inclusivement.
+                    </li>
+                </ul>
+            </div>
+            <p style="margin-bottom: 15px;color: #000000">
+                La lettre de demande de résiliation du bail doit être écrite, motivée et accompagnée, le
+                cas échéant, de pièces justificatives. Elle est transmise à la partie adverse par voie de
+                Commissaire de Justice ou par voie de lettre recommandée avec avis de réception ou
+                encore par remise de courrier contre décharge ou par courrier électronique, si les
+                parties ont accepté ce mode de transmission.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Lorsque le LOCATAIRE manque à ses obligations contractuelles, ou quand il accuse
+                deux (02) mois de loyers impayés, le BAILLEUR peut, si bon lui semble ; demander
+                son expulsion forcée devant le juge des référés, quinze (15) jours après la notification
+                faite par voie de Commissaire de Justice au LOCATAIRE d’avoir à régulariser sa
+                situation, laquelle notification étant restée infructueuse.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Sauf cas de force majeure, l’ancien LOCATAIRE a droit à des dommages-intérêts si,
+                dans les trois (03) mois qui suivent son départ, les lieux ne sont pas occupés aux fins
+                invoquées comme motif de la résiliation de bail soit dans la lettre de résiliation du bail,
+                soit dans la requête introductive d’instance, soit dans le jugement.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le délai de Trois (03) mois est suspendu pendant la durée des travaux de rénovation
+                et de transformation entrepris de manière effective par le BAILLEUR sur l’immeuble ou
+                le local loué.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Si la   juridiction compétente constate que le motif invoqué pour empêcher la
+                prorogation légale du bail était frauduleux, le LOCATAIRE a droit à des dommages-
+                intérêts qui ne peuvent être inférieurs au montant des loyers d’une année.
+            </p>
+
+            <b class="underline">ARTICLE 22 – ABANDON DU LOCAL PAR LE LOCATAIRE</b> :
+            <p style="margin-bottom: 15px; margin-top: 15px;color: #000000">
+                Lorsque le LOCATAIRE abandonne l’immeuble ou le local loué sans payer les loyers
+                échus, le BAILLEUR fait constater l’abandon par voie de Commissaire de Justice et
+                peut demander l’autorisation d’ouverture des portes au juge des référés.
+            </p>
+            <div style="height: 30px"></div>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas d’autorisation judiciaire d’ouverture des portes, le BAILLEUR établit par voie de
+                Commissaire   de   Justice,   l’inventaire   des   biens   du   LOCATAIRE   trouvés   dans
+                l’immeuble ou le local loué, les remet à un commissaire-priseur, en vue de leur vente
+                publique préalablement autorisée par le juge.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BAILLEUR peut saisir la juridiction compétente du lieu de situation de l’immeuble
+                ou du local pour obtenir la résiliation du bail à usage d’habitation, la condamnation du
+                LOCATAIRE l’ayant abandonné au paiement des loyers échus et de dommages et
+                intérêts, et aussi l’autorisation de vendre aux enchères publiques les biens du
+                LOCATAIRE trouvés dans l’immeuble ou le local loué.
+            </p>
+
+            <b class="underline">ARTICLE 23 – DECES DU LOCATAIRE</b> :
+            <div style="margin-bottom: 15px; margin-top: 15px; color: #666;color: #000000">
+                En cas du décès du locataire, le bail à usage d’habitation continue jusqu’à son terme
+                <ul>
+                    <li>Au profit du conjoint ayant cohabité avec le LOCATAIRE, si celui-ci paie effectivement les loyers échus;</li>
+                    <li>Au profit du concubin ayant vécu en couple avec le LOCATAIRE, si celui-ci paie effectivement les loyers échu;</li>
+                    <li>Au profit des ascendants ou des descendants, si ceux-ci paient effectivement les loyers échus;</li>
+                </ul>
+            </div>
+            <p style="margin-bottom: 15px;color: #000000">
+                Au terme du bail à usage d’habitation, précédemment conclu par le LOCATAIRE
+                décédé, le BAILLEUR peut proposer un nouveau bail aux personnes ayant continué
+                l’occupation de l’immeuble ou du local loué.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                A défaut de personnes remplissant les conditions prévues ci-dessus ou à défaut de
+                personnes désirant continuer le bail ; le bail est résilié de plein droit.
+            </p>
+
+            <b class="underline">ARTICLE 24 – DROIT DE PREEMPTION DU LOCATAIRE EN CAS DE VENTE</b> :
+            <p style="margin-bottom: 15px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE bénéficie d’un droit de préemption en cas de vente de l’immeuble ou
+                du local loué, à moins que celui-ci ne fasse l’objet d’une vente par adjudication
+                publique ou qu’il ne soit cédé à un membre de la famille du BAILLEUR, parent ou allié,
+                jusqu’au troisième (3ème) degré inclusivement.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BALLEUR qui veut vendre l’immeuble ou le local loué est tenu d’adresser au
+                LOCATAIRE par tout moyen, une offre de vente. Dans l’offre de vente, le BAILLEUR
+                doit avertir le locataire qu’il a le droit de faire une contre-proposition.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le LOCATAIRE dispose d’un délai de sept (07) jours calendaires   pour   faire
+                éventuellement une contre-proposition et d’un délai d’un (01) mois calendaire pour
+                effectuer le paiement du prix de vente, sauf stipulation contraire des parties. Le silence
+                du LOCATAIRE à l’expiration du délai de sept (07) jours calendaires ci-dessus, vaut
+                refus de l’offre.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BAILLEUR peut vendre l’immeuble ou le local loué à un tiers, si celui-ci offre un
+                prix supérieur à celui proposé par le LOCATAIRE dûment informé.
+            </p>
+        </div>
+
+        <div style="height: 48px"></div>
+        <div>
+            <div style="text-align: center; margin-top: 25px; margin-bottom: 25px;">
+                <b>TITRE IV - <span class="underline">ELECTION DE DOMICILE</span></b>
+            </div>
+
+            <b class="underline">ARTICLE 25 – COPROPRIETE - ELECTION DE DOMICILE</b> :
+            <p style="margin-bottom: 15px; margin-top: 15px;color: #000000">
+                Dans le cas où le bien loué se trouverait en copropriété en raison de l’existence de
+                parties communes ou de l’usage d’espaces, de services ou d’équipements communs,
+                le BAILLEUR et le LOCATAIRE conviennent que les charges ou les cotisations
+                afférentes à ces parties communes seront à la charge exclusive du :
+            </p>
+            <div class="box-auto">
+                <div class="leftbox">
+                    <p class="italic" style="font-family: Book Antiqua">LOCATAIRE (LOCATAIRE) :</p>
+                    <div class="border" style="width:120px; padding: 35px;color: #000000">
+                        {% if contract.isSigned is defined and contract.isSigned == true and contract.tenant is defined and contract.tenant and contract.tenant.signature is defined and contract.tenant.signature %}
+                            <img height="88" width="110" src="{{contract.tenant.signature.photoSrc}}"  class="opacity"/>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="rightbox right">
+                    <p class="italic" style="font-family: Book Antiqua">PROPRIETAIRE (BALLEUR) :</p>
+                    <div class="border" style="width:120px; padding: 35px; float: right;color: #000000"></div>
+                </div>
+            </div>
+
+            <div style="height: 100px"></div>
+            <b class="underline">ARTICLE 26 – ELECTION DE DOMICILE  ET ATTRIBUTION DE JURIDICTION</b> :
+            <p style="margin-bottom: 15px; margin-top: 15px;color: #000000">
+                Pour l’exécution des présentes et de leurs suites, les parties font élection de domicile
+                en leur domicile ou siège social indiqués au début du présent bail.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas de litige, l’AGENCE et LOCATAIRE, consentent à recourir tout d’abord à
+                l’arbitrage de la Commission d’Arbitrage, de l’Ethique et de Discipline de la  C.DA.IM
+                (Chambre du Droit des Affaires et de l’Immobilier). Si la sentence arbitrale ne les
+                satisfaisait pas, elles pourraient toujours saisir le Tribunal compétent
+            </p>
+            <div class="bold" style="margin-top: 25px; margin-bottom: 25px;">DONT ACTE</div>
+        </div>
+    {% else %}
+        <div>
+            <div style="text-align: center; margin-top: 25px; margin-bottom: 25px;">
+                <b>TITRE I - <span class="underline">CLAUSES ET CONDITIONS PARTICULIERES</span></b>
+            </div>
+
+            <b class="underline">ARTICLE 1 - DUREE DU BAIL</b> :
+            <p style="margin-bottom: 15px;color: #000000">
+                Le présent bail est consenti et accepté pour une durée qui court à compter du
+                <b>{{ contract.dateSign|date("d/m/Y")}}</b> pour se terminer le
+                <b>{{ contract.dateFin|date("d/m/Y")}}</b>.<br>
+            </p>
+
+            <b class="underline">ARTICLE 2 – RENOUVELLEMENT DU BAIL</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                En vertu l’article 123 du traité OHADA portant Droit Commercial Général, le droit au
+                renouvellement   du   bail   est   acquis   au   LOCATAIRE   qui   justifie   avoir   exploité,
+                conformément aux stipulations du bail, l'activité prévue pendant une durée minimale
+                de deux ans
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le LOCATAIRE qui a droit au renouvellement de son bail en vertu de l’article 123
+                susvisé, doit, sous peine de déchéance, en demander le renouvellement par acte
+                d’huissier de justice ou par lettre contre décharge, au plus tard trois (3) mois avant
+                l’expiration du bail. Conformément à l’article 124 alinéa 3 du même texte, le
+                BAILLEUR devra, au plus tard un (1) mois avant l’expiration du bail, faire connaître
+                sa réponse à la demande de renouvellement. A défaut, il sera réputé avoir accepté le
+                renouvellement du bail.
+            </p>
+            <p style="margin-bottom: 15px; font-family: Book Antiqua;color: #000000" class="italic bold">
+                Aucune stipulation du contrat et autre ne peuvent faire échec au droit au
+                renouvellement en vertu de l’article 123 alinéa 2.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas de renouvellement exprès ou tacite, le bail est conclu pour une durée
+                minimale de trois (3) ans en vertu de l’article 123 alinéa 3 du même texte
+            </p>
+
+            <b class="underline">ARTICLE 3 – INDEMNITE D’EVICTION</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                En vertu de l’article 126 dudit traité, le BAILLEUR peut s’opposer au droit au
+                renouvellement du bail en réglant au LOCATAIRE une indemnité d’éviction
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                A défaut d'accord sur le montant de cette indemnité, celle-ci est fixée par la juridiction
+                compétente en tenant compte notamment du montant du chiffre d'affaires, des
+                investissements réalisés par le LOCATAIRE, de la situation géographique du local et
+                des frais de déménagement imposés par le défaut de renouvellement.
+            </p>
+
+            <b class="underline">ARTICLE 4 – DISPENSE DU PAIEMENT DE L’INDEMNITE D’EVICTION</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le BAILLEUR peut s'opposer au droit au renouvellement du bail sans avoir à régler
+                l'indemnité d'éviction, dans les cas suivants
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                1°) s'il justifie d'un motif grave et légitime à l'encontre du LOCATAIRE sortant. Ce motif
+                doit consister soit dans l'inexécution par le locataire d'une obligation substantielle du
+                bail, soit encore dans la cessation de l'exploitation de l’activité ;
+                <br>
+                Ce motif ne peut être invoqué que si les faits se sont poursuivis ou renouvelés plus
+                de deux mois après une mise en demeure du BAILLEUR, par signification d'huissier
+                de justice ou notification par tout moyen permettant d'établir la réception effective par
+                le destinataire, d'avoir à les faire cesser.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                2°) s'il  envisage   de   démolir l'immeuble   comprenant  les  lieux  loués,  et  de   le
+                reconstruire. Le BAILLEUR doit dans ce cas justifier de la nature et de la description
+                des travaux projetés. Le   LOCATAIRE a le droit de rester dans les lieux jusqu'au
+                commencement des travaux de démolition, et il bénéficie d'un droit de priorité pour
+                se voir attribuer un nouveau bail dans   l'immeuble reconstruit. Si les locaux
+                reconstruits ont une destination différente de celle du local objet du bail, ou s'il n'est
+                pas offert au LOCATAIRE un bail dans les nouveaux locaux, le BAILLEUR doit verser
+                au LOCATAIRE l'indemnité d'éviction prévue à l'article 3 ci-dessus.
+            </p>
+
+            <b class="underline">ARTICLE 5 – LOYER</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le présent bail est consenti et accepté moyennant un loyer mensuel de
+                <b>{{ payeLoyer }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} {{ contract.loyer }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b> payable par mois (ou par trimestre) et d’avance au plus
+                tard le 05 du mois en cours (ou le 5 du 1er mois du trimestre), en espèce ou par chèque à l’AGENCE.
+                <span class="underline italic bold" style="font-family: Book Antiqua;">
+                    En cas de chèque impayé, le LOCATAIRE sera tenu de payer 30 000 F CFA pour les frais de recouvrement dudit chèque.
+                </span>
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le loyer est portable et non quérable payé contre une quittance numérotée délivrée immédiatement par LE BAILLEUR.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Passé le 10 du mois, le LOCATAIRE sera assujetti à des pénalités pour  retard de paiement fixé à  10% du montant
+                des loyers impayés. Tout mois entamé 24 heures après le 1er jour est considéré comme consommé entièrement.
+            </p>
+            <br>
+            <b class="underline">ARTICLE 6 – REVISION DU LOYER</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Les parties conviennent que le loyer pourra être révisé tous les TROIS (03) ans. A
+                défaut d’accord entre les parties, le nouveau montant du loyer prendra en compte le
+                taux de référence des loyers fixé annuellement par le Chambre du  Droit des Affaires
+                et de l’Immobilier (C.DA.IM) dont la décision tiendra compte des éléments suivants :
+            </p>
+            <ol>
+                <li>La situation des locaux;</li>
+                <li>Leur superficie;</li>
+                <li>L’état de vétusté;</li>
+                <li>Le prix des loyers commerciaux couramment pratiqués dans le voisinage pour des locaux similaires.</li>
+            </ol>
+            <p style="margin-bottom: 15px;color: #000000">
+                Si la sentence arbitrale ne satisfait pas l’une des parties, elle pourra toujours saisir le
+                tribunal compétent pour connaître de cette affaire
+            </p>
+
+            <b class="underline">ARTICLE 5 – DEPOT DE GARANTIE (ou CAUTION)</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                A titre de provision et pour la garantie de l’exécution des clauses du présent contrat,
+                le LOCATAIRE a versé entre les mains du BAILLEUR, la somme de (en lettre)
+                {{ payeCaution }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} (en chiffre)
+                {{ contract.caution }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} A représentant DEUX (2) mois de loyer
+                en guise de dépôt de garantie (ou caution).
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Laquelle somme sera conservée par le BAILLEUR  pour le compte du LOCATAIRE
+                durant toute la durée du bail. Elle est non productive d’intérêts et ne pourra pas servir
+                au paiement du loyer en fin de bail
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                A l’expiration dudit bail, elle sera restituée au LOCATAIRE après paiement de tous les
+                loyers dus par lui et exécution de toutes les réparations lui incombant, ainsi que des
+                résiliations des abonnements CIE et SODECI sans  laisser d’impayés..
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                A cet effet, le LOCATAIRE s’engage à remettre au BAILLEUR, les quitus CIE et
+                SODECI   desquels   il   ressort   qu’il   ne   doit   aucune   somme   à   l’égard   desdits
+                établissements, faute de quoi, il autorise le BAILLEUR à payer pour son compte les
+                sommes  dues  auxdits  établissements   par  déduction   sur  le   dépôt  de   garantie
+                disponible
+            </p>
+
+            <b class="underline">ARTICLE 8 – DESTINATION DES LIEUX</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Les lieux loués devront servir au LOCATAIRE à un usage professionnel pour exercer à
+                titre principale, l’activité de  PLACEMENT DE FILLES DE MENAGE  et de toutes
+                activités accessoires et annexes à l’activité principale  à l’exclusion de tout autre,
+                même temporairement
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas de changement de l’activité prévue au contrat, le LOCATAIRE doit obtenir
+                l’accord préalable et exprès du BAILLEUR qui peut s’y opposer pour des motifs
+                sérieux.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le LOCATAIRE ne pourra, sous aucun prétexte, changer la destination des lieux loués,
+                sauf à obtenir l’autorisation du BAILLEUR à ce changement de destination.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En particulier, il ne pourra affecter tout ou partie desdits locaux à l’usage d’habitation,
+                que ce soit pour lui-même ou pour toute autre personne, même par simple prêt, à titre
+                temporaire.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le  LOCATAIRE  fera son affaire personnelle de toutes les conséquences pouvant
+                résulter de l’activité professionnelle exercée en ces lieux : obtention d’autorisations
+                administratives, paiement des taxes et redevances, etc. Il devra l’assurer en conformité
+                rigoureuse avec les prescriptions légales et administratives pouvant s’y rapporter.
+                Il devra exécuter à ses frais tous travaux qui pourraient être demandés ou imposés par
+                tel service ou administration concernée
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En ce qui concerne les travaux d’aménagement imposés par l’exercice de son activité,
+                le LOCATAIRE en fera également son affaire personnelle mais ne pourra procéder à
+                aucune démolition de murs, de sols ou de cloisons, ni aucune modification aux
+                ouvertures existantes sans l’autorisation expresse et par écrit du BAILLEUR
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BAILLEUR ne garantit aucune exclusivité ou non-concurrence sur d’autres locaux
+                dépendant de l’immeuble dans lequel se trouvent les locaux, objets du présent bail
+            </p>
+        </div>
+        <div>
+            <div style="text-align: center; margin-top: 25px; margin-bottom: 25px;">
+                <b>TITRE II - <span class="underline">CHARGES ET CONDITIONS GENERALES</span></b>
+            </div>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le présent bail est consenti et accepté sous les charges et conditions ordinaires et
+                de droit en pareille matière que le LOCATAIRE, s’oblige à exécuter et accomplir sous
+                peine de tous dommages-intérêts et même de résiliation immédiate et de plein droit
+                du présent bail si bon semblait au BAILLEUR, savoir
+            </p>
+
+            <b class="underline">ARTICLE 9 – MOBILIER</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Les lieux sont loués nus et le LOCATAIRE s’engage à garnir et tenir constamment
+                garni les lieux loués de meubles, marchandises et objets mobiliers de valeur et
+                quantité   suffisante   pour  garantir  le  BAILLEUR  du   paiement  des  loyers  et  de
+                l’exécution de toutes les conditions du bail.
+            </p>
+
+            <b class="underline">ARTICLE 10 – CESSIONS DE BAIL OU SOUS-LOCATION</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Toute cession ou sous-location du bail doit être constatée par acte notarié ou sous
+                seing privé, et signifiée au  BAILLEUR par acte extrajudiciaire ou tout autre moyen
+                écrit contenant les mentions prévues à l’article 118 de l’Acte Uniforme portant sur le
+                Droit Commercial Général.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000" class="bold">
+                A défaut de signification, dans les conditions ci-dessus, la cession ou la sous-
+                location sera inopposable au BAILLEUR.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BAILLEUR dispose d’un délai d’un (1) mois à compter de cette signification, pour
+                s’opposer, le cas échéant à celle-ci et saisir à bref délai la juridiction compétente, en
+                justifiant les motifs sérieux et légitimes qui pourraient s’opposer à cette cession.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                La violation par le LOCATAIRE des obligations du bail et notamment le non-paiement
+                du loyer constitue un motif sérieux et légitime de s’opposer à la cession.
+                Pendant toute la durée de la procédure, le cédant demeure tenu aux obligations du bail.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas de sous-location préalablement autorisée, l’acte doit être porté à la
+                connaissance du BAILLEUR par tout moyen écrit. A défaut, la sous-location lui est
+                inopposable
+            </p>
+
+            <b class="underline">ARTICLE 11 – ENTRETIEN  REPARATIONS ET JOUISSANCE</b>
+            <div class="underline" style="margin-top: 15px margin-let: 15px;color: #000000">A. Droits et obligations du LOCATAIRE</div>
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE entretiendra les lieux loués en bon état de réparation locative, en
+                jouira en bon père de famille, suivant leur destination et ne pourra en aucun cas, rien
+                faire ni laisser, qui puisse les détériorer.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Il supportera toutes réparations qui deviendraient nécessaires par la suite et toutes
+                dégradations résultant de son fait, soit de celui de son personnel ou de ses visiteurs
+                dans les lieux loués. Le remplacement de ces installations sera à la charge exclusive
+                du LOCATAIRE, même si leur remplacement était rendu nécessaire par suite d’usure,
+                de vétusté majeure ou d’exigence administrative.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                La première vidange des fosses d’aisance est à la charge du BAILLEUR, et les
+                suivantes à la charge du LOCATAIRE. Les bris de glaces, et détérioration des fenêtres, à
+                l’exception de ceux provoqués par les guerres civiles, les troubles à l’ordre public (émeutes,
+                insurrections, mutineries, putschs) et les tremblements de terre, resteront à la charge du
+                LOCATAIRE qui en supportera les conséquences.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le LOCATAIRE devra aviser le BAILLEUR, en temps utile, par lettre remise contre
+                décharge ou par téléphone, des grosses réparations qu’il serait nécessaire
+                d’effectuer dans les lieux loués.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Lorsque le BAILLEUR refuse d’assumer les grosses réparations qui lui incombent, le
+                LOCATAIRE peut se faire autoriser par la juridiction compétente, statuant à bref délai,
+                à les exécuter conformément aux règles de l'art, pour le compte du BAILLEUR. Dans
+                ce cas, la juridiction compétente, statuant à bref délai, fixe le montant de ces
+                réparations et les modalités de leur remboursement
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En mettant fin au bail, le LOCATAIRE, un mois (1) avant la fin de la location, devra faire
+                établir contradictoirement avec le BAILLEUR, lui-même étant présent ou lui dûment
+                appelé, un état des réparations lui incombant. A défaut d'exécution, le  LOCATAIRE
+                devra régler le montant desdites réparations, sans pouvoir élever la moindre objection
+            </p>
+            <div class="underline" style="margin-top: 5px margin-let: 15px;">B. Droits et obligations du LOCATAIRE</div>
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le BAILLEUR ne sera tenu d’exécuter, au cours du bail, que les grosses réparations
+                qui pourraient devenir nécessaires et urgentes (toiture, gros œuvres, etc. ...) ; toutes
+                autres réparations quelles qu’elles soient, restant à la charge du LOCATAIRE.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Outre les dommages résultant de vices de construction, le BAILLEUR ne sera en
+                aucun cas responsable des dégâts ou accidents occasionnés par fuite d’eau ou de
+                gaz et par l’humidité et généralement pour tous autres cas de force majeure ainsi
+                que pour tout ce qui pourrait en être la conséquence directe ou indirecte.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Bien que les réparations intéressant la toiture soient à la charge du propriétaire, le
+                LOCATAIRE devra aviser, en temps utile le BAILLEUR, par lettre recommandée, des
+                réparations qu'il apparaît nécessaire d'y effectuer au cours du bail. En en raison du
+                caractère de cas fortuit et de cas de force majeure que revêtent en Afrique les
+                tornades, le BAILLEUR ne pourra en aucune façon être tenu pour responsable des
+                dégâts causés directement ou indirectement par la pluie, la rouille, la foudre ou le vent,
+                aux meubles meublants, matériels et marchandises se trouvant dans les lieux loués, s'il
+                n'a été mis en demeure depuis huit (8) jours au moins, par lettre recommandée d'avoir
+                à effectuer les réparations devenues nécessaires.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le LOCATAIRE souffrira les grosses réparations et toutes transformations nécessaires
+                que le BAILLEUR   serait tenu d’effectuer au cours du bail, quelles qu’en soient
+                l’importance et la durée. Il devra laisser pénétrer les ouvriers dans les lieux loués pour
+                travaux jugés utiles par le BAILLEUR.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BAILLEUR ne peut, de son seul gré, ni apporter des changements à l’état de
+                l’IMMEUBLE donné à bail, ni en restreindre l’usage.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Le BAILLEUR est responsable envers le LOCATAIRE du trouble de jouissance
+                survenu de son fait, ou du fait de ses ayant droits ou de ses préposés.
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Si les réparations urgentes ou troubles quelconques sont de telle nature qu’elles
+                rendent impossible la jouissance du bail, le LOCATAIRE pourra en demander la
+                résiliation judiciaire ou sa suspension pendant la durée des travaux.
+            </p>
+
+            <b class="underline">ARTICLE 12 – DEGRADATIONS ET VOLS</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE est responsable de toutes dégradations ou vols quelconques qui
+                pourraient être commis par lui ou par son personnel ou des tiers dans les locaux
+                loués et il en supportera les conséquences
+            </p>
+
+            <b class="underline">ARTICLE 13 – AMENAGEMENTS-TRANSFORMATIONS-CONSTRUCTIONS</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE ne pourra faire aucun aménagement, aucune modification ou
+                transformation dans l’état où la disposition des locaux, sans l’autorisation préalable,
+                expresse et écrite du BAILLEUR
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                Tous aménagements,  embellissements,  améliorations ou constructions nouvelles,
+                meubles fixés aux murs, sols ou plafonds, appartiendront de plein droit au BAILLEUR
+                en fin de bail sans indemnité, à moins qu'il ne préfère la remise en état des lieux, aux
+                frais du LOCATAIRE tels qu'ils se trouvaient au moment de l'entrée en jouissance
+            </p>
+
+            <b class="underline">ARTICLE 14 – TRANSMISSION DU BAIL ENTRE VIFS</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le bail ne prend pas fin par la cessation des droits du BAILLEUR sur les locaux
+                donnés à bail. Dans ce cas, le nouveau BAILLEUR est substitué de plein droit dans
+                les obligations de l’ancien BAILLEUR et doit poursuivre l’exécution du bail.
+            </p>
+
+            <b class="underline">ARTICLE 15 – DECES DU LOCATAIRE</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le bail ne prend pas fin par le décès de l'une ou l'autre des parties. En cas de décès
+                du LOCATAIRE, personne physique, le bail se poursuit avec les conjoints, ascendants
+                ou descendants en ligne directe, qui en ont fait la demande au BAILLEUR par
+                signification d’huissier de justice ou notification par tout moyen permettant d’établir la
+                réception effective par le BAILLEUR, dans un délai de trois mois à compter du
+                décès.
+            </p>
+
+            <b class="underline">ARTICLE 16 –  MISE EN LIQUIDATION DU LOCATAIRE</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                La dissolution du LOCATAIRE personne morale, n’entraîne pas, de plein droit, la
+                résiliation du bail des immeubles affectés à l’activité du LOCATAIRE. Le liquidateur est
+                tenu d’exécuter les obligations du LOCATAIRE, dans les conditions fixées par les
+                parties. Le bail est résilié de plein droit après une mise en demeure adressée au
+                liquidateur, restée plus de soixante (60) jours sans effet.
+            </p>
+
+            <b class="underline">ARTICLE 17 – REGLEMENTS URBAINS</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE satisfera en lieu et place du BAILLEUR à toutes les prescriptions de
+                police, de voirie et d’hygiène et à tous règlements administratifs, établis ou à établir,
+                de manière que le BAILLEUR ne soit pas inquiété à cet égard.
+            </p>
+
+            <b class="underline">ARTICLE 18 – IMPOTS-PATENTES-TAXES LOCATIVES</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE s’acquittera, à partir du jour de l’entrée en jouissance, en sus du loyer
+                ci-dessus fixé, toutes contributions, taxes et autres, tous impôts afférents à son
+                activité, y compris la patente, à l’exception des impôts fonciers qui resteront à la
+                charge du BAILLEUR
+            </p>
+
+            <b class="underline">ARTICLE 19 – ASSURANCES</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le LOCATAIRE s’engage, dès la signature du présent bail, à assurer contre
+                l’incendie, son mobilier, son matériel, ses marchandises ainsi que les risques locatifs,
+                le bris de glaces et les recours des voisins et à maintenir cette assurance pendant le
+                cours du présent bail, à en acquitter exactement les primes et cotisations annuelles
+                et à justifier du tout à la première réquisition du BAILLEUR.
+            </p>
+            <p style="margin-bottom: 15pxcolor: #000000">
+                Enfin, il s’engage à prévenir immédiatement le BAILLEUR de tout sinistre sous peine
+                de tous dommages et intérêts pour indemniser le BAILLEUR du préjudice qui
+                pourrait lui être causé par l’inobservation de cette clause.
+            </p>
+
+            <b class="underline">ARTICLE 20 – ENSEIGNES ET ETALAGES</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Les enseignes et plaques relatives à la profession, au commerce ou à l’activité du
+                LOCATAIRE devront avoir des dimensions conformes à la réglementation et aux
+                usage.
+            </p>
+
+            <b class="underline">ARTICLE 21 – CONTROLE ETAT D’ENTRETIEN ANNUEL</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Les parties conviennent de procéder à un contrôle de l’état d’entretien du bien loué
+                tous les ans dans le mois de l’anniversaire du bail. Le BAILLEUR devra prévenir le
+                LOCATAIRE par lettre ou par téléphone au moins  TROIS (3) jours  à l’avance et
+                convenir du jour et de l’heure de la visite.
+            </p>
+
+            <b class="underline">ARTICLE 22 – VISITE DES LIEUX</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                En cas de mise en vente ou de relocation du bien par le propriétaire et également en
+                cas de contrôle de l’état d’entretien, le LOCATAIRE devra laisser visiter le BAILLEUR,
+                ou les acquéreurs et locataires éventuels des lieux loués, chaque fois que le
+                BAILLEUR le jugerait utile, à charge pour lui de prévenir le LOCATAIRE par lettre ou
+                par téléphone au moins 24 heures à l’avance
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas de difficulté, les parties conviennent dès à présent, de fixer lesdites visites à
+                trois jours  par semaine, les mardis, jeudis et  samedis de quinze (15) à dix-huit (18)
+                heures.
+            </p>
+
+            <b class="underline">ARTICLE 23 – REMISE DES CLES</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Le jour de l’expiration de la location, le LOCATAIRE devra remettre au BAILLEUR les
+                clés des locaux. Dans le cas où, par le fait du LOCATAIRE, le BAILLEUR n’aurait pu
+                mettre en location ou laisser visiter les lieux ou encore faire la livraison à un nouveau
+                locataire ou même en reprendre la libre disposition, à l’expiration de la location, il
+                aurait droit à une indemnité égale à trois (03) mois de loyer, sans préjudice de tous
+                dommages et intérêts
+            </p>
+
+            <b class="underline">ARTICLE 24 – CLAUSE RESOLUTOIRE</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                A défaut de paiement d’un seul terme de loyer ou de charges, à son échéance
+                exacte ou d’inexécution de l’une quelconque des clauses et conditions du présent
+                bail, celui-ci sera résilié de plein droit, si bon semble au BAILLEUR, et sans
+                formalités judiciaires, un (01) mois après un commandement de payer ou de remplir
+                les   conditions   en   souffrance,   par   acte   extrajudiciaire,   énonçant   la   volonté   du
+                BAILLEUR d’user du bénéfice de la présente clause, et demeurer sans effet quelle
+                que soit la cause de cette carence et nonobstant toutes consignations ultérieures
+            </p>
+
+            <b class="underline">ARTICLE 25 – MENTION - FRAIS</b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Mention des présentes est consentie pour avoir lieu partout où besoin sera. Tous les
+                frais, droits et honoraires des présentes et de leurs suites, seront supportés par le
+                LOCATAIRE qui s’y oblige.
+            </p>
+
+            <b class="underline">ARTICLE 26 – COPROPRIETE OU REGIME ASSIMILE </b> :
+            <p style="margin-bottom: 25px; margin-top: 15px;color: #000000">
+                Mention des présentes est consentie pour avoir lieu partout où besoin sera. Tous les
+                frais, droits et honoraires des présentes et de leurs suites, seront supportés par le
+                LOCATAIRE qui s’y oblige.
+            </p>
+
+            <div class="box-auto">
+                <div class="leftbox">
+                    <p class="italic" style="font-family: Book Antiqua;color: #000000;">LOCATAIRE (LOCATAIRE) :</p>
+                    <div class="border" style="width:90px; padding: 35px;"></div>
+                </div>
+                <div class="rightbox right">
+                    <p class="italic" style="font-family: Book Antiqua;color: #000000">PROPRIETAIRE (BALLEUR) :</p>
+                    <div class="border" style="width:90px; padding: 35px; float: right;"></div>
+                </div>
+            </div>
+
+            <div style="height: 100px"></div>
+            <p style="margin-bottom: 15px;color: #000000">
+                En vertus de l’article 403  de ladite loi, en son titre portant sur la copropriété, le
+                BAILLEUR dont le bien est soumis au régime de la copropriété régi par les articles
+                379 à 407, autorise par le présent bail, le locataire à prélever sur le loyer, le montant
+                des cotisations ou charges en vue de les payer directement au syndic contre reçu
+                délivré au nom du BAILLEUR. En recevant le paiement du loyer, déduction faite du
+                montant des cotisations ou charges justifié par la remise du reçu, le BAILLEUR
+                s’oblige à délivrer au locataire, une quittance pour la totalité du loyer. Par ces
+                paiements, les parties se dégagent réciproquement de toutes responsabilités l’une
+                envers l’autre.
+            </p>
+        </div>
+        <div>
+            <div style="text-align: center; margin-top: 25px; margin-bottom: 25px;">
+                <b>TITRE III - <span class="underline">ENREGISTREMENT ET REGLEMENT DES LITIGES</span></b>
+            </div>
+
+            <b class="underline">ARTICLE 27 – COPROPRIETE - ELECTION DE DOMICILE</b> :
+            <p style="margin-bottom: 15px; margin-top: 15px;color: #000000">
+                L’enregistrement du présent bail est requis pour   une (1) année aux frais du
+                LOCATAIRE. Les parties conviennent que le BAILLEUR sera chargé de faire tous les
+                actes, déclaration   et   paiements   ultérieurs   relatifs   à   l’enregistrement   du
+                renouvellement du bail. Tous droits, frais et honoraires du renouvellement du bail
+                seront à la charge du LOCATAIRE, à savoir :
+            </p>
+            <ul style="color: #666">
+                <li>DROITS D’ENREGISTREMENT = loyer annuel X 2,5%</li>
+                <li>FRAIS & HONORAIRES DE FORMALITE = loyer annuel X 2,5% conformément à l’article 30  de la tarification.</li>
+            </ul>
+            <p style="margin-bottom: 15px;color: #000000">
+                Toutes amendes ou double droit resteront à la charge du LOCATAIRE sauf cas de
+                négligence de l’AGENCE.
+            </p>
+
+            <b class="underline">ARTICLE 28 – ELECTION DE DOMICILE ET ATTRIBUTION DE JURIDICTION</b> :
+            <p style="margin-bottom: 15px; margin-top: 15px;color: #000000">
+                Pour l’exécution des présentes et de leurs suites, les parties font élection de
+                domicile, en leur domicile et siège social indiqué au début des présentes
+            </p>
+            <p style="margin-bottom: 15px;color: #000000">
+                En cas de litige, l’AGENCE et LOCATAIRE, consentent à recourir tout d’abord à
+                l’arbitrage de la Commission d’Arbitrage, de l’Ethique et de Discipline de la C.DA.IM
+                (Chambre du Droit des Affaires et de l’Immobilier). Si la sentence arbitrale ne les
+                satisfaisait pas, elles pourraient toujours saisir le Tribunal compétent.
+            </p>
+            <div class="bold" style="margin-top: 25px; margin-bottom: 25px;">DONT ACTE</div>
+        </div>
+    {% endif %}
+    <div class="box-auto">
+        <div class="leftbox">
+            <b>LE LOCATAIRE</b>
+            <p>(Lu et approuvé)</p>
+        </div>
+        <div class="rightbox right">
+            <b>LE BAILLEUR </b>
+        </div>
+    </div>
+{% endblock %}   

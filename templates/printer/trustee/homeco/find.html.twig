@@ -1,0 +1,97 @@
+{# {% extends "shared/printer/client/layout.html.twig" %} #}
+{% extends "shared/printer/client/layout_funds.html.twig" %}
+
+
+{# {% set qrcode = qrcode is defined and qrcode ? qrcode : null %} #}
+{% set code = house.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+
+{% block body %}
+    <div id="invoice-mid" style="margin-top:0px; padding:0px 0px 10px 0px;">
+        <h5 class="tabletitle" style="border-radius: 5px;">
+            {{title}}
+        </h5>
+    </div>
+    <div style="width: 100%;clear: both;">
+        <p style="font-size: 35px; text-align: left; font-weight: 900px; color: #2a72aa;">
+            {{ house.trustee.nom|upper }}
+        </p>
+    </div>
+    <hr>
+    <table class="no-border">
+        <tr class="no-border">
+            <td class="no-border">
+                <p>Code: <b>{{ house.code }}</b></p>
+                <p>Propriétaire: <b>{{ house.ownerCo.searchableTitle }}</b></p>
+                <p>Contact: <b>{{ house.ownerCo.telephone }}</b></p>                
+                <p>Nom: <b>{{ house.nom }}</b></p>
+                <p>Type: <b>{{ house.type }}</b></p>  
+                <p>Catégorie: <b>{{ house.categorie }}</b></p>
+            </td>
+            <td class="no-border">
+                <p>Nombre de niveaux: <b>{{ house.nbrNiveau }}</b></p>  
+                <p>Nombre de pièces: <b>{{ house.nbrPiece }}</b></p>  
+                <p>Créer le: <b>{{ house.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ house.createBy.nom }} {{ house.createBy.prenom }}</b></p>
+                <p>Modifier le: <b>{{ house.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ house.update }}</b></p>
+            </td>
+        </tr>
+    </table>
+    
+
+    {# 
+    {% if house.disponible == 'LOCATION' and house.rentals|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="6" class="center" style="background: transparent; color: #000">LISTE DES LOCATIVES</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center">LOCATIVE</td>
+                    <td class="center">OCCUPANT</td>
+                    <td class="center">ETAT</td>
+                    <td class="center">LOYER NET</td>
+                    <td class="center">CHARGE</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% set totalM = 0 %}
+                    {% set totalC = 0 %}
+                    {% set totalT = 0 %}
+                    {% for item in house.rentals %}
+                        <tr>
+                            <td class="left">{{item.libelle}}</td>
+                            <td class="left">{{item.occupant}}</td>
+                            <td class="left">{{item.etat}}</td>
+                            <td class="right">{{item.montant|number_format(2, '.', ' ')}}</td>
+                            <td class="right">{{item.charge|number_format(2, '.', ' ')}}</td>
+                            <td class="right">{{item.total|number_format(2, '.', ' ')}}</td>
+                        </tr>
+                        {% set totalM = totalM + item.montant %}
+                        {% set totalC = totalC + item.charge %}
+                        {% set totalT = totalT + item.total %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 right bold">{{totalM|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                        <td class="tabletitle fs-12 right bold">{{totalC|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                        <td class="tabletitle fs-12 right bold">{{totalT|number_format(2, '.', ' ')}} {{setting.country.monnaieCode}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <hr/ style="margin: 10px 0">
+    {% endif %} 
+    #}
+    <div style="display: flex;" style="width:100%; justify-content:center; text-align: center">
+        <div>
+            <img src="{{host ~ '/' ~ house.photoSrc}}" alt="{{ house.nom }}" width="315px;" style="border-radius: 10px;">
+        </div>
+    </div>
+{% endblock %}   

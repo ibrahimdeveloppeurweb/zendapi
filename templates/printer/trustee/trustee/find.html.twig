@@ -1,0 +1,92 @@
+
+{# {% extends "shared/printer/client/layout.html.twig" %} #}
+{% extends "shared/printer/client/layout_funds.html.twig" %}
+
+{# {% set qrcode = qrcode is defined and qrcode ? qrcode : null %} #}
+{% set code = trustee.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    {# 
+    <div style="display: flex;">
+        {% if trustee.photoSrc %}
+            <div>
+                <img src="{{ host ~ '/' ~ trustee.photoSrc}}" alt="{{ trustee.nom }}" width="155px;" style="border-radius: 10px;">
+            </div>
+        {% else %}
+            <p>LA PHOTO ICI</p>
+        {% endif %}       
+    </div> 
+    #}
+    <div id="invoice-mid" style="margin-top:0px; padding:0px 0px 10px 0px;">
+        <h5 class="tabletitle" style="border-radius: 5px;">
+            {{title}}
+        </h5>
+    </div>
+    <br>
+    {# <hr> #}
+    <table class="no-border">
+        <tr class="no-border">
+            <td class="no-border">
+                <p>Code: <b>{{ trustee.code }}</b></p>
+                <p>Nom: <b>{{ trustee.nom }}</b></p>
+                <p>Pays: <b>{{ trustee.pays.nom }}</b></p>
+                <p>Ville: <b>{{ trustee.ville }}</b></p>
+                <p>Commune: <b>{{ trustee.commune }}</b></p>
+                <p>Quartier: <b>{{ trustee.quartier }}</b></p>
+            </td>
+            <td class="no-border">
+                <p>Agence: <b>{{ trustee.agency.nom }}</b></p>
+                <p>Début d'exercice: <b>{{ trustee.debutExercice }}</b></p>
+                <p>Créer le: <b>{{ trustee.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ trustee.createBy.nom }} {{ trustee.createBy.prenom }}</b></p>
+                <p>Modifier le: <b>{{ trustee.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ trustee.update }}</b></p>
+            </td>
+        </tr>
+    </table>
+    <br>
+    <hr>
+    <br>
+    {# 
+        {% if owner.houses|length > 0 %}
+            <div id="table">
+                <table style="margin-top: 15px; margin-bottom: 10px;">
+                    <tr class="tabletitle fs-12">
+                        <td colspan="6" class="center" style="background: transparent; color: #000">LISTE DES BIENS</td>
+                    </tr>
+                    <tr class="tabletitle fs-12">
+                        <td class="center" style="width: 2em;">N°</td>
+                        <td class="center">CODE</td>
+                        <td class="center">NOM</td>
+                        <td class="center">TYPE</td>
+                        <td class="center">DISPONIBLE</td>
+                        <td class="center">LOCALISATION</td>
+                    </tr>
+                    <tbody class="fs-12">
+                        {% set i = 0 %}
+                        {% for item in owner.houses %}
+                            {% set i = i + 1 %}
+                            <tr>
+                                <td class="center">{{ i }}</td>
+                                <td class="left">{{item.code}}</td>
+                                <td class="left">{{item.nom}}</td>
+                                <td class="left">{{item.type}}</td>
+                                <td class="left">{{item.disponible}}</td>
+                                <td class="left">{{item.quartier}} - {{item.commune}}{{item.commune}} - {{item.ville}}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %} 
+    #}
+    <div style="display: flex;" style="width:100%; justify-content:center; text-align: center">
+        <div>
+            <img src="{{host ~ '/' ~ trustee.photoSrc}}" alt="{{ trustee.nom }}" width="315px;" style="border-radius: 10px;">
+        </div>
+    </div>
+{% endblock %}   

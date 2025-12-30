@@ -1,0 +1,50 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table>
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center" style="width: 6em;">INTERVENTION</td>
+                <td class="center">BIEN</td>
+                <td class="center" style="width: 6em;">PROPRIÉTAIRE</td>
+                <td class="center" style="width: 5em;">ETAT</td>
+                <td class="center">BUDGET</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set total = 0 %}
+                {% for item in productions %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.construction.searchableTitle}}</td>
+                        <td class="left">                    
+                            {% if item.construction.rental %}
+                                {{item.construction.rental.libelle}}
+                            {% else %}
+                                {{item.construction.house.searchableTitle}}
+                            {% endif %}
+                        </td>
+                        <td class="left">{{item.construction.house.owner.searchableTitle}}</td>
+                        <td class="left">{{item.etat}}</td>
+                        <td class="right">{{item.construction.budget|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    </tr>
+                    {% set total = total + item.construction.budget %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="6" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

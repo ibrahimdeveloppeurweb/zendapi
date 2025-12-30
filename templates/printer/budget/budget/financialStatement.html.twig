@@ -1,0 +1,142 @@
+{# {% extends "shared/printer/client/layout.html.twig" %} #}
+{% extends "shared/printer/client/layout_funds.html.twig" %}
+
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = budget.code %}
+
+{% block title %}
+	{{title}}
+{% endblock %}
+
+{# {% block entete %}
+	{{entete}}
+{% endblock %} #}
+
+{% block body %}
+
+	{# <table style="border: none; margin-bottom: 10px;">
+		<tbody>
+			<tr>
+				<td width="140px" height="70px" style="border: none;">
+					<div style="min-height: 100px;min-width: 100px; text-align: left;">
+						<p>
+							<span style="font-size:12px">CODE :
+								<b>
+									{{budget.code}}</b>
+							</span>
+						</p>
+						<p>
+							<span style="font-size:11px">LIBELLÉ :<b>
+									{{budget.libelle}}</b>
+							</span>
+						</p>
+						<p>
+							<span style="font-size:10px">VILLE :<b>
+									{{budget.trustee.ville}}</b>
+							</span>
+						</p>
+					</div>
+				</td>
+				<td width="140px" height="70px" padding="1em" style="border: none;">
+					<div style="min-height: 100px;min-width: 100px;text-align: left;">
+						<p>
+							<span style="font-size:10px">COMMUNE :<b>
+									{{budget.trustee.commune}}</b>
+							</span>
+						</p>
+						<p>
+							<span style="font-size:10px">QUARTIER :<b>
+									{{budget.trustee.quartier}}</b>
+							</span>
+						</p>
+					</div>
+				</td>
+			</tr>
+		</tbody>
+	</table> #}
+ <div style="position: relative;top: -130px;width: 100%;color: #000 !important;">
+        <div style="width: 100%;clear: both;">
+            <p style="font-size: 20px; text-align: left; font-weight: 700;">
+                {{ budget.trustee.nom|upper }}
+            </p>
+        </div>
+        <hr>
+        <br>
+        <br>
+        <br>
+        <br>
+		
+
+	<div style="background-color: white;border: 2px ridge #1F2427;border-radius: 5px;width: 710px;font-weight: bold;font-size: 15px; padding: 3px;margin: auto" align="center">
+		<div style="padding: 0px;margin: 0px; ">ÉTATS FINANCIERS {{budget.anneeEx}}</div>
+	</div>
+	<br>
+	<div id="table">
+	{% for row in etatF.groupedEtatFinancier %}
+		<table>
+			<tbody class="fs-12">
+				<tr>
+					<td colspan="7" class="text-left bold">{{ row['loadCategoryLibelle'] }}</td>
+				</tr>
+			</tbody>
+		</table>
+		<table>
+			<tbody class="fs-12">
+					<tr>
+						<td colspan="7">            
+									<tr class="tabletitle">
+										<td class="center">Réference</td>
+										<td class="center">Libelle de la facture</td>
+										<td class="center">Détails</td>
+										<td class="center">Date de transmission</td>
+										<td class="center">Montant TTC</td>
+										<td class="center">Montant Payé</td>
+										<td class="center">Montant Restant</td>
+									</tr>	
+									<tr>
+									{% for item in row.typeLoadLibelles %}
+											<tr>						
+												<td classe="ml-4">{{ item.code }}</td>
+												<td classe="ml-4">{{ item.libelle }}</td>
+												<td classe="ml-4">
+													Type:{{ item.type }}
+													{% if item.provider %}													
+														<p  class="m-0 d-inline-block align-middle font-16">
+															Fournisseur: <span class="text-primary">{{item.provider}}</span><br />                                      
+														</p>
+													{% endif %}	
+													{% if item.house %}													
+														<p  class="m-0 d-inline-block align-middle font-16">
+															Lot :<span class="text-primary">{{item.house}}</span><br />                                      
+														</p>
+													{% endif %}	
+													{% if item.infrastructure %}													
+														<p  class="m-0 d-inline-block align-middle font-16">
+															Infrastructure: <span class="text-primary">{{item.infrastructure}}</span><br />                                      
+														</p>
+													{% endif %}													
+												</td>
+												<td classe="ml-4">{{ item.date | date("d/m/Y à H:i") }}</td>
+												<td class="center" style="word-wrap: break-word;">{{ item.montant|number_format (0, ' ', ' ')}} </td>
+												<td class="center" style="word-wrap: break-word;">{{ item.paye|number_format (0, ' ', ' ')}} </td>
+												<td class="center" style="word-wrap: break-word;">{{ (item.montant - item.paye)|number_format (0, ' ', ' ')}}</td>
+											</tr>
+									{% endfor %}
+									</tr>
+						</td>
+					</tr>
+			</tbody>
+             <tfoot>
+                <tr>
+                    <td colspan="4" class="center" class="no-border right">TOTAUX</td>
+                	<td class="center" class="word-wrap: break-word;tabletitle fs-12 right bold">{{etatF.totalMontant|number_format(0, '.', ' ')}} {{setting.country.monnaieCode}} </td>
+                	<td class="center" class="word-wrap: break-word;tabletitle fs-12 right bold">{{etatF.totalPaye|number_format(0, '.', ' ')}} {{setting.country.monnaieCode}} </td>
+					<td class="center" class="word-wrap: break-word;tabletitle fs-12 right bold">{{(etatF.totalMontant - etatF.totalPaye)|number_format(0, '.', ' ')}} {{setting.country.monnaieCode}} </td>
+                </tr>
+            </tfoot>
+		</table>
+	{% endfor %}
+	</div>
+	</div>
+{% endblock %}

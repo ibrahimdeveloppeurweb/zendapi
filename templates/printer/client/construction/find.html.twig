@@ -1,0 +1,70 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                <p>Référence : <b>{{ construction.code }} </b></p>
+                <p>Libellé : <b>{{ construction.nom }} </b></p>
+                <p>Proprietaire : <b>{{ construction.owner.nom }} </b></p>
+                <p>Type d'intervention : <b>{{ construction.type }} </b></p>
+                <p>Bien concerné : <b>{{ construction.house.nom }} </b></p>
+                <p>Budget estimé : <b>{{ construction.montant|number_format(0, ' ', ' ') }}  {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Budget réel : <b>{{ construction.budget|number_format(0, ' ', ' ') }}  {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Etat : <b>{{ construction.etat }}</b></p>
+            </div>    
+            <div style="float: right;margin-top: -26%;">
+                {% if construction.rental %}
+                    <p>Locative concernée :<b>{{ construction.rental.libelle }}</b></p>
+                {% endif %}
+                <p>Date de début : <b>{{ construction.dateD|date("d/m/Y") }}</b></p>
+                <p>Date de fin : <b>{{ construction.dateF|date("d/m/Y") }}</b></p>
+                <p>Description : <b>{{ construction.description}}</b></p>
+                <p>Créer le : <b>{{ construction.createdAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par : <b>{{ construction.createBy.nom }} {{ construction.createBy.prenom }}</b></p>
+                <p>Modifier le : <b>{{ construction.updatedAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par : <b>{{ construction.update }}</b></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="table" style="margin-top: 25px;">
+        <table>
+            <tr class="tabletitle fs-12">
+                <td colspan="6" class="center" style="background: transparent; color: #000">Liste des devis</td>
+            </tr>
+            <tr class="tabletitle fs-12">
+                <td class="center">CODE</td>
+                <td class="center">TYPE</td>
+                <td class="center">LIBELLÉ</td>
+                <td class="center">PRESTATAIRE</td>
+                <td class="center">ECHÉANCE </td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set totalM = 0 %}
+                {% for item in construction.quotes %}
+                    <tr>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.type}}</td>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="left">{{item.provider.nom}}</td>
+                        <td class="center">{{item.echeance|date("d/m/Y")}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set totalM = totalM + item.montant %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                <td colspan="5" class="no-border right">TOTAL</td>
+                <td class="tabletitle fs-12 right bold">{{totalM|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}   

@@ -1,0 +1,47 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = renew.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                <p>Code: <b>{{ renew.code }}</b></p>
+                <p>Bien: <b>{{ renew.mandate.house.nom }}</b></p>
+                <p>Type de mandat: <b>{{ renew.mandate.type }}</b></p>
+                <p>Propriétaire: <b>{{ renew.mandate.house.owner.searchableTitle }}</b></p>
+                <p>Etat: <b>{{ renew.etat }}</b></p>
+                <p>Date: <b>{{ renew.date|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                {% if renew.mandate.type == 'VENTE' %}      
+                    <p>Montant commission: <b>{{ renew.montantCom|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                    <p>Montant commission précédente: <b>{{ renew.pMontantCom|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                    <p>Montant de vente: <b>{{ renew.valeur|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                    <p>Montant de vente précédente: <b>{{ renew.pValeur|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                {% endif %}
+                {% if renew.mandate.type == 'LOCATION' %}      
+                    <p>Taxe impôt: <b>{{ renew.taxe }}</b></p>
+                    <p>Taxe impôt précédente: <b>{{ renew.pTaxe }}</b></p>
+                    <p>Deduire de: <b>{{ renew.taxeCommission }}</b></p>
+                    <p>Deduire de précédente: <b>{{ renew.pTaxeCommission }}</b></p>
+                {% endif %}
+            </div>
+            <div style="float: right;">
+                <p>Commission: <b>{{ renew.commission }}</b></p>
+                <p>Commission précédente: <b>{{ renew.pCommission }}</b></p>
+                <p>Date début: <b>{{ renew.dateD|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Date début précédente: <b>{{ renew.pDateD|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Date fin: <b>{{ renew.dateF|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Date fin précédente: <b>{{ renew.pDateF|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Créer le: <b>{{ renew.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ renew.createBy.nom }} {{ renew.createBy.prenom }}</b></p>
+                <p>Modifier le: <b>{{ renew.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ renew.update }}</b></p>
+            </div>
+        </div>
+    </div>
+{% endblock %}   

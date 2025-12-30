@@ -1,0 +1,104 @@
+{% extends "shared/printer/admin/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="margin-top: 30px; margin-left: 30px">
+        <p>Raison sociale : <b>{{ agency.nom }}</b></p>
+        <p>Email : <b>{{ agency.email }}</b></p>
+        <p>Telephone : <b>{{ agency.contact }}</b></p>
+        <p>Type: <b>{{ agency.type }}</b></p>
+        <p>Adresse : <b>{{ agency.adresse }}</b></p>
+        <p>Crée depuis: 
+            {% if (agency.cree)  == 'WEB' %}
+                <b>Crée depuis le  site web</b>
+            {% else %}
+                <b>Crée depuis l'application</b>
+            {% endif %}
+        </p>
+        <p>Note : <b>{{ agency.note }}</b></p>
+        <p>Etat: <b>{{agency.etat}}</b></p>
+        <p>Formule : <b>{{ agency.formule ? agency.formule.libelle : 'N/A' }}</b></p>
+        <p>Pays : <b>{{ agency.country.nom}}</b></p>
+        <p>Crée le : <b>{{ agency.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :  <b>{{ agency.create }}</b> </p>
+        <p>Modifié le : <b>{{ agency.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr') }}</b>   Par :  <b>{{ agency.update }}</b> </p>
+    </div>
+    {% if agency.subscriptions %}    
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle">
+                    <td colspan="4" class="center" style="background: transparent; color: #000">Liste des Ré/abonnements</td>
+                </tr>
+                <tr class="tabletitle">
+                    <td class="center">FORMULE</td>
+                    <td class="center">ETAT</td>
+                    <td class="center">DATE</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set total = 0 %}
+                    {% for item in agency.subscriptions %}
+                        <tr>
+                            <td class="left">{{item.package.libelle}}</td>
+                            <td class="center">{{item.etat}}</td>
+                            <td class="center">{{item.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</td>
+                            <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                        </tr>
+                        {% set total = total + item.montant %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} XOF </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
+    {% if agency.bills %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td colspan="6" class="center" style="background: transparent; color: #000">Liste des Factures</td>
+            </tr>
+            <tr class="tabletitle">
+                <td class="center">LIBELLÉ</td>
+                <td class="center">ETAT</td>
+                <td class="center">DATE</td>
+                <td class="center">MONTANT</td>
+                <td class="center">PAYER</td>
+                <td class="center">RESTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set total = 0 %}
+                {% set totalP = 0 %}
+                {% set totalI = 0 %}
+                {% for item in agency.bills %}
+                    <tr>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="center">{{item.etat}}</td>
+                        <td class="center">{{item.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.paye|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.impaye|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set total = total + item.montant %}
+                    {% set totalP = totalP + item.paye %}
+                    {% set totalI = totalI + item.impaye %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} XOF </td>
+                    <td class="tabletitle fs-12 right totalP">{{total|number_format(0, ' ', ' ')}} XOF </td>
+                    <td class="tabletitle fs-12 right totalI">{{total|number_format(0, ' ', ' ')}} XOF </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% endif %}
+{% endblock %}   

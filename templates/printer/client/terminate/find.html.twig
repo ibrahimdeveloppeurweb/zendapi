@@ -1,0 +1,134 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = terminate.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div>
+        <p>N° FACTURE :<b>{{terminate.invoice.code}}</b></p>
+        <p>N° CONTRAT :<b>{{terminate.contract.code}}</b></p>
+    </div>
+    <div style="margin-top: 10px">
+        <div style="display: flex;">
+            {% set cautions = 0 %}
+            {% set totalD = 0 %}
+            {% for item in terminate.returns %}
+                {% set cautions = cautions + item.prix %}
+            {% endfor %}
+            {% for item in terminate.deducts %}
+                {% set totalD = totalD + item.prix %}
+            {% endfor %}
+
+            <div>
+                <p>Code :<b>{{terminate.contract.tenant.code}}</b></p>
+                <p>Nom & prénoms :<b>{{terminate.contract.tenant.nom}}</b></p>
+                <p>Contact :<b>{{terminate.contract.tenant.telephone}}</b></p>
+                <p>Bien concerné :<b>{{terminate.invoice.contract.rental.house.nom}}</b></p>
+                <p>Locative :<b>{{terminate.contract.rental}}</b></p>
+            </div>
+            <div style="float: right; text-align: right">
+                <p>Caution:<b>{{ cautions|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Montant à reverser au locataire :<b>{{terminate.signe == 'POSITIF' ? terminate.invoice.montant|number_format(0, ' ', ' ') : 0}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Montant dû par le locataire :<b>{{terminate.signe == 'NEGATIF' ? terminate.invoice.montant|number_format(0, ' ', ' ') : 0}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            </div>
+        </div>
+    </div>
+    <div style="margin-top: 10px;">
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="2" class="center" style="background: transparent; color: #000">DETAIL DES IMPAYES</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="left">Designation</td>
+                    <td class="center">Montant ({{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }})</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set total = 0 %}
+                    {% for item in terminate.deducts %}
+                        <tr>
+                            <td class="left">{{item.libelle }}</td>
+                            <td class="right">{{item.prix|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        </tr>
+                        {% set total = total + item.prix %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 bold right">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <div style="margin-top: 10px;">
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="2" class="center" style="background: transparent; color: #000">CAUTION(S) REQUISITIONNEE(S)</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="left">Designation</td>
+                    <td class="center">Montant ({{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }})</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% for item in terminate.returns %}
+                        <tr>
+                            <td class="left">{{item.libelle }}</td>
+                            <td class="right">{{item.prix|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 bold right">{{cautions|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <div style="margin-top: 10px;">
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="6" class="center" style="background: transparent; color: #000">SUPPLEMENTS</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center">DÉSIGNATION</td>
+                    <td class="center">PRIX.UNITAIRE</td>
+                    <td class="center">QTÉ</td>
+                    <td class="center">TVA</td>
+                    <td class="center">REMISE</td>
+                    <td class="center">TOTAL</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% for item in terminate.invoice.options %}
+                        <tr>
+                            <td class="left">{{item.libelle}}</td>
+                            <td class="right">{{item.prix|number_format(0, ' ', ' ')}}</td>
+                            <td class="center">{{item.qte|number_format(0, '.', ' ')}}</td>
+                            <td class="right">{{item.tva|number_format(0, '.', ' ')}} %</td>
+                            <td class="right">{{item.remise|number_format(0, ' ', ' ')}}</td>
+                            <td class="right">{{item.total|number_format(0, ' ', ' ')}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td <td colspan="5" class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 bold right">{{terminate.invoice.montantHt|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <div style="margin-top: 5px">
+        <p>signature du locataire:</p>
+    </div>
+{% endblock %}   

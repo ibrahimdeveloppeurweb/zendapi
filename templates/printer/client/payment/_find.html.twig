@@ -1,0 +1,53 @@
+{% set contract = payment.invoice.contract ? payment.invoice.contract : payment.invoice.short %}
+{% if payment.invoice.impaye == 0 and payment.etat == 'VALIDE' %}
+    <div style="display: flex; justify-content: space-between;">
+        <div><p class="uppercase"></p></div>
+        <div><p class="solde"> SOLDÉ</p></div>
+    </div>
+{% endif %}
+<div class="box-auto">
+    <div class="leftbox">
+        <p class="uppercase"><b>REÇU N°:</b> {{payment.code}}</p>
+        <p class="uppercase"><b>DATE:</b> {{payment.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</p>
+    </div>
+    <div class="rightbox right">
+        <p style="text-align: left" class="uppercase"><b>FACTURE N°: </b>{{payment.invoice.code}}</p>
+        <p style="text-align: left" class="uppercase"><b>LOCATIVE: </b>{{contract.rental.porte}}</p>
+    </div>
+</div>
+    
+<div>
+    <p style="margin-top: 10px; margin-bottom: 5px;">
+        <b class="uppercase">Reçu de Mr / Mm / Mlle: </b>{{contract.tenant.nom}} /
+        <b class="uppercase">Pour le: </b>{{payment.invoice.libelle}} /
+        <b class="uppercase">Montant du loyer: </b>{{contract.loyer|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} /
+        <b class="uppercase">Montant de charge: </b>{{contract.charge|number_format(0, ' ', ' ')}}  {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} /
+        <b class="uppercase">Pour un montant total de : </b> {{payment.invoice.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} /
+        <b class="uppercase">Payé : </b> {{payment.mode == 'ESPECE' ? 'EN ' ~ payment.mode : 'PAR ' ~ payment.mode}}
+        {% if payment.mode == 'MOBILE MONEY' %}, <b class="uppercase">Reférence: {{payment.numero}}</b>, {% elseif payment.mode == 'CHEQUE' %}<b class="uppercase">N° chèque: {{payment.numero}} </b> {% endif %}
+        {% if payment.mode == 'MOBILE MONEY' %}, <b class="uppercase">N° de paiement: {{payment.source}}</b> {% elseif payment.mode == 'CHEQUE' %}<b class="uppercase">Source: {{payment.source}} </b> {% endif %}
+    </p>
+    <p>
+        <b class="uppercase">Réglement effectué par: </b>{{payment.tiers}}
+        <b class="uppercase">A hauteur de: </b>{{payment.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} 
+        <b class="uppercase">En lettre: </b> {{payment.montant | lettre(0, 0)}}
+    </p>
+    <div style="margin-top: 15px;">
+        <p>
+            <b class="uppercase">Montant déjà verse: </b> {{payment.invoice.paye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+            <b class="uppercase">En lettre : </b> {{payment.invoice.paye | lettre(0, 0)}}
+        </p>
+        <p style="color: red;">
+            <b class="uppercase">Montant restant: </b> {{payment.invoice.impaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+            <b class="uppercase">En lettre : </b> {{payment.invoice.impaye | lettre(0, 0)}}
+        </p>
+    </div>
+    <p class="bottom" style="line-height: 10px;">
+        <small class="italic fs-12">
+            <b>NB : </b><span>Un locataire ne peut déménager avant :</span><br/>
+            1- Qu'il n'ait présenté son courrier de départ .<br/>
+            2- Qu'il n'ait fait faire toutes les réparations locatives à sa charge avant l'état des lieux de sortie.<br/>
+            3- Qu'il n'ait présenté à l'agence une copie du reçu de ses dernières consommation d'eau et d'électricité.
+        </small>
+    </p>
+</div>

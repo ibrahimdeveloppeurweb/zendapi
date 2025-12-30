@@ -1,0 +1,7 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block all %}    
+    {% block objet %}Objet: {{titre}} {% endblock %}
+    {% block content %} {{message}} {% endblock %}
+    {% block body %}{% endblock %}
+{% endblock %}

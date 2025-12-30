@@ -1,0 +1,131 @@
+{% extends "shared/printer/client/layout_funds.html.twig" %}
+
+{# {% set qrcode = qrcode is defined and qrcode ? qrcode : null %} #}
+{% set code = fundsApeal.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %} 
+
+{% block body %}
+<div style="position: relative;top: -130px;width: 90%;margin: 0 5%;color: #000 !important;">
+    <div style="width: 100%;clear: both;">
+        <p style="font-size: 20px; text-align: left; font-weight: 700;">
+            {{ fundsApeal.trustee.nom }}
+        </p>
+    </div>
+    <hr>
+    <br>
+    <div class="logo" style="height: 30px; width: 25%;">
+        {# {% if trustee is defined and trustee.photo is defined and trustee.photo %} #}
+            <img height="88" width="130" src="{{host ~ '/assets/img/logo.png'}}"  class="opacity"/>
+        {# {% endif %} #}
+        {# {% if trustee is defined and trustee is not empty and trustee.photo is empty %} #}
+            {# <p align="center" style="font-weight:lighter">VOTRE LOGO ICI</p> #}
+        {# {% endif %} #}
+
+        {# {% if trustee is defined and trustee.photo is defined and trustee.photo %}
+            <img height="88" width="130" src="{{ host ~ '/' ~ trustee.photoSrc }}"/>
+        {% endif %}
+        {% if trustee is defined and trustee is not empty and trustee.photo is empty %}
+            <p align="center" style="font-weight:lighter">VOTRE LOGO ICI</p>
+        {% endif %}  #}
+    </div>
+    <div style="width: 90%;clear: both;margin-right: 10%;">
+            <ul style="width: 220px;text-align: center; float: right;display: block;">
+                <li style="list-style: none;font-size: 10px;">{{ fundsApeal.trustee.ville }}, le {{ fundsApeal.createdAt |format_datetime('medium', 'none', locale='fr') }}</li>
+                <br> 
+                <br> 
+                <li style="list-style: none;font-weight: bold">{{ fundsApeal.owner.nom }}</li>
+                <li style="list-style: none;text-decoration: underline;font-weight: bold">{{ fundsApeal.trustee.ville }}</li>
+            </ul>
+            <br> 
+            <br> 
+            <br> 
+    </div>
+    <br><br><br><br><br><br>
+    <div style="width: 100%;clear: both;font-weight: bold;margin-bottom: 10px;">
+            <p style="width: 100%;text-align: left; float: left;display: block;color: #000 !important;">
+                LOTS {{ fundsApeal.numLot }}  
+                {% if etage != "" %}
+                    /
+                    {% for e in etages %}
+                        {% if e == "1" or e == 1 %}
+                            {{ e }}<sup>er</sup>
+                        {% else %}
+                            {{ e }}<sup>ème</sup>
+                        {% endif %}
+                        {% if loop.last == false %}
+                            &
+                        {% endif %}
+                    {% endfor %}
+                    {{ etageSurfixe }}
+                {% endif %}
+                <br>
+                {% for t in tantiemesArray %}
+                    Millièmes {{ t.typeTantieme.libelle}}: {{ t.valeur|number_format(0, '.', ' ') }} / {{ t.total|number_format(0, '.', ' ') }}<br>
+                {% endfor %} 
+                Budget {{ anneeEx }} : {{ prevu|number_format(0, '.', ' ') }} FCFA/ Votre quote-part annuelle : {{ fundsApeal.quotePart|number_format(0, '.', ' ') }} FCFA
+            </p>
+    </div>
+    <br><br><br><br><br><br>
+    <div style="width: 100%;clear: both;margin-top: 10px;">
+            <p style="width: 100%;text-align: left; float: left;display: block;text-decoration: underline;font-weight: 800;text-transform: uppercase;color: #000 !important;">
+                OBJET : APPELS DE FONDS {{ fundsApeal.periode }}
+            </p>
+    </div>
+    <br><br><br>
+
+   
+    <div style="width: 100%;clear: both;">
+            <p style="width: 100%;text-align: left; display: block;clear: both;color: #000 !important;">
+                {% if fundsApeal.owner.civilite == "Mr" %}
+                Monsieur
+                {% else %}
+                Madame
+                {% endif %},
+                <br>
+                <br>
+                Nous vous prions de bien vouloir trouver ci-dessous votre appel de fond du 1er trimestre 2024.
+            </p>
+
+            <br><br>
+
+            <p style="width: 90%;text-align: left; display: block;clear: both;color: #000 !important;">
+                <span style="float: left;">
+                - <b>
+                    {% for t in tantiemesArray %}
+                    {{ t.typeTantieme.libelle}}:
+                        {% if loop.last == false %}
+                                +
+                        {% endif %}
+                    {% endfor %} 
+                </span>
+                <span style="float: right;">{{ fundsApeal.reste|number_format(0, '.', ' ') }} FCFA</b></span>
+                <br>
+        
+            </p>
+            <br>
+            <p style="width: 90%;text-align: center; display: block;clear: both;font-weight: bold;border: 1px solid black;color: #000 !important;">
+                Solde à régler {{ fundsApeal.periode }}: &nbsp;&nbsp;&nbsp;&nbsp;{{ fundsApeal.reste|number_format(0, '.', ' ') }} FCFA
+            </p>
+            <br><br>
+            <p style="width: 100%;text-align: left; display: block;clear: both;color: #000 !important;">
+                Merci de libeller votre règlement à l'ordre
+            
+                {% if cheque == 'AICI' %}
+                     de : 
+                {% else %}
+                    du SYNDIC: 
+                {% endif %}
+                <b>{{ cheque }}</b>
+                <br>
+                Vous en remerciant par avance, veuillez agréer, Madame, l'expression de nos salutations distinguées.
+            </p>
+            <br><br>
+            <p style="width: 150px;text-align: right; float: right;display: block;clear: both;margin:-right: 50px;color: #000 !important;">
+                <b>Le Syndic</b>
+            </p>
+    </div> 
+</div>
+{% endblock %}   

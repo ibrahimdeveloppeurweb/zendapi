@@ -1,0 +1,176 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{title}} {% endblock %}
+
+{% block body %}
+
+    {% for locataire in counts %}
+        {% if locataire.contracts|length > 0 %}
+            {% for contract in locataire.contracts %}
+                <div style="page-break-after: always;">
+                    <div class="box-auto">
+                        <div class="leftbox">
+                            <p class="uppercase"><b>NOM DU LOCATAIRE: </b>{{ locataire.type == "ENTREPRISE" ? locataire.nom : locataire.civilite ~ ' ' ~ locataire.nom }}</p>
+                            <p class="uppercase"><b>NOM DU BIEN: </b>{{ contract.rental.house.nom }}</p>
+                            <p class="uppercase"><b>LOCATIVE: </b> {{ contract.rental.porte }} </p>
+                        </div>
+                        <div class="rightbox right"></div>
+                    </div>
+
+                    <div style="height: 70px;"></div>
+
+                    {% if (dateD is defined and dateD != 'null' and dateD != null) or (dateF is defined and dateF != 'null' and dateF != null) %}
+                        <p align="center" style="font-weight: bold;font-size: 17px;color: black;">
+                            PÉRIODE : du {{ dateD is defined and dateD != 'null' and dateD != null ? dateD|format_datetime(pattern="dd MMMM y", locale='fr') : null }} au
+                            {{ dateF is defined and dateF != 'null' and dateF != null ? dateF|format_datetime(pattern="dd MMMM y", locale='fr') : (dateD is defined and dateD != 'null' and dateD != null ? "NOW"|format_datetime(pattern="dd MMMM y", locale='fr') : null) }}
+                        </p>
+                    {% endif %}
+                    <div id="table">
+                        <table style="margin-top: 15px; margin-bottom: 10px;">
+                            <tr class="tabletitle fs-12">
+                                <td><div style="text-align: center;">RÉFÉRENCE</div></td>
+                                <td class="center">DATE</td>
+                                <td class="center">OPÉRATION / DÉSIGNATION</td>
+                                <td class="center">DÉBIT</td>
+                                <td class="center">CRÉDIT</td>
+                                <td>SOLDE</td>
+                            </tr>
+                            <tbody class="fs-12">
+                            {#{% set total = 0 %}
+                            {% set paye = 0 %}
+                            {% set impaye = 0 %}#}
+
+                            {% set debit = 0 %}
+                            {% set credit = 0 %}
+                            {% set solde = 0 %}
+                            {% for item in contract.invoices %}
+                                {# On verifie si la categorie existe #}
+                                {% if categorie is defined and categorie != 'null' and categorie != null %}
+                                    {% if item.type != categorie %}
+                                        {% if item.type != 'PENALITE' and item.type != 'LOYER' %}
+                                            <tr>
+                                                <td>{{ item.code }}</td>
+                                                <td>{{ item.date|date("d/m/Y") }}</td>
+                                                <td>{{ item.libelle }}</td>
+                                                <td>{{ (item.etat == 'SOLDE' ? item.paye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                <td>{{ ((item.etat == 'IMPAYE' or item.etat == 'ATTENTE') ? item.montant : 0)|number_format(0, ' ', ' ') }}</td>
+                                                <td>{{ (item.etat == 'EN COURS' ? item.impaye : 0)|number_format(0, ' ', ' ') }}</td>
+                                            </tr>
+                                        {% endif %}
+                                        {% if item.type == 'PENALITE' or item.type == 'LOYER' %}
+                                            {% if item.type == 'LOYER' %}
+                                                <tr>
+                                                    <td>{{ item.code }}</td>
+                                                    <td>{{ item.date|date("d/m/Y") }}</td>
+                                                    <td>{{ item.libelle }}</td>
+                                                    <td>{{ (item.etat == 'SOLDE' ? item.paye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                    <td>{{ ((item.etat == 'IMPAYE' or item.etat == 'ATTENTE') ? item.montant : 0)|number_format(0, ' ', ' ') }}</td>
+                                                    <td>{{ (item.etat == 'EN COURS' ? item.impaye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                </tr>
+                                                {% if item.rent.penality != null and item.type == 'LOYER' %}
+                                                    <tr>
+                                                        <td>{{ item.code }}</td>
+                                                        <td>{{ item.rent.penality.date|date("d/m/Y") }}</td>
+                                                        <td>{{ item.rent.penality.libelle }}</td>
+                                                        <td>{{ (item.rent.penality.invoice.etat == 'SOLDE' ? item.rent.penality.invoice.paye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                        <td>{{ ((item.rent.penality.invoice.etat == 'IMPAYE' or item.rent.penality.invoice.etat == 'ATTENTE') ? item.rent.penality.invoice.montant : 0)|number_format(0, ' ', ' ') }}</td>
+                                                        <td>{{ (item.rent.penality.invoice.etat == 'EN COURS' ? item.rent.penality.invoice.impaye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                    </tr>
+                                                {% elseif item.type == 'PENALITE' %}
+                                                    <tr>
+                                                        <td>{{ item.code }}</td>
+                                                        <td>{{ item.rent.penality.date|date("d/m/Y") }}</td>
+                                                        <td>{{ item.rent.penality.libelle }}</td>
+                                                        <td>{{ (item.rent.penality.invoice.etat == 'SOLDE' ? item.rent.penality.invoice.paye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                        <td>{{ ((item.rent.penality.invoice.etat == 'IMPAYE' or item.rent.penality.invoice.etat == 'ATTENTE') ? item.rent.penality.invoice.montant : 0)|number_format(0, ' ', ' ') }}</td>
+                                                        <td>{{ (item.rent.penality.invoice.etat == 'EN COURS' ? item.rent.penality.invoice.impaye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                    </tr>
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endif %}
+
+                                {% else %}
+
+                                    {% if item.type != 'PENALITE' and item.type != 'LOYER' %}
+                                        <tr>
+                                            <td>{{ item.code }}</td>
+                                            <td>{{ item.date|date("d/m/Y") }}</td>
+                                            <td>{{ item.libelle }}</td>
+                                            <td>{{ (item.etat == 'SOLDE' ? item.paye : 0)|number_format(0, ' ', ' ') }}</td>
+                                            <td>{{ ((item.etat == 'IMPAYE' or item.etat == 'ATTENTE') ? item.montant : 0)|number_format(0, ' ', ' ') }}</td>
+                                            <td>{{ (item.etat == 'EN COURS' ? item.impaye : 0)|number_format(0, ' ', ' ') }}</td>
+                                        </tr>
+                                    {% endif %}
+                                    {% if item.type == 'PENALITE' or item.type == 'LOYER' %}
+                                        {% if item.type == 'LOYER' and 'avance' not in item.libelle %}
+                                            <tr>
+                                                <td>{{ item.code }}</td>
+                                                <td>{{ item.date|date("d/m/Y") }}</td>
+                                                <td>{{ item.libelle }}</td>
+                                                <td>{{ (item.etat == 'SOLDE' ? item.paye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                <td>{{ ((item.etat == 'IMPAYE' or item.etat == 'ATTENTE') ? item.montant : 0)|number_format(0, ' ', ' ') }}</td>
+                                                <td>{{ (item.etat == 'EN COURS' ? item.impaye : 0)|number_format(0, ' ', ' ') }}</td>
+                                            </tr>
+                                            {% if item.rent.penality != null and item.type == 'LOYER' %}
+                                                <tr>
+                                                    <td>{{ item.code }}</td>
+                                                    <td>{{ item.rent.penality.date|date("d/m/Y") }}</td>
+                                                    <td>{{ item.rent.penality.libelle }}</td>
+                                                    <td>{{ (item.rent.penality.invoice.etat == 'SOLDE' ? item.rent.penality.invoice.paye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                    <td>{{ ((item.rent.penality.invoice.etat == 'IMPAYE' or item.rent.penality.invoice.etat == 'ATTENTE') ? item.rent.penality.invoice.montant : 0)|number_format(0, ' ', ' ') }}</td>
+                                                    <td>{{ (item.rent.penality.invoice.etat == 'EN COURS' ? item.rent.penality.invoice.impaye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                </tr>
+                                            {% elseif item.type == 'PENALITE' %}
+                                                <tr>
+                                                    <td>{{ item.code }}</td>
+                                                    <td>{{ item.rent.penality.date|date("d/m/Y") }}</td>
+                                                    <td>{{ item.rent.penality.libelle }}</td>
+                                                    <td>{{ (item.rent.penality.invoice.etat == 'SOLDE' ? item.rent.penality.invoice.paye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                    <td>{{ ((item.rent.penality.invoice.etat == 'IMPAYE' or item.rent.penality.invoice.etat == 'ATTENTE') ? item.rent.penality.invoice.montant : 0)|number_format(0, ' ', ' ') }}</td>
+                                                    <td>{{ (item.rent.penality.invoice.etat == 'EN COURS' ? item.rent.penality.invoice.impaye : 0)|number_format(0, ' ', ' ') }}</td>
+                                                </tr>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endif %}
+
+                                    {#{% set total = total + item.montant %}
+                                    {% set paye = paye + item.paye %}
+                                    {% set impaye = impaye + item.impaye %}#}
+
+                                    {% if item.etat == 'SOLDE' %}
+                                        {% set debit = debit + item.paye %}
+                                    {% endif %}
+
+                                    {% if item.etat == 'IMPAYE' or item.etat == 'ATTENTE' %}
+                                        {% set credit = credit + item.montant %}
+                                    {% endif %}
+
+                                    {% if item.etat == 'EN COURS' %}
+                                        {% set solde = solde + item.impaye %}
+                                    {% endif %}
+
+                                {% endif %}
+                            {% endfor %}
+                            </tbody>
+                            <tfoot>
+                            <tr class="fs-12">
+                                <td colspan="3" class="center bold">TOTAL</td>
+                                <td><B>{{ debit|number_format(0, ' ', ' ') }}</B></td>
+                                <td><B>{{ credit|number_format(0, ' ', ' ') }}</B></td>
+                                <td><font color="red"><b>{{ solde|number_format(0, ' ', ' ') }}</b></font></td>
+                            </tr>
+                            </tfoot>
+                        </table>
+
+                        <p align="right" style="font-weight: bold; font-size: 20px;color: black;margin-top: 5%;margin-right: 40px">
+                            <span style="text-decoration: underline;">Service Comptabilité</span>
+                        </p>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+{% endblock %}

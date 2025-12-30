@@ -1,0 +1,100 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            {% if user is defined %}
+                                                                <tr>
+                                                                    <td class="esd-block-text" align="center">
+                                                                        <h2 style="font-size: 20px;">Bonjour {{user.nom is defined ? user.nom : null}}<br></h2>
+                                                                    </td>
+                                                                </tr>
+                                                            {% endif %}
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Veuillez jeter un coup d'œil,</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">vous avez un nouveau prospect.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Voici les informations le concernant :</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous trouverez ci-après le détail sur votre abonnement.</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom de l'agence : </span>{{agency.nom}}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Type d'agence : </span>{{agency.type}}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Email : </span>{{agency.email}}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Pays : </span>{{ setting is defined and setting.country is defined ? setting.country.nom : null }}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Contact : </span>{{agency.contact}}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;">
+                                                                            <span style="font-weight: bold;">Type de gestion : </span>
+                                                                                {% if agency is defined and agency.fiche is defined and agency.fiche.module is defined %}
+                                                                                    {{ agency.fiche.module ? agency.fiche.module|join(', ') : null }}                
+                                                                                {% endif %}
+                                                                        </p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">
+                                                                            Taille de l'entreprise : </span>{{agency is defined and agency.fiche is defined and agency.fiche.taille is defined and agency.fiche.taille ? agency.fiche.taille : null }}
+                                                                        </p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Siège social : </span>{{agency.domicile}}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Ville : </span>{{agency.ville}}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Commune : </span>{{agency.commune }}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Quartier : </span>{{agency.quartier}}</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Date de création : </span>{{agency.createdAt|format_datetime(pattern="dd MMMM YYY à hh:mm:ss", locale='fr')}}</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Nous vous prions de prendre contact avec le responsable de cette agence pour lui présenter nos offres.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Vous pouvez retrouver ses coordonnées dans notre outil de gestion des contacts.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Cordialement,</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %}

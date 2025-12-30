@@ -1,0 +1,44 @@
+{% extends "shared/printer/admin/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">LIBELLÉ</td>
+                <td class="center">DATE DEBUT</td>
+                <td class="center">DATE FIN</td>
+                <td class="center">DESCRIPTION</td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set total = 0 %}
+                {% for item in agencies %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="left">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.nom}}</td>
+                        <td class="center"></td>
+                        <td class="center"></td>
+                        <td class="left"></td>
+                        <td class="right">{{0|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set total = total + 0 %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="6" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} XOF </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

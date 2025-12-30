@@ -1,0 +1,69 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div>
+        {% if subdivision.photoSrc %}
+            <div>
+                <img src="{{subdivision.photoSrc}}" alt="{{ subdivision.libelle }}" width="155px;" style="border-radius: 10px;">
+            </div>
+        {% else %}
+            LA PHOTO ICI
+        {% endif %}
+    </div>
+    <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                <p>Code: <b>{{ subdivision.code }}</b></p>
+                <p>Nom: <b>{{ subdivision.nom }}</b></p>
+                <p>Type de maison: <b>{{ subdivision.type }}</b></p>
+                <p>Date: <b>{{ subdivision.date|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Superficie: <b>{{ subdivision.hectare }} H - {{ subdivision.are }} A - {{ subdivision.centiare }} CA</b></p>
+                <p>Nombre d'ilot: <b>{{ subdivision.nbrIlot }} Ilot(s)</b></p>
+                <p>Nombre de lot: <b>{{ subdivision.nbrLot }} Lot(s)</b></p>
+                <p>Ville: <b>{{ subdivision.ville }}</b></p>
+                <p>Commune: <b>{{ subdivision.commune }}</b></p>
+            </div>
+            <div style="float: right;">
+                <p>{{subdivision.type == 'RURAL' ? 'Village' : 'Quartier' }}: <b>{{ subdivision.quartier }}</b></p>
+                <p>Etat: <b>{{ subdivision.etat }}</b></p>
+                <p>Longitude: <b>{{ subdivision.lng }}</b></p>
+                <p>Latitude: <b>{{ subdivision.lat }}</b></p>
+                <p>Créer le: <b>{{ subdivision.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ subdivision.createBy.nom }} {{ subdivision.createBy.prenom }}</b></p>
+                <p>Modifier le: <b>{{ subdivision.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ subdivision.update }}</b></p>
+            </div>
+        </div>
+    </div>
+    {% if subdivision.islets|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle">
+                    <td colspan="4" class="center" style="background: transparent; color: #000">Liste des ilots</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center">CODE</td>
+                    <td class="center">NUMERO</td>
+                    <td class="center">SUPERFICIE</td>
+                    <td class="center">NOMBRE DE LOT</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% for item in subdivision.islets %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="left">{{item.code}}</td>
+                            <td class="left">{{item.numero}}</td>
+                            <td class="left">{{item.superficie}}</td>
+                            <td class="left">{{item.nbrLot}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}   

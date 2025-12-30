@@ -1,0 +1,124 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    {% set globalTotal = 0 %}
+    
+    {# Vérifier si on est dans l'agence 4 #}
+    {% set isAgency4 = agency is defined and agency.id == 4 %}
+    
+    {% if isAgency4 %}
+        {# Affichage direct pour l'agence 4 sans groupement #}
+        <div id="table">
+            <table style="margin-top: 5px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td class="center" style="width: 1em;">N°</td>
+                    <td class="center">RÉFÉRENCE</td>
+                    <td class="center">LIBELLE</td>
+                    <td class="center">LOCATAIRE</td>
+                    <td class="center">BIEN</td>
+                    <td class="center">LOCATIVE</td>
+                    <td class="center">DATE</td>
+                    <td class="center">MODE</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% for key, item in payments %}
+                        {% set contract = item.invoice.contract ? item.invoice.contract : item.invoice.short %}
+                        <tr>
+                            <td class="center" style="margin-left: 3px;">{{ key + 1 }}</td>
+                            <td class="left">{{item.code}}</td>
+                            <td class="left">{{item.invoice.libelle}}</td>
+                            <td class="left">{{contract.tenant.searchableTitle}}</td>
+                            <td class="left">{{contract.rental.house.nom}}</td>
+                            <td class="left">Porte {{contract.rental.porte}}</td>
+                            <td class="center">{{item.date|date("d/m/Y")}}</td>
+                            <td class="left">{{item.mode}}</td>
+                            <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                        </tr>
+                        {% set globalTotal = globalTotal + item.montant %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        {# Groupement par bien pour les autres agences #}
+        {% set bienPayments = {} %}
+        
+        {# Grouper les paiements par bien #}
+        {% for item in payments %}
+            {% set contract = item.invoice.contract ? item.invoice.contract : item.invoice.short %}
+            {% set bienNom = contract.rental.house.nom %}
+            {% if bienPayments[bienNom] is not defined %}
+                {% set bienPayments = bienPayments|merge({(bienNom): []}) %}
+            {% endif %}
+            {% set bienPayments = bienPayments|merge({(bienNom): bienPayments[bienNom]|merge([item])}) %}
+        {% endfor %}
+        
+        {# Afficher un tableau par bien #}
+        {% for bienNom, items in bienPayments %}
+            <div id="table" style="margin-bottom: 30px;">
+                <h3 style="margin-top: 20px; margin-bottom: 10px; font-weight: bold; background-color: #f5f5f5; padding: 8px; border-left: 4px solid #333;">
+                    {{bienNom}}
+                </h3>
+                <table style="margin-top: 5px; margin-bottom: 10px;">
+                    <tr class="tabletitle fs-12">
+                        <td class="center" style="width: 1em;">N°</td>
+                        <td class="center">RÉFÉRENCE</td>
+                        <td class="center">LIBELLE</td>
+                        <td class="center">LOCATAIRE</td>
+                        <td class="center">LOCATIVE</td>
+                        <td class="center">DATE</td>
+                        <td class="center">MODE</td>
+                        <td class="center">MONTANT</td>
+                    </tr>
+                    <tbody class="fs-12">
+                        {% set totalBien = 0 %}
+                        {% for key, item in items %}
+                            {% set contract = item.invoice.contract ? item.invoice.contract : item.invoice.short %}
+                            <tr>
+                                <td class="center" style="margin-left: 3px;">{{ key + 1 }}</td>
+                                <td class="left">{{item.code}}</td>
+                                <td class="left">{{item.invoice.libelle}}</td>
+                                <td class="left">{{contract.tenant.searchableTitle}}</td>
+                                <td class="left">Porte {{contract.rental.porte}}</td>
+                                <td class="center">{{item.date|date("d/m/Y")}}</td>
+                                <td class="left">{{item.mode}}</td>
+                                <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                            </tr>
+                            {% set totalBien = totalBien + item.montant %}
+                            {% set globalTotal = globalTotal + item.montant %}
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="7" class="no-border right" style="font-weight: bold;">TOTAL {{bienNom|upper}}</td>
+                            <td class="tabletitle fs-12 right" style="font-weight: bold; background-color: #f5f5f5;">
+                                {{totalBien|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    {# Tableau récapitulatif global #}
+    <div id="table" style="margin-top: 40px; page-break-before: avoid;">
+        <table style="margin-top: 15px; margin-bottom: 10px; border: 2px solid #333;">
+            <tfoot>
+                <tr style="background-color: #e0e0e0;">
+                    <td colspan="1" class="no-border center" style="font-weight: bold; font-size: 14px; padding: 12px;">
+                        TOTAL GÉNÉRAL
+                    </td>
+                    <td class="tabletitle center" style="font-weight: bold; font-size: 14px; padding: 12px;">
+                        {{globalTotal|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}

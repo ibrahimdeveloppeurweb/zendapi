@@ -1,0 +1,47 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">FACTURE</td>
+                <td class="center">LOCATAIRE</td>
+                <td class="center">LOCATIVE </td>
+                <td class="center">DATE</td>
+                <td class="center">MODE</td>
+                <td class="center">MONTANT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set total = 0 %}
+                {% for item in payments %}
+                    {% set i = i + 1 %}
+                    {% set contract = item.invoice.contract ? item.invoice.contract : item.invoice.short %}
+                    <tr>
+                        <td class="center" style="margin-lef: 3px;">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.invoice.libelle}}</td>
+                        <td class="left">{{contract.tenant.searchableTitle}}</td>
+                        <td class="left">{{contract.rental.house.nom}} Porte {{contract.rental.porte}}</td>
+                        <td class="center">{{item.date|date("d/m/Y")}}</td>
+                        <td class="left">{{item.mode}}</td>
+                        <td class="right">{{item.montant|number_format(0, ' ', ' ')}}</td>
+                    </tr>
+                    {% set total = total + item.montant %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

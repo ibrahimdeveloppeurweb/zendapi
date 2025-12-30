@@ -1,0 +1,71 @@
+{# {% extends "shared/printer/client/layout.html.twig" %} #}
+{% extends "shared/printer/client/layout_funds.html.twig" %}
+
+
+{% block title %} {{title}} {% endblock %}
+
+{# {% block entete %} {{entete}} {% endblock %} #}
+
+{% block body %}
+ <div style="position: relative;top: -130px;width: 100%;color: #000 !important;">
+        <div style="width: 100%;clear: both;">
+            <p style="font-size: 20px; text-align: left; font-weight: 700;">
+            {% if budget is defined %}
+                {{ budget.trustee.nom|upper }}
+            {% else %}
+                  {{ treasury.nom|upper }} du {{ treasury.trustee.nom|upper }}
+            {% endif %}
+
+            </p>
+        </div>
+        <hr>
+        <br>
+        <br>
+        <br>     
+    <div id="table">
+    <div style="background-color: white;border: 2px ridge #1F2427;border-radius: 5px;width: 710px;font-weight: bold;font-size: 15px; padding: 3px;margin: auto" align="center">
+		<div style="padding: 0px;margin: 0px; "> {{entete}}
+           {% if budget is defined %}
+            {{budget.anneeEx}}
+           {% else %}
+               {{ treasury.nom|upper }} du {{ treasury.trustee.nom|upper }}
+            {% endif %}
+         </div>
+	</div>
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">LIBELLÉ</td>
+                <td class="center">MONTANT APPEL DE CHARGES</td>
+                <td class="center">MONTANT PAIEMENT</td>
+                <td class="center">MONTANT RESTANT</td>
+                {# <td class="center">NBRE DU BIENS</td> #}
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {# {% set totalBiens = 0 %} #}
+                {% for item in funds %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="center">{{item.libelle}}</td>
+                        <td class="center">{{item.fundsApeal.montant}} {{setting.country.monnaieCode}}</td>
+                        <td class="center">{{item.montant}} {{setting.country.monnaieCode}}</td>
+                        <td class="center">{{item.fundsApeal.reste}} {{setting.country.monnaieCode}}</td>
+                        {# <td class="right">{{item.houses|length}}</td> #}
+                    </tr>
+                    {# {% set totalBiens = totalBiens + item.houses|length %} #}
+                {% endfor %}
+            </tbody>
+            {# 
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="no-border right">TOTAL DE BIENS</td>
+                    <td class="tabletitle fs-15 right bold">{{totalBiens}} </td>
+                </tr>
+            </tfoot> 
+            #}
+        </table>
+    </div>
+</div>
+{% endblock %}

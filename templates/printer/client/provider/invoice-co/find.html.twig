@@ -1,0 +1,140 @@
+{% extends "shared/printer/client/intervention/layout_interv.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = invoice.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+  
+  <table style="margin-left: auto;width: 250px;text-align: right" class="fs-14">
+    <tr class="no-border">
+        <td colspan="2" class="no-border"><p style="color: #000;font-size: 22px;"><b>{{types}}</b></p></td>
+    </tr>
+    <tr class="no-border">
+        <td colspan="2" class="no-border"><p style="font-style: italic;padding: 0;color: #000">({{invoice.libelle}})</p></td>
+    </tr>
+    <tr class="no-border">
+        <td class="no-border"><p style="color: #050A33;padding: 0; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>Date de Facturation:</b><br></p></td>
+        <td class="no-border"><p style="color: #050A33;padding: 0; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b></b>{{ invoice.createdAt|date("d/m/Y") }}<br></p></td>
+    </tr>
+    <tr class="no-border">
+        <td class="no-border"><p style="color: #050A33;padding: 0; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>Date écheance:</b><br></p></td>
+        <td class="no-border"><p style="color: #050A33;padding: 0; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b></b>{{ invoice.echeance|date("d/m/Y") }}<br></p></td>
+    </tr>
+  </table>
+  <br>
+  <table class="no-border" style="margin-top: 5px">
+		<tr class="no-border">
+          <td style="border: none;">
+              <table
+                    style="border: none;min-height: 100px;min-width: 300px;background-color: #F2F2F2 ;">
+                    <!-- Premier tableau -->
+                    <tr class="no-border">
+                        <td style="border: none #000;min-width: 200px;min-height: 100px" class="no-border">
+                              <div style="min-height: 100px;min-width: 300px;">
+                                    <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>Bien concerné : </b>{{ invoice.construction.house.nom }}<br></p>
+                                    {% if invoice.construction.rental %}
+                                        <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>Locative concernée : </b>{{ invoice.construction.rental.libelle }}<br></p>
+                                    {% endif %}
+                              </div>
+                        </td>
+                    </tr>
+              </table>
+          </td>
+          <td style="border: none">
+              <table
+                    style="border: none;min-height: 100px;min-width: 50px;margin-right: 20%;">
+                    <!-- Deuxième tableau -->
+                    {# <span style="margin-left: 10px;">Adressé à</span> #}
+                    <tr>
+                        <td style="border: 1px solid #000;margin-right: 20%;" min-height="100px" ;min-width="200px">
+                              <div style="min-height: 100px;min-width: 300px;">
+                                  {% if invoice.type == "PRESTATION" %}
+                                      <p>Prestataire<b></b></p>
+                                  {% else %}
+                                      <p>fournisseur<b></b></p>
+                                  {% endif %}
+                                  <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>{{ invoice.provider.nom }}</b><br></p>
+                                  {% if invoice.type == "PRESTATION" %}
+                                      <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>PRESTATION</b><br></p>
+                                  {% else %}
+                                      <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>FOURNITURE</b></p>
+                                  {% endif %}
+                                  
+                                  {# <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;">FRANÇAISE<br></p>
+                                  <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;">Tél: 0765432189<br></p> #}
+                                  {% if invoice.provider %}
+                                  <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;">{{ invoice.provider.telephone }}<br></p>
+                                  {% endif %}
+                              </div>
+                        </td>
+                    </tr>
+              </table>
+          </td>
+		</tr>
+	</table>
+
+
+  <div style="margin-top: 10px;">
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+          <thead>
+            <tr class="tabletitle fs-12">
+              <th class="left">&nbsp;&nbsp;Désignation</th>
+              <th>Prix Unitaire</th>
+              <th>Quantité</th>
+              <th>MontantHT</th>
+            </tr>
+          </thead>
+          <tbody class="fs-12">
+            {% set total = 0 %}
+            {% for item in invoice.options %}
+              <tr>
+                <td class="left">{{item.libelle}}</td>
+                <td class="right">{{item.prix|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                <td class="right">{{item.qte}}</td>
+                <td class="right">{{item.total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+              </tr>
+              {# {% set total = total + item.total %} #}
+            {% endfor %}
+          </tbody>
+        </table>
+    </div>
+  </div>
+  <div>
+    <div>
+        <table style="width: 250px;margin-left: auto;">
+            <tbody class="fs-10">
+              <tr>
+                  <td class="right">Total HT</td>
+                  <td class="right">{{ invoice.montantHt|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+              </tr>
+              <tr>
+                  <td class="right">TVA</td>
+                  <td class="right">{{ invoice.montantTva|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+              </tr>
+              <tr class="tabletitle">
+                  <td class="no-border" style="font-weight: bolder;text-align: right">Total TTC</td>
+                  <td class="no-border" style="font-weight: bolder;text-align: right" >{{ (invoice.montantHt + invoice.montantTva)|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+              </tr>
+            </tbody>
+        </table>
+    </div>
+  </div>
+  <br>
+  <br>
+  <br>
+  <br>
+  <div class="box-auto">
+      <div class="leftbox">
+          {# <p><b>{{ repayment.owner.searchableTitle }}</b>:</p> #}
+      </div>
+      <div class="rightbox right">
+          <p><b class="uppercase" style="text-decoration: underline">Service Technique</b></p>
+      </div>
+  </div>
+
+{% endblock %}  

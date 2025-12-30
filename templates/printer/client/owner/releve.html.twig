@@ -1,0 +1,40 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{title}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px; font-size: 10px;">
+            <tr class="tabletitle">
+                <td class="center" style="width: 1em;"><b>N<b></td>
+                <td class="center"><b>DATE<b></td>
+                <td class="center"><b>LIBÉLLÉ<b></td>
+                <td class="center"><b>DEBIT<b></td>
+                <td class="center"><b>CREDIT<b></td>
+                <td class="center"><b>SOLDE<b></td>
+            </tr>
+            <tbody>
+                {% set i = 0 %}
+                {% for item in list %}
+                {% set i = i + 1 %}
+                    <tr>
+                        <td class="center" >{{i}}</td>
+                        <td class="left"  >{{ item.date ? item.date|format_datetime(pattern="dd/MM/yyyy", locale='fr') : "N/A"}}</td>
+                        <td class="left" >{{ item.libelle }}</td>
+                        <td class="right" >{{ item.debit|number_format(0, '.', ' ')}} XOF</td>
+                        <td class="right" >{{ item.credit|number_format(0, '.', ' ')}} XOF</td>
+                        <td class="right" >{{ item.solde|number_format(0, '.', ' ') }} XOF</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="no-border right">SOLDE</td>
+                    <td class="tabletitle fs-12 right">{{(solde)|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}   

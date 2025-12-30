@@ -1,0 +1,16 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div>
+        <p>Référence : <b>{{ product.code }}</b></p>  
+        <p>Libellé : <b>{{ product.libelle }}</b></p> 
+        <p>Prix : <b>{{ product.prix|number_format(0, ' ', ' ')}}</b></p> 
+        <p>Conditionnement : <b>{{ product.conditionnement }}</b></p> 
+        <p>Créer le : <b>{{ product.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ product.create }}</b> </p>
+        <p>Modifier le : <b>{{product.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :<b>{{ product.update }}</b> </p>
+    </div>
+{% endblock %}   

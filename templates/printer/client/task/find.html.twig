@@ -1,0 +1,192 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{# {% set qrcode = null %} #}
+{% set code = null %}
+{% set date = null %}
+{% set num = '' %}
+
+{% block body %}
+  {# Informations générales #}
+    <div class="box-auto">
+        <div class="leftbox">
+            <p>Promotion  : <b>{{ home.promotion.libelle }}</b></p>
+            <p>Maison : <b> Lot N°{{home.lot}} Ilot N°{{home.ilot}}</b></p>
+        </div>
+        <div class="rightbox right">
+            <p>Date début  : <b>{{ home.dateTravaux.dateD|date("d-m-Y") }}</b></p>
+            <p>Date fin  : <b>{{ home.dateTravaux.dateF|date("d-m-Y") }}</b></p>
+            <p>nombre de jours : <b>{{ home.dateTravaux.duree }}</b></p>
+        </div>
+    </div>
+    <div style="height:90px;"></div>
+    <div style="background-color: white;border: 2px ridge #1F2427;border-radius: 5px;width: 710px;font-weight: bold;font-size: 15px; padding: 3px;margin: auto" align="center">
+		<div style="padding: 0px;margin: 0px; ">DETAILS DES TRAVAUX</div>
+	</div>
+  {# Lignes du devis quantitatif estimatif #}
+  <div>
+    <div id="table" style="text-align: justify; margin-top: 30px">
+      <table>
+        <thead class="thead-bordered thead-light">
+          <tr style="font-size: 10px">
+            <th>CODE</th>
+            <th>DESIGNATION</th>
+            <th>U</th>
+            <th>QTÉ</th>
+            <th>QTÉ EFFECTUEÉ</th>
+            <th>DATE DEBUT</th>
+            <th>DATE FIN</th>
+          </tr>
+        </thead>
+        <tbody class="fs-12">
+          {% set currentSection = null %}
+          {% set sectionTotal = 0 %}
+          {% for option in home.getRecapOptions %}
+            {# SECTIONS BLOCK #}
+            {% if option.parent == null %}
+              {# SECTION RECAP #}
+              {# {% if currentSection is not null %}
+                <tr style="background-color: #ddd">
+                  <td colspan="5" style="text-align: center">SOUS TOTAL {{currentSection}}</td>
+                  <td style="text-align: right">{{sectionTotal | number_format(0, ' ', ' ')}}</td>
+                </tr>
+                {% set sectionTotal = 0 %}
+              {% endif %} #}
+              {% set currentSection = option.libelle %}
+              {# {% set sectionTotal = option.total %} #}
+              {# END SECTION RECAP #}
+              <tr style="background-color: #ddd">
+                <td style="text-align: left">
+                  <span style="font-weight: bold;">{{option.code}}</span>
+                </td>
+                <td>{{option.libelle}}</td>
+                <td style="text-align: center">{{option.unite}}</td>
+                <td style="text-align: center">{{option.qte}}</td>
+                <td style="text-align: center">{{option.qteEffectue}}</td>               
+                <td style="text-align: center">{{option.dateD|date("d-m-Y")}}</td>               
+                <td style="text-align: center">{{option.dateF|date("d-m-Y")}}</td>               
+              </tr>
+            {% endif %}
+            {# END SECTIONS BLOCK #}
+
+            {# SUB SECTIONS BLOCK #}
+            {# {% if option.parent != null  %}
+              <tr style="background-color: #eee">
+                <td style="text-align: left">
+                  <span style="font-weight: bold; margin-left: 5px;">{{option.code}}</span>
+                </td>
+                <td>{{option.libelle}}</td>
+                <td style="text-align: center">{{option.unite}}</td>
+                <td style="text-align: center">{{option.qte}}</td>
+                <td style="text-align: center">{{option.qteEffectue}}</td>               
+                <td style="text-align: center">{{option.dateD|date("d-m-Y")}}</td>               
+                <td style="text-align: center">{{option.dateF|date("d-m-Y")}}</td> 
+              </tr>
+            {% endif %} #}
+            {# END SUB SECTION BLOCK #}
+
+            {# CHILDREN BLOCK #}
+            {% if option.parent != null %}
+              <tr>
+                <td style="text-align: left">
+                  <span style="margin-left: 10px;">{{option.code}}</span>
+                </td>
+                <td>{{option.libelle}}</td>               
+                <td style="text-align: center">{{option.unite}}</td>
+                <td style="text-align: center">{{option.qte}}</td>
+                <td style="text-align: center">{{option.qteEffectue}}</td>               
+                <td style="text-align: center">{{option.dateD|date("d-m-Y")}}</td>               
+                <td style="text-align: center">{{option.dateF|date("d-m-Y")}}</td> 
+               </tr>
+            {# {% set sectionTotal = sectionTotal + option.total %} #}
+            {% endif %}
+            {# END CHILDREN BLOCK #}
+          {% endfor %}
+          {# SECTION RECAP #}
+          {# {% if currentSection is not null %}
+            <tr style="background-color: #ddd">
+              <td colspan="5" style="text-align: center">SOUS TOTAL {{currentSection}}</td>
+              <td style="text-align: right">{{sectionTotal | number_format(0, ' ', ' ')}}</td>
+            </tr>
+          {% endif %} #}
+          {# END SECTION RECAP #}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {# Recapitulatif #}
+  <div>
+    <div id="table" style="text-align: justify; margin-top: 180px">
+      <table>
+        <tbody class="fs-12">
+             {# <thead class="thead-bordered thead-light">
+                <tr style="font-size: 10px">
+                    <th>CODE</th>
+                    <th>DESIGNATION</th>
+                    <th>QTÉ</th>
+                    <th>QTÉ EFFECTUEÉ</th>
+                </tr>
+            </thead> #}
+           
+          <tr>
+            <td colspan="4" style="text-align:center; font-weight: bold;">RECAPITULATIF</td>
+          </tr>
+           <tr style="font-size: 10px">
+                <th>CODE</th>
+                <th>DESIGNATION</th>
+                <th>QTÉ</th>
+                <th>QTÉ EFFECTUEÉ</th>
+            </tr>
+          {% for section in home.recap.recap %}
+            <tr style="text-align: center;">
+              <td style="font-weight: bold">
+                {{section.code}}
+              </td>
+               <td style="font-weight: bold">
+                {{section.designation}}
+              </td>
+               <td style="font-weight: bold">
+                 {{section.qte| number_format(0, ' ', ' ')}}
+              </td>
+               <td style="font-weight: bold">
+                {{section.qteEffectue| number_format(0, ' ', ' ')}}
+              </td>
+              {# <td style="text-align: right">
+                {{section.qte | number_format(0, ' ', ' ')}}
+              </td> #}
+              {# <td style="text-align: center">
+                {% if section.total and section.total > 0 %}
+                  {{ ((section.total * 100) / home.recap.total) | number_format(2) }}%
+                {% else %}
+                  {{ 0 }}%
+                {% endif %}
+              </td> #}
+            </tr>
+          {% endfor %}
+        </tbody>
+        {# <tfoot style="background-color: #aaa">
+          <tr>
+            <td>MONTANT TOTAL HORS TVA</td>
+            <td colspan="2" style="text-align: center">{{ home.recap.total | number_format(0, ' ', ' ')}}</td>
+          </tr> 
+          {# {% if home.rabais %}
+            {% for item in home.rabais %}
+              <tr>
+                <td>{{item.libelle}} ({{ item.taux }}%)</td>
+                <td colspan="2" style="text-align: center">-{{ item.montant | number_format(0, ' ', ' ')}}</td>
+              </tr>
+            {% endfor %}
+          {% endif %} #}
+          {# <tr>
+            <td>TVA 18%</td>
+            <td colspan="2" style="text-align: center">{{ (home.recap.total * 0.18) | number_format(0, ' ', ' ')}}</td>
+          </tr>
+          <tr>
+            <td>TOTAL GENERAL TTC</td>
+            <td colspan="2" style="text-align: center">{{ (home.recap.total + (home.recap.total * 0.18)) | number_format(0, ' ', ' ')}}</td>
+          </tr>
+        </tfoot> #} 
+      </table>
+    </div>
+  </div>
+{% endblock %}

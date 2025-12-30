@@ -1,0 +1,5 @@
+{% block all %}     
+    {% block objet %}Objet: {% endblock %}
+    {% block content %} {{mail_sms | raw}} {% endblock %}
+    {% block body %}{% endblock %}
+{% endblock %}

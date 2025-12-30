@@ -1,0 +1,139 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = customer.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="center" style="margin-bottom: 20px; background-color: #cfcfcf; padding: 10px;">
+        {{title}}
+    </div>
+
+
+<p align="center" style="font-weight: bold; font-size: 15px;color: black;margin-bottom: 10px;">I - <span style="text-decoration: underline;">IDENTIFICATION DU CLIENT</span> </p>
+<table style="border-collapse: collapse; margin-bottom: 10px;">
+	<tbody>
+		<tr>
+            <td width="70px" height="70px">
+            <div style="min-height: 100px;min-width: 300px;"><p>Type: <b>{{ customer.type }}</b></p>
+            <p>Matricule: <b>{{ customer.code }}</b></p>
+            <p>{{customer.type == "ENTREPRISE" ? "Sexe du responsable" : "Sexe" }}: <b>{{ customer.sexe }}</b></b></p>
+            <p>{{customer.type == "ENTREPRISE" ? "Raison sociale" : "Nom & Prénoms" }}: <b>{{ customer.type == "ENTREPRISE" ? customer.nom : customer.civilite ~ ' ' ~ customer.nom }}</b></p>
+            <p>{{customer.type == "ENTREPRISE" ? "Date naissance du responsable" : "Né(e) le" }}: <b>{{ customer.dateN|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></b></p>
+            <p>{{customer.type == "ENTREPRISE" ? "Lieu naissance du responsable" : "Lieu de naissance" }}: <b>{{ customer.lieuN }}</b></b></p>
+            <p>{{customer.type == "ENTREPRISE" ? "Nationnalité du responsable" : "Nationnalité" }}: <b>{{ customer.nationalite }}</b></b></p>
+            <p>{{customer.type == "ENTREPRISE" ? "Siège social" : "Lieu de résidence" }}: <b>{{ customer.domicile }}</b></b></p>
+            {% if customer.type == "ENTREPRISE" %}
+                <p>Capital: <b>{{ owner.capital|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Nom du responsable: <b>{{ customer.civilite }} {{ customer.nomResponsable }}</b></p>
+            {% endif %}
+            {% if customer.type == "PARTICULIER" %}
+                <p>Nature de la pièce: <b>{{ customer.naturePiece }}</b></p>
+                <p>Validité de la pièce: <b>{{ customer.dateExpirePiece|format_datetime(pattern="dd MMMM Y", locale='fr')}}</b></p>
+                <p>N°: <b></b></p>
+                <p>Délivré par: <b></b></p>
+                <p>Contact en cas d'urgence: <b>{{ customer.nomUrgence }}</b></p>
+                <p>Numéro d'urgence: <b>{{ customer.contactUrgence }}</b></p>
+                <p>Affinité partagée: <b>{{ customer.affiniteUrgence }}</b></p>
+                <p>Date de d'emmission: <b>{{ customer.dateEmission|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></p>
+            {% endif %}
+            <p>E-mail: <b>{{ customer.email }}</b></p>
+            <p>Contact: <b>{{ customer.telephone }}</b></p>
+            {# <p>{{customer.type == "ENTREPRISE" ? "Siège social" : "Lieu de résidence" }}: <b>{{ customer.profession }}</b></b></p> #}
+            <p>Adresse postale: <b>{{ customer.codePostal }}</b></p>
+            {% if customer.type == "ENTREPRISE" %}customer
+                <p>N° Compte contribualbe: <b>{{ customer.ncc }}</b></p>
+                <p>Téléphone du responsable: <b>{{ customer.telResponsable }}</b></p>
+            {% endif %}
+                </div>
+            </td>
+            <td width="70px" height="70px" padding="1em">
+                
+                <div style="min-height: 100px;min-width: 100px; margin-left: autopx;">
+                    <div style="border: dashed black; padding: 10px; display: inline-block;margin-left: 50px;">
+                    
+                        <div style="display: flex;">
+                            {% if customer.photoSrc %}
+                                <div>
+                                    <img src="{{ host ~ '/' ~ customer.photoSrc}}" alt="{{ customer.nom }}" width="155px;" style="border-radius: 10px;">
+                                </div>
+                            {% else %} 
+                                <p style="text-align: center;width: 155px;height: 155px;">{{ customer.type == "ENTREPRISE" ? "LE LOGO ICI" : "LA PHOTO ICI"}}</p>
+                            {% endif %}       
+                        </div>
+                    </div>
+                    <div style="width: 75%; height: 15px;"></div>
+                    {# <div style="width: 75%; height: 150px;"></div> #}
+                </div>
+            </td>
+		</tr>
+   </tbody>
+</table>
+
+
+{% if customer.type == "PARTICULIER" %}
+<p align="center" style="font-weight: bold; font-size: 15px;color: black;margin-bottom: 10px;">II - <span style="text-decoration: underline;">PERSONNE A CONTACTER EN CAS D'URGENCE</span> </p>
+
+<table style="width: 44em; border-collapse: collapse;margin-bottom: 10px;">
+    <tr>
+        <td>
+            <p>Contact en cas d'urgence: <b>{{ customer.nomUrgence }}</b></p>
+            <p>Numéro d'urgence: <b>{{ customer.contactUrgence }}</b></p>
+            <p>Affinité partagée: <b>{{ customer.affiniteUrgence }}</b></p>
+            {# <p>{{customer.type == "ENTREPRISE" ? "Siège social" : "Lieu de résidence" }}: <b>{{ customer.domicile }}</b></b></p>  #}
+        </td>
+    <tr>
+</table> 
+{% endif %}
+
+<p align="center" style="font-weight: bold; font-size: 15px;color: black;">
+    {% if customer.type == "PARTICULIER" %}
+        III
+    {% else %}
+        II
+    {% endif %}
+    - <span style="text-decoration: underline;">INFORMATIONS DOSSIERS CLIENT</span>
+</p>
+
+{% if customer.folders|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td class="center" style="width: 1em;">N°</td>
+                    <td class="center">CODE</td>
+                    <td class="center">LIBELLÉ</td>
+                    <td class="center">ÉTAT</td>
+                    <td class="center">CRÉER LE</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% set total = 0 %}
+                    {% for item in customer.folders %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="left">{{ i }}</td>
+                            <td class="left">{{item.code}}</td>
+                            <td class="left">{{item.libelle}}</td>
+                            <td class="left">{{item.etat}}</td>
+                            <td class="center">{{item.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</td>
+                            <td class="right">{{item.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        </tr>
+                        {% set total = total + item.montant %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5" class="center" style="background: transparent; color: #000">TOTAL IMPAYÉ</td>
+                        <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
+
+
+{% endblock %}    

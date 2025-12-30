@@ -1,0 +1,28 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">LEBELLÉ</td>
+                <td class="center">DESCRIPTION</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% for item in types %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="left">{{i}}</td>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="left">{{item.description}}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}     

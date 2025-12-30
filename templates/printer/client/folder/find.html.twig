@@ -1,0 +1,195 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = folder.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="page-break-after: always;">
+        <div class="box-auto">
+            <div class="leftbox">
+                <p>N° Dossier: <b>{{folder.code}}</b></p>
+                <p>Client: <b>{{folder.customer.nom}}</b></p>
+                <p>Forme juridique: <b>{{folder.customer.type}}</b></p>
+                <p>Contact: <b>{{folder.customer.telephone}}</b></p>
+                <p>Motif d'ouverture: <b>{{folder.motif}}</b></p>
+            </div>
+            
+            <div class="rightbox">
+                <p>Modalité de paiment: <b>{{folder.modalite}}</b></p>
+                <p>Montant: <b>{{folder.montant|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Montant d'avance: <b>{{folder.montantAvance|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Montant total: <b>{{folder.montant|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Date d'enregistrement: <b>{{folder.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b></p>
+            </div>
+        </div>
+        {# <hr> #}
+        <div style="height:100px;"></div>
+
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="6" class="center" style="background: transparent; color: #000">LISTE DES DOSSIERS</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td style="width: 1em; margin-left: 1px;">N°</td>
+                    <td class="center">DESIGNATION</td>
+                    <td class="center">PRIX UNITAIRE</td>
+                    <td class="center" style="width: 5em;">QUANTITÉ</td>
+                    <td class="center" style="width: 5em;">TVA</td>
+                    <td class="center">TOTAL</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    <tr>
+                        {% set i = i + 1 %}
+                        <td class="center">{{i}}</td>
+                        <td class="left">Frais de dossier</td>
+                        <td class="right">{{folder.montantFrais|number_format(0, '.', ' ')}}</td>
+                        <td style="width: 5em; text-align:center;">1</td>
+                        <td class="right" style="width: 5em;">0</td>
+                        <td class="right">{{folder.montantFrais|number_format(0, '.', ' ')}}</td>
+                    </tr>
+                    {% for item in folder.houses %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{i}}</td>
+                            <td class="left">{{item.libelle}}</td>
+                            <td class="right">{{item.prix|number_format(0, '.', ' ')}}</td>
+                            <td style="width: 5em; text-align:center;">{{item.qte}}</td>
+                            <td class="right" style="width: 5em;">{{item.tva}}</td>
+                            <td class="right">{{item.total|number_format(0, '.', ' ')}}</td>
+                        </tr>
+                    {% endfor %}
+                    {% for item in folder.options %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{i}}</td>
+                            <td class="left">{{item.libelle}}</td>
+                            <td class="right">{{item.prix|number_format(0, '.', ' ')}}</td>
+                            <td style="width: 5em; text-align:center;">{{item.qte}}</td>
+                            <td class="right" style="width: 5em;">{{item.tva}}</td>
+                            <td class="right">{{item.total|number_format(0, '.', ' ')}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" rowspan="4" class="no-border">
+                            <span class="italic" style="font-family: Book Antiqua"><b>{{ paye }}</b></span>
+                        </td>
+                        <td colspan="2" class="no-border right">TOTAL HT</td>
+                        <td class="tabletitle fs-12 right bold">{{folder.invoice.montantHt|number_format(0, '.', ' ')}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="no-border right">REMISE</td>
+                        <td class="tabletitle fs-12 right bold">{{folder.invoice.montantRemise|number_format(0, '.', ' ')}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="no-border right">TOTAL TVA</td>
+                        <td class="tabletitle fs-12 right bold">{{folder.invoice.montantTva|number_format(0, '.', ' ')}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="no-border right">TOTAL TTC</td>
+                        <td class="tabletitle fs-12 right bold">{{folder.invoice.montant|number_format(0, '.', ' ')}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <br>
+        <br>
+        <div class="box-auto">
+            <div class="leftbox">
+                <p class="italic" style="font-family: Book Antiqua">AGENCE:</p>
+                <div class="border" style="width:120px; padding: 35px;"></div>
+            </div>
+            <div class="rightbox right">
+                <p class="italic" style="font-family: Book Antiqua">ACQUEREUR :</p>
+                <div class="border" style="width:120px; padding: 35px; float: right;">
+                    {% if folder.isSigned is defined and folder.isSigned == true and folder.customer is defined and folder.customer and folder.customer.signature is defined and folder.customer.signature %}
+                        <img height="88" width="110" src="{{folder.customer.signature.photoSrc}}"  class="opacity"/>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="page-break-after: never;">
+        {# ECHELONNEMENT #}
+        {% if folder.modalite == 'ECHEANCE' and folder.echeances|length > 0 %}
+            {# <hr style="color: #666; margin-bottom: 10px"/> #}
+            <div id="table">
+                <h2 class="center" style="background: transparent; color: #000">
+                    DETAILS DE L'ECHEANCE DE PAIEMENT
+                </h2>
+                <table style="margin-top: 15px; margin-bottom: 10px;">
+                    <thead>
+                        <tr class="tabletitle fs-12">
+                            <td class="center" style="width: 1em;">N°</td>
+                            <td class="center">DESCRIPTION</td>
+                            <td class="center">MONTANT À VERSER</td>
+                        </tr>
+                    </thead>
+                    <tbody class="fs-12">
+                        {% set i = 0 %}
+                        {% set total = 0 %}
+                        {% for item in folder.echeances %}
+                            {% set i = i + 1 %}
+                            <tr>
+                                <td class="left">{{ i }}</td>
+                                <td class="left">{{item.description}}</td>
+                                <td class="right">{{item.montant|number_format(0, '.', ' ')}}</td>
+                            </tr>
+                            {% set total = total + item.montant %}
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <td colspan="2" class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 right bold">{{total|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tfoot>
+                </table>
+            </div>
+        {% endif %}
+
+        {# AVANCEMENT #}
+        {% if folder.modalite == 'AVANCEMENT' and folder.advances|length > 0 %}
+            <hr style="color: #666; margin-bottom: 10px"/>
+            <div id="table">
+                <h2 class="center" style="background: transparent; color: #000">
+                    DETAILS DE L'ETAT D'AVANCEMENT
+                </h2>
+                <table style="margin-top: 15px; margin-bottom: 10px;">
+                    <tr class="tabletitle">
+                        <td class="center" style="width: 1em;">N°</td>
+                        <td class="center">LIBELLE</td>
+                        <td class="center">ETAT</td>
+                        <td class="center">MONTANT A VERSER</td>
+                    </tr>
+                    <tbody class="fs-12">
+                        {% set i = 0 %}
+                        {% set total = 0 %}
+                        {% for item in folder.advances %}
+                            {% set i = i + 1 %}
+                            <tr>
+                                <td class="left">{{ i }}</td>
+                                <td class="left">{{item.libelle}}</td>
+                                <td class="center">{{item.etat}}</td>
+                                <td class="right">{{item.montant|number_format(0, '.', ' ')}}</td>
+                            </tr>
+                            {% set total = total + item.montant %}
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="no-border right">TOTAL</td>
+                            <td class="tabletitle fs-12 right bold">{{total|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

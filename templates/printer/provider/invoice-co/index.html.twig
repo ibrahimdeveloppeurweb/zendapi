@@ -1,0 +1,67 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %}
+	{{title}}
+{% endblock %}
+
+{% block entete %}
+	{{entete}}
+{% endblock %}
+
+{% block body %}
+
+		<table>
+			<tr class="tabletitle fs-12">
+				<td class="center">FOURNISSEUR/PRESTAIRE</td>
+				<td class="center">SYNDIC</td>
+				<td class="center">INTERVENTION</td>
+				<td class="center">LIBELLÉ</td>
+				<td class="center">DATE DE TRANSMISSION
+				</td>
+				<td class="center">ETAT</td>
+				<td class="center">MONTANT TTC</td>
+                <td class="center">MONTANT PAYÉ</td>
+			</tr>
+			<tbody class="fs-12">
+				{% set i = 0 %}
+				{% set totalM = 0 %}
+                {% set totalP = 0 %}
+				{% for item in invoices %}
+					<tr>
+						{% set i = i + 1 %}
+						<td class="center">
+							<span>{{item.provider.searchableTitle}}</span><br>
+							<span>Type:
+								{{item.provider.type}}</span><br>
+							<span>Telephone:
+								{{item.provider.telephone}}</span>
+						</td>
+						<td class="center">
+							<span>{{item.trustee.nom}}</span><br>
+							<span>Lot :
+								{{item.house.nom ?? 'N/A' }}
+								{{item.home.nom ?? 'N/A' }}</span>
+						</td>
+						<td class="center">{{item.construction.searchableTitle ?? 'N/A' }}</td>
+						<td class="center">{{item.libelle}}</td>
+						<td class="center">{{item.date|date("d/m/Y")}}</td>
+						<td class="center">{{item.etat}}</td>
+						<td class="right">{{item.montant|number_format(2, '.', ' ')}}{{setting.country.monnaieCode}}</td>
+                        <td class="right">{{item.montantPaye|number_format(2, '.', ' ')}}{{setting.country.monnaieCode}}</td>
+						{% set totalM = totalM + item.montant %}
+                        {% set totalP = totalP +  item.montantPaye %}
+					</tr>
+				{% endfor %}
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="6" class="no-border right">TOTAL</td>
+					<td class="tabletitle fs-12 right bold">{{totalM|number_format(2, '.', ' ')}}
+						{{setting.country.monnaieCode}}</td>
+                    <td class="tabletitle fs-12 right bold">{{totalP|number_format(2, '.', ' ')}}
+						{{setting.country.monnaieCode}}</td>
+				</tr>
+			</tfoot>
+		</table>
+
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} <b class="uppercase">{{ entete }}</b> {% endblock %}
+
+{% block body %}
+    <div class="card" style="display: flex;">
+        <div>
+            <p><b>{{ invoice.libelle }}</b></p>
+            <p>Reversement du propriétaire: <b>{{ repayment.owner.searchableTitle }}</b></p>                
+        </div>
+    </div>
+
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center">OPERATIONS</td>
+                <td class="center">DEPENSES</td>
+                <td class="center">RECETTES</td>
+            </tr>
+            <tbody class="fs-12">
+                {# ✅ TOTAL DES LOYERS ENCAISSES #}
+                <tr>
+                    <td class="left uppercase">TOTAL DES LOYERS ENCAISSES</td>
+                    <td class="right">0</td>
+                    <td class="right">{{ totalRecettes|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</td>
+                </tr>
+
+                {# ✅ CAUTION REÇUE - Affichée uniquement si présente #}
+                {% if totalCaution > 0 %}
+                    <tr>
+                        <td class="left uppercase">CAUTION REÇUE (payée une seule fois)</td>
+                        <td class="right">0</td>
+                        <td class="right">{{ totalCaution|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</td>
+                    </tr>
+                {% endif %}
+
+                {# ✅ COMMISSION #}
+                <tr>
+                    <td class="left">
+                        HONORAIRES DE L'AGENCE 
+                        {% if mandate.facturation == "PRC" %}
+                            ({{ tauxCommission|number_format(2, ',', ' ') }}%)
+                        {% elseif mandate.facturation == "MTN" %}
+                            (Montant fixe)
+                        {% elseif mandate.facturation == "GRT_LOYER" %}
+                            (Garantie Loyer)
+                        {% endif %}
+                    </td>
+                    <td class="right">{{ commission|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</td>
+                    <td class="right">0</td>
+                </tr>
+{% if totalChargesPrelevees > 0 %}
+            <tr>
+                <td class="left">
+                    CHARGES LOCATIVES PRÉLEVÉES
+                    <br>
+                    <small>({{ mandate.charge == 'PROPRIETAIRE' ? 'Reversées au propriétaire' : 'Conservées par l\'agence' }})</small>
+                </td>
+                <td class="right">{{ totalChargesPrelevees|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</td>
+                <td class="right"><small>0</small></td>
+            </tr>
+        {% endif %}
+                {# ✅ TVA SUR COMMISSION - Ligne séparée si supportée par le propriétaire #}
+                {% if mandate.taxeCommission == 'OUI' and mandate.tvaCommissionCharge == 'PROPRIETAIRE' %}
+                    <tr>
+                        <td class="left">
+                            <small style="margin-left: 20px;">
+                                TVA sur honoraires ({{ setting.tva }}%)
+                            </small>
+                        </td>
+                        <td class="right"><small>{{ tvaCom|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</small></td>
+                        <td class="right"><small>0</small>0</td>
+                    </tr>
+                {% elseif mandate.taxeCommission == 'OUI' and mandate.tvaCommissionCharge == 'AGENCE' %}
+                    <tr>
+                        <td class="left">
+                            <small style="margin-left: 20px;">
+                                <i>(TVA 18%: {{ tvaCom|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }} - supportée par l'agence)</i>
+                            </small>
+                        </td>
+                        <td class="right"><small>{{ tvaCom|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</small></td>
+                        <td class="right"><small>0</small></td>
+                    </tr>
+                {% endif %}
+
+                {# ✅ IMPÔT FONCIER - Seulement si applicable #}
+                {% if shouldApplyImpot %}
+                    <tr>
+                        <td class="left">
+                            IMPÔT FONCIER (12% annuel - {{ impotDetails.periodicite }})
+                        </td>
+                        <td class="right">{{ impot|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</td>
+                        <td class="right">0</td>
+                    </tr>
+                {% endif %}
+
+                {# ✅ DÉPENSES #}
+                {% for item in repayment.spents %}
+                    <tr>
+                        <td class="left">{{ item.motif | upper}}</td>
+                        <td class="right">{{ item.montant|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</td>
+                        <td class="right">0</td>
+                    </tr>
+                {% endfor %}
+
+                {# ✅ DÉPENSES PROPRIÉTAIRE (WITHDRAWLLS) #}
+                {% for item in repayment.withdrawlls %}
+                    <tr>
+                        <td class="left">{{ item.libelle | upper}}</td>
+                        <td class="right">{{ item.montant|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</td>
+                        <td class="right">0</td>
+                    </tr>
+                {% endfor %}
+
+                {# ✅ FINANCEMENTS #}
+                {% for item in repayment.optionFundings %}
+                    <tr>
+                        <td class="left">{{ item.libelle | upper}}</td>
+                        <td class="right">{{ item.mensualite|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</td>
+                        <td class="right">-</td>
+                    </tr>
+                {% endfor %}
+
+                {# ✅ OPTIONS PERSONNALISÉES (de la facture de reversement) #}
+                {% for item in invoice.options %}
+                    <tr>
+                        <td class="left">{{ item.libelle | upper}}</td>
+                        <td class="right">{{ item.total|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}</td>
+                        <td class="right">-</td>
+                    </tr>
+                {% endfor %}
+
+            </tbody>
+            <tfoot>
+                {# ✅ TOTAUX #}
+                <tr>
+                    <td colspan="1" class="no-border right ">TOTAUX</td>
+                    <td class="tabletitle fs-12 right bold">
+                        {{ totalDepenses|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}
+                    </td>
+                    <td class="tabletitle fs-12 right bold">
+                        {# Total recettes = loyers + caution (la caution est affichée séparément dans le corps) #}
+                        {{ (totalRecettes + totalCaution)|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}
+                    </td>
+                </tr>
+                
+                {# ✅ NET A PAYER #}
+                <tr>
+                    <td colspan="1" class="no-border right ">NET A PAYER</td>
+                    <td class="tabletitle fs-12 right bold" colspan="2">
+                        {{ netAPayer|number_format(0, ' ', ' ')}} {{ setting.country.monnaieCode }}
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    {# ✅ COMMENTAIRE #}
+    {% if repayment.comment %}
+        <br>
+        <div>
+            <p>
+                <b>COMMENTAIRE :</b>
+                <span>{{ repayment.comment }}</span>
+            </p>
+        </div>
+    {% endif %}
+
+    <br>
+    <p>
+        <b style="margin-bottom: 25px;">
+            Arrêté la présente facture à la somme de : {{ payeEnLettres }}
+        </b>
+    </p>
+    
+    <p>
+        Le client reconnait avoir reçu en reversement des loyers indiqués ci-dessus la somme de
+        <b class="red">{{ payeEnLettres }}</b> et donne ainsi décharge.
+    </p>
+
+    <div class="box-auto">
+        <div class="leftbox">
+            <p><b>{{ repayment.owner.searchableTitle }}</b>:</p>
+        </div>
+        <div class="rightbox right">
+            <p><b class="uppercase">Agence</b></p>
+        </div>
+    </div>
+    
+    {% if signcheck %}
+        <br><br>
+        <div class="box-auto">
+            <div class="rightbox right">
+                <img src="{{ signPath }}" alt="Signature" style="max-width: 150px; max-height: 80px;">
+            </div>
+        </div>
+    {% endif %}
+    
+{% endblock %}

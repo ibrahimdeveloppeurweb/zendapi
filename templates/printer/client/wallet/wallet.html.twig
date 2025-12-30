@@ -1,0 +1,237 @@
+
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="center" style="margin-bottom: 20px; background-color: #cfcfcf; padding: 10px;">
+        {{title}}
+    </div>
+    <p style="text-align :center;font-style: italic;font-size: 20px"><b>Période du 1er au 30 Avril 2024<b></p>
+    <p><b>Mandat : 8 Mme GNAE Paule Marcelle</b></p>
+    <p style="text-transform: uppercase"><b>adresse : Songon km17 institut Pasteur<b></p>
+    <p>Nous avons l'honneur de vous adresser le revelé de votre compte se <br>Présentant, sauf erreur ou omission, comme suite :</p>
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;"><b>N°<b></td>
+                <td class="center"><b>DATE<b></td>
+                <td class="center"><b>LIBELLES<b></td>
+                <td class="center"><b>DEBIT<b></td>
+                <td class="center"><b>CREDIT<b></td>
+                <td class="center"><b>SOLDE<b></td>
+            </tr>
+            <tbody class="fs-12">
+                {# {% set i = 0 %}
+                {% set total = 0 %}
+                {% for item in tenants %}
+                    {% set i = i + 1 %} #}
+                    <tr>
+                        <td class="center"></td>
+                        <td class="left"></td>
+                        <td class="left" style ="font-size: 16px"><b>Report solde Précédent<b></td>
+                        <td class="left"></td>
+                        <td class="center">51 739</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="left"></td>
+                        <td class="center"><b>LOCATAIRE<b></td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">05/04/2024</td>
+                        <td class="left">Règlement caution (02) mois par <br><b>GBADAMASSI Denis</b></td>
+                        <td class="left"></td>
+                        <td class="center">130 000</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="left">N°1</td>
+                        <td class="center">05/04/2024</td>
+                        <td class="left">Règlement loyer Avril 2024 par <b>GBADAMASSI<br>Denis Sstudio ST2 Q111/11029</b></td>
+                        <td class="left"></td>
+                        <td class="center">65 000</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">05/04/2024</td>
+                        <td class="left">Frais de gérance (8%)</td>
+                        <td class="center">5 200</td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="left">N°2</td>
+                        <td class="center">05/04/2024</td>
+                        <td class="left">Règlement loyer Mai 2024 par <b>GBADAMASSI<br>Denis Studio ST2 Q111/11029</b></td>
+                        <td class="left"></td>
+                        <td class="center">65 000</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="left"></td>
+                        <td class="center">05/04/2024</td>
+                        <td class="left">Frais de gérance (8%)</td>
+                        <td class="center">5 200</td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="left">N°3</td>
+                        <td class="center">08/04/2024</td>
+                        <td class="left">Règlement loyer Février 2024 par <b>M.GNAMIEN<br>Louis Patric A1 Q111/11064</b></td>
+                        <td class="left"></td>
+                        <td class="center">110 000</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">08/04/2024</td>
+                        <td class="left">Frais de gérance (8%)</td>
+                        <td class="center">5 200</td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="left">N°4</td>
+                        <td class="center">08/04/2024</td>
+                        <td class="left">Règlement loyer acompte janvier 2024 par <br><b>LOBOGNON Grah Appart C6 Q111/11066</b></td>
+                        <td class="left"></td>
+                        <td class="center">30000</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">08/04/2024</td>
+                        <td class="left">Frais de gérance (8%)</td>
+                        <td class="center">2 400</td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr> 
+                    <tr>
+                        <td class="left">N°5</td>
+                        <td class="center">09/04/2024</td>
+                        <td class="left">Règlement loyer Avril 2024 par <br><b>OUSSENI Saba Appart C3 Q111/11100</b></td>
+                        <td class="left"></td>
+                        <td class="center">55000</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">09/04/2024</td>
+                        <td class="left">Frais de gérance (8%)</td>
+                        <td class="center">4 400</td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="left">N°6</td>
+                        <td class="center">10/04/2024</td>
+                        <td class="left">Règlement loyer acompte Avril 2024 par <br><b>Bello Jean Mermoz Appart A1 Q112/11125</b></td>
+                        <td class="left"></td>
+                        <td class="center">80 000</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">10/04/2024</td>
+                        <td class="left">Frais de gérance (8%)</td>
+                        <td class="center">6 400</td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="left">N°7</td>
+                        <td class="center">15/04/2024</td>
+                        <td class="left">Règlement loyer acompte Avril 24 par <br><b>KONAN Kouame Fabrice Appart A4<br> Q112/11175</b></td>
+                        <td class="left"></td>
+                        <td class="center">28 800</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">15/04/2024</td>
+                        <td class="left">Frais de gérance (8%)</td>
+                        <td class="center">2 304</td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">24/04/2024</td>
+                        <td class="left">Virement permanent sur WITTI FINANCES</td>
+                        <td class="center">1 800 000</td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">24/04/2024</td>
+                        <td class="left" >Virement permanent sur WAVE <b>BE 1168</b></td>
+                        <td class="left"></td>
+                        <td class="center">72 000</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="center">26/04/2024</td>
+                        <td class="left" >Virement permanent sur espèce <b>BE 1171</b></td>
+                        <td class="left"></td>
+                        <td class="center">1 080 000</td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        <td class="left" rowspan="2"></td>
+                        <td class="center"><b>TOTAL</b></td>
+                        <td class="center"><b>2 366 504</b></td>
+                        <td class="center"><b>2 502 539</b></td>
+                        <td class="left"></td>
+                    </tr>
+                    <tr>
+                        <td class="center"></td>
+                        {# <td class="left"></td> #}
+                        <td class="center"><b>SOLDE</b></td>
+                        <td colspan="2" class="center"><b>136 035<b></td>
+                        <td></td>
+                        {# <td class="left"></td> #}
+                    </tr>
+                    {# {% set total = total + item.impaye %}
+                {% endfor %} #}
+            </tbody>
+            {# <tfoot>
+                <tr>
+                    <td colspan="6" class="no-border right">TOTAL IMPAYÉ</td>
+                    <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                </tr>
+            </tfoot> #}
+        </table>
+
+        <p style="text-align :center">Merci de bien vouloir vérifier l'excacitude de ce relevé. Il sera considéré<b></p>
+        <p style="text-align :center">approuvé sauf réclamation écrite de votre part dans les trente (30) jours qui</p>
+        <p style="text-align :center">suivant la réception dudit relevé</p>
+        <br>
+        <table class="fs-12" class="no-border">
+            <td  style="text-decoration: underline" class="no-border"><b>VISA AGENCE</b></td>
+            <td style="text-decoration: underline" class="no-border right"><b>VISA PROPRIETAIRE</b></td>
+        </table>
+    </div>
+{% endblock %}   

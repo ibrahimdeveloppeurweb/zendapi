@@ -1,0 +1,16 @@
+{% extends "printer/client/penality/penality_layout.html.twig" %}
+{# {% extends "printer/client/penality/layout.html.twig" %} #}
+
+{% block title %} {{title}} {% endblock %}
+
+{# {% block entete %} {{entete}} {% endblock %} #}
+
+{% block body %}
+    {% for item in 0..1 %}
+        {% if loop.last %}
+            <hr style="border: dashed; color: #ccc; margin: 15px 0;">
+        {% endif %}
+        {{ include('printer/client/penality/_find.html.twig') }}
+    {% endfor %}
+    
+{% endblock %}

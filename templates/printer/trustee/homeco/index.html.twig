@@ -1,0 +1,66 @@
+{% extends "shared/printer/client/layout_funds.html.twig" %}
+
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %} 
+ <div style="position: relative;top: -130px;width: 100%;color: #000 !important;">
+       {% if trustee is defined  and trustee != null  %}
+            <div style="width: 100%;clear: both;">
+                <p style="font-size: 35px; text-align: left; font-weight: 900px; color: #2a72aa;">
+                    {{ trustee.nom|upper }}
+                </p>
+            </div>
+        {% endif  %}
+        <hr>
+        <br>
+        <br>
+        <br>        
+    <div style="background-color: white;border: 2px ridge #1F2427;border-radius: 5px;width: 710px;font-weight: bold;font-size: 15px; padding: 3px;margin: auto" align="center">
+		<div style="padding: 0px;margin: 0px; "> {{title}}</div>
+	</div>
+        <br>
+        <br> 
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">                    
+                    <td class="center">LOT</td>
+                    <td class="center">PROPRIÉTAIRE</td>
+                    {% for colonne in colonnes %}
+                        <td class="center">{{ colonne }}</td>
+                    {% endfor %}
+                </tr>
+                <tbody class="fs-12">
+                    {% set column_sums = [] %}
+                    {% for colonne in colonnes %}
+                        {% set column_sum = 0 %}
+                        {% for item in homes %}
+                         {% for t in item.tantiemes %}
+                                {% set column_sum = column_sum + t.valeur %}
+                            {% endfor %}
+                        {% endfor %}
+                        {% set column_sums = column_sums|merge([column_sum]) %}
+                    {% endfor %}
+                    {% for item in homes %}
+                        <tr>
+                            <td class="left">{{ item.nom }}</td>
+                            <td class="left">{{ item.owner.nom }}</td>
+                            {% for t in item.tantiemes %}
+                                <td class="left">{{ t.valeur }}</td>
+                            {% endfor %}                            
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td class="center" colspan="2"><strong>Total</strong></td>
+                        {% for sum in totals %}
+                            <td class="center"><strong>{{ sum.total| number_format(0, ' ', ' ')  }}</strong></td>
+                        {% endfor %}
+                    </tr>
+                </tbody> 
+            </table>
+
+        </div>
+    </div>
+{% endblock %}

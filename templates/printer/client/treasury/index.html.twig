@@ -1,0 +1,47 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">LIBELLE</td>
+                <td class="center">TYPE</td>            
+                <td class="center">GÉRANT</td>
+                <td class="center">SEUIL MIN</td>
+                <td class="center">SEUIL MAX</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% set totalMin = 0 %}
+                {% set totalMax = 0 %}
+                {% for item in treasuries %}
+                    {% set i = i + 1 %}              
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.nom}}</td>
+                        <td class="left">{{item.type}}</td>
+                        <td class="left">{{item.gerant.prenom}} {{item.gerant.nom}}</td>
+                        <td class="right">{{item.seuilMin|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        <td class="right">{{item.seuilMax|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    </tr>
+                    {% set totalMin = totalMin + item.seuilMin %} 
+                    {% set totalMax = totalMax + item.seuilMax %} 
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 bold right">{{totalMin|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                    <td class="tabletitle fs-12 bold right">{{totalMax|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}     

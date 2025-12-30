@@ -1,0 +1,81 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{title}} {% endblock %}
+
+{% block body %}
+    {% for folder in counts %}
+        <div style="page-break-after: always;margin-left: -30px;margin-right: -20px; padding-left: -30px;padding-right: -30px">
+            <br>
+            <div style="margin: 20px">
+                <table style="border: none; margin-top: -2%; margin-bottom: 10px;">
+                    <tbody>
+                        <tr>
+                            <td width="50px" height="50px" style="border: none;">
+                                <div style="min-height: 100px;min-width: 300px;">
+                                    <div style="padding: 5px;"><span style="text-decoration: underline;font-weight: bold;">Matricule</span> : {{folder.customer.code}}<br></div>
+                                    <div style="padding: 5px;"><span style="text-decoration: underline;font-weight: bold;">N° Dossier</span> : {{folder.code}}<br></div>
+                                    <div style="padding: 5px;"><span style="text-decoration: underline;font-weight: bold;">Programme</span> : {{folder.projet}}<br></div>
+                                    <div style="padding: 5px;font-weight: bold;"><span style="text-decoration: underline;">Montant facture</span> : {{folder.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}<br></div>
+                                </div>
+                            </td>
+                            <td width="50px" height="50px">
+                                <div style="min-height: 100px;min-width: 300px;">
+                                    <div style="padding: 10px; text-align: center; text-decoration: underline;font-weight: bold;">ACQUEREUR<br></div>
+                                    <div style="padding: 5px; text-align: center;font-weight: bold;">{{folder.customer.nom}} <br></div>
+                                    <div style="padding: 10px;text-align: center;">{{folder.customer.telephone}}<br></div>
+                                    <div style="padding: 10px;text-align: center;text-decoration: underline;">{{folder.customer.email}}<br></div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                {% if (dateD is defined and dateD != 'null' and dateD != null) or (dateF is defined and dateF != 'null' and dateF != null) %}
+                    <p align="center" style="font-weight: bold;font-size: 17px;color: black;">
+                        PÉRIODE : du {{ dateD is defined and dateD != 'null' and dateD != null ? dateD|format_datetime(pattern="dd MMMM y", locale='fr') : null }} au 
+                        {{ dateF is defined and dateF != 'null' and dateF != null ? dateF|format_datetime(pattern="dd MMMM y", locale='fr') : (dateD is defined and dateD != 'null' and dateD != null ? "NOW"|format_datetime(pattern="dd MMMM y", locale='fr') : null) }}
+                    </p>
+                {% endif %}
+                <div style="height: 75px;"></div>
+                <table style="margin-top: -9%; margin-bottom: 10px;">
+                    <tbody class="fs-12">
+                        <tr class="tabletitle fs-12">
+                            <td>DATE</td>
+                            <td>RÉFÉRENCE</td>
+                            <td>DÉBIT</td>
+                            <td>CRÉDIT</td>
+                            <td>SOLDE</td>
+                            <td>MODE DE PAIEMENT</td>
+                        </tr>
+                        <tr>
+                            <td>{{ folder.invoice.date|date('d-m-Y') }}</td>
+                            <td>Facture N° {{ folder.invoice.code }}</td>
+                            <td>{{ 0 }}</td>
+                            <td>{{folder.montant|number_format(0, ' ', ' ')}}</td>
+                            <td>{{folder.montant|number_format(0, ' ', ' ')}}</td>
+                            <td></td>
+                        </tr>
+                        {% set totalC = 0 %}
+                        {% set result = folder.montant %}
+                        {% for item in folder.invoice.payments %}
+                            {% set totalC = totalC + item.montant %}
+                            {% set result = result - item.montant %}
+                            <tr>
+                                <td>{{item.date|date('d-m-Y') }}</td>
+                                <td>Versement N° {{ item.code }}</td>
+                                <td>{{item.montant|number_format(0, ' ', ' ')}}</td>
+                                <td>{{ 0 }}</td>
+                                <td>{{result|number_format(0, ' ', ' ')}}</td>
+                                <td>{{item.mode == 'ESPECE' or item.mode == 'MOBILE MONEY' ? '' : item.source}}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <br>
+            <p align="right" style="font-weight: bold; font-size: 20px;color: black;margin-top: 10%;margin-right: 40px"><span style="text-decoration: underline;">La Comptabilité</span> </p>       
+        </div>
+    {% endfor %}
+{% endblock %}

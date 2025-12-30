@@ -1,0 +1,83 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = terminate.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                <p>Code: <b>{{ terminate.code }}</b></p>
+                <p>Client: <b>{{terminate.signe }}</b></p>
+                <p>Signe: <b>{{terminate.folder.customer.searchableTitle }}</b></p>
+                <p>Dossier: <b>{{ terminate.folder.libelle }}</b></p>
+                <p>Montant des biens: <b>{{ terminate.montant|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Montant HT: <b>{{ terminate.montantHt|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Montant TVA: <b>{{ terminate.montantTva|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Remise: <b>{{ terminate.montantRemise|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            </div>
+            <div style="float: right;">
+                <p>Montant TTC: <b>{{ terminate.montantTtc|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Montant des biens: <b>{{ terminate.folder.montantBien|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Montant percu par l'agence: <b>{{ terminate.montantAgence|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Date: <b>{{ terminate.date|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Créer le: <b>{{ terminate.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ terminate.createBy.nom }} {{ terminate.createBy.prenom }}</b></p>
+                <p>Modifier le: <b>{{ terminate.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ terminate.update }}</b></p>
+            </div>
+        </div>
+    </div>
+    
+    {% if terminate.folder.houses|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="6" class="center" style="background: transparent; color: #000">Liste des biens</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center">LIBELLE</td>
+                    <td class="center">PRIX U.</td>
+                    <td class="center">QTE </td>
+                    <td class="center">TVA</td>
+                    <td class="center">REMISE</td>
+                    <td class="center">TOTAL</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% for item in terminate.folder.houses %}
+                        <tr>
+                            <td class="left">{{item.libelle }}</td>
+                            <td class="right">{{item.prix|number_format(0, ' ', ' ')}}</td>
+                            <td class="center">{{item.qte }}</td>
+                            <td class="right">{{item.tva }} %</td>
+                            <td class="right">{{item.remise}}</td>
+                            <td class="right">{{item.total|number_format(0, ' ', ' ')}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5" class="no-border right">TOTAL HT</td>
+                        <td class="tabletitle fs-12 right bold">{{terminate.invoice.montantHt|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="5" class="no-border right">TOTAL REMISE</td>
+                        <td class="tabletitle fs-12 right bold">{{terminate.invoice.montantRemise|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="5" class="no-border right">TOTAL TVA</td>
+                        <td class="tabletitle fs-12 right bold">{{terminate.invoice.montantTva|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                    <tr>
+                        <td colspan="5" class="no-border right">TOTAL TTC</td>
+                        <td class="tabletitle fs-12 right bold">{{terminate.invoice.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}   

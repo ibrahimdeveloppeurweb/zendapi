@@ -1,0 +1,91 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    <h2 style="font-size: 20px;">Bonjour {{ Commercial.civilite ~ ' ' ~ Commercial.nom }}<br></h2>
+                                                                    {# <h2 style="font-size: 20px;">Bonjour[Nom du commercial]<br></h2> #}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous avons le plaisir de vous informer que vous avez été assigné(e) au suivi et à la gestion d'un nouveau prospect prometteur {{ '&#128522;&#128522;&#128522;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous trouverez ci-dessous les détails {{ '&#128071;' }} :</p>
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom du prospect : {{ nom }} </span> </p>
+                                                                           
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Date d’affectation : [Date d'affectation] </span> </p> #}
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Date d’affectation : {{ attribuate.createdAt| date("d/m/Y") }} </span> </p>
+                                                                        {# {{  }}    #}
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Affecter par : [Affecter par] </span> </p>
+                                                                        {# {{  }}    #}
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Pour améliorer la prise en charge d'un lead et augmenter les chances de le convertir en souscription, voici quelques conseils :</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Réactivité rapide : Répondez rapidement aux demandes d'information ou aux requêtes des leads, idéalement dans les premières heures suivant leur contact. La rapidité montre que vous êtes attentif à leurs besoins {{'&#9889;'}}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Personnalisation : Personnalisez vos communications en utilisant le nom du lead et en faisant référence à des détails spécifiques de sa demande. Cela montre que vous avez pris le temps de le comprendre {{'&#9997;'}}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Établissez une relation : Engagez-vous dans une conversation authentique plutôt que de simplement vendre. Posez des questions pour comprendre leurs besoins et proposez des solutions adaptées {{'&#10068;'}}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous prions de bien vouloir vous connecter à votre CRM pour un bon suivi de la gestion {{ '&#10069;&#10069;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Éducation : Fournissez des informations utiles et pertinentes sur les offres. Montrez en quoi il répond aux besoins spécifiques du lead {{ '&#128442;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Suivi continu : Restez en contact régulièrement avec le lead. Le suivi est essentiel pour entretenir l'intérêt et répondre à d'éventuelles questions supplémentaires {{ '&#128202;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Faire reporting dans le CRM afin de facilité le suivi du lead {{ '&#128221;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Cordialement {{ '&#128522;&#128522;&#128522;' }},</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %}

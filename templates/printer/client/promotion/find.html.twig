@@ -1,0 +1,192 @@
+{# {% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = promotion.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div>
+        {% if promotion.photoSrc %}
+            <div>
+                <img src="{{promotion.photoSrc}}" alt="{{ promotion.libelle }}" width="155px;" style="border-radius: 10px;">
+            </div>
+        {% else %}
+            LA PHOTO ICI
+        {% endif %}
+    </div>
+
+    <div class="box">
+        <div class="leftbox">
+            <p>Code: <b>{{ promotion.code }}</b></p>
+            <p>Libellé: <b>{{ promotion.libelle }}</b></p>
+            <p>Date: <b>{{ promotion.date|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></p>
+            <p>Etat: <b>{{ promotion.etat }}</b></p>
+            <p>Superficie: <b>{{ promotion.superficie }} m²</b></p>
+            <p>Nombre de maison: <b>{{ promotion.nbrMaison }}</b></p>
+            <p>Ville: <b>{{ promotion.ville }}</b></p>
+            <p>Commune: <b>{{ promotion.commune }}</b></p>
+            <p>Quartier: <b>{{ promotion.quartier }}</b></p>
+            <p>Longitude: <b>{{ promotion.lng }}</b></p>
+            <p>Latitude: <b>{{ promotion.lat }}</b></p>
+        </div>
+        <div class="rightbox right">
+            <p style="text-align: left">Surface bati: <b>{{ promotion.surfaceBati }}</b></p>
+            <p style="text-align: left">Chiffre d'affaire: <b>{{ promotion.montantCr|number_format(0, ' ', ' ') }}</b></p>
+            <p style="text-align: left">Coût construction: <b>{{ promotion.montantCc|number_format(0, ' ', ' ') }}</b></p>
+            <p style="text-align: left">Coût administratif: <b>{{ promotion.montantAdmin|number_format(0, ' ', ' ') }}</b></p>
+            <p style="text-align: left">Coût VRD: <b>{{ promotion.montantVrd|number_format(0, ' ', ' ') }}</b></p>
+            <p style="text-align: left">Créer le: <b>{{ promotion.createdAt|format_datetime(pattern="dd/MM/Y hh:mm:ss", locale='fr') }}</b></p>
+            <p style="text-align: left">Par: <b>{{ promotion.createBy.nom }} {{ promotion.createBy.prenom }}</b></p>
+            <p style="text-align: left">Modifier le: <b>{{ promotion.updatedAt|format_datetime(pattern="dd/MM/Y hh:mm:ss", locale='fr') }}</b></p>
+            <p style="text-align: left">Par: <b>{{ promotion.update }}</b></p>
+        </div>
+    </div>
+    <br>
+    {% if promotion.homes|length > 0 %}
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="7" class="center" style="background: transparent; color: #000">
+                        LISTE DES MAISONS / APPARTEMENTS
+                    </td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center" style="width: 2em;">N°</td>
+                    <td class="center">CODE</td>
+                    <td class="center" style="width:6em;">ETAT </td>
+                    <td class="center" style="width:5em;">ILOT</td>
+                    <td class="center" style="width:5em;">LOT</td>
+                    <td class="center">SUPERFICIE</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% set total = 0 %}
+                    {% for item in promotion.homes %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{ i }}</td>
+                            <td class="left">{{item.code}}</td>
+                            <td class="left">{{item.etat}}</td>
+                            <td class="left">N° {{item.ilot}}</td>
+                            <td class="left">N° {{item.lot}}</td>
+                            <td class="left">{{item.superficie}} m²</td>
+                            <td class="right">{{item.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        </tr>
+                        {% set total = total + item.montant %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="6" class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %} #}
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = promotion.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    
+
+    <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                <p>Code: <b>{{ promotion.code }}</b></p>
+                <p>Libellé: <b>{{ promotion.libelle }}</b></p>
+                <p>Date: <b>{{ promotion.date|format_datetime(pattern="dd MMMM Y", locale='fr') }}</b></p>
+                <p>Etat: <b>{{ promotion.etat }}</b></p>
+                <p>Superficie: <b>{{ promotion.superficie }} m²</b></p>
+                <p>Nombre de maison: <b>{{ promotion.nbrMaison }}</b></p>
+                <p>Ville: <b>{{ promotion.ville }}</b></p>
+                <p>Commune: <b>{{ promotion.commune }}</b></p>
+                <p>Quartier: <b>{{ promotion.quartier }}</b></p>
+                <p>Longitude: <b>{{ promotion.lng }}</b></p>
+            </div>
+            <div style="float: right;margin-top: -32%;">
+                <p style="text-align: left">Latitude: <b>{{ promotion.lat }}</b></p>
+                <p style="text-align: left">Surface bati: <b>{{ promotion.surfaceBati }}</b></p>
+                <p style="text-align: left">Chiffre d'affaire: <b>{{ promotion.montantCr|number_format(0, ' ', ' ') }}</b></p>
+                <p style="text-align: left">Coût construction: <b>{{ promotion.montantCc|number_format(0, ' ', ' ') }}</b></p>
+                <p style="text-align: left">Coût administratif: <b>{{ promotion.montantAdmin|number_format(0, ' ', ' ') }}</b></p>
+                <p style="text-align: left">Coût VRD: <b>{{ promotion.montantVrd|number_format(0, ' ', ' ') }}</b></p>
+                <p style="text-align: left">Créer le: <b>{{ promotion.createdAt|format_datetime(pattern="dd/MM/Y hh:mm:ss", locale='fr') }}</b></p>
+                <p style="text-align: left">Par: <b>{{ promotion.createBy.nom }} {{ promotion.createBy.prenom }}</b></p>
+                <p style="text-align: left">Modifier le: <b>{{ promotion.updatedAt|format_datetime(pattern="dd/MM/Y hh:mm:ss", locale='fr') }}</b></p>
+                <p style="text-align: left">Par: <b>{{ promotion.update }}</b></p>
+            </div>
+        </div>
+    </div>
+    
+    <br>
+    {% if promotion.homes|length > 0 %}
+        <div style="margin-top: 10px;">
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                    <tr class="tabletitle fs-12">
+                        <td colspan="7" class="center" style="background: transparent; color: #000">
+                            LISTE DES MAISONS / APPARTEMENTS
+                        </td>
+                    </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center" style="width: 1em;">N°</td>
+                    <td class="center">CODE</td>
+                    <td class="center">ETAT</td>
+                    <td class="center">ILOT</td>
+                    <td class="center">LOT</td>
+                    <td class="center">SUPERFICIE</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                        {% set total = 0 %}
+                        {% for item in promotion.homes %}
+                            {% set i = i + 1 %}
+                            <tr>
+                                <td class="center">{{ i }}</td>
+                                <td class="left">{{item.code}}</td>
+                                <td class="left">{{item.etat}}</td>
+                                <td class="left">N°{{item.ilot}}</td>
+                                <td class="left">N°{{item.lot}}</td>
+                                <td class="left">{{item.superficie}} m²</td>
+                                <td class="right">{{item.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                            </tr>
+                            {% set total = total + item.montant %}
+                        {% endfor %}
+                </tbody>
+                <tfoot>
+                        <tr>
+                            <td colspan="6" class="no-border right">TOTAL</td>
+                            <td class="tabletitle fs-12 right bold">{{total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                        </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div>
+        {% if promotion.photoSrc %}
+            <div>
+                <img src="{{promotion.photoSrc}}" alt="{{ promotion.libelle }}" width="155px;" style="border-radius: 10px;">
+            </div>
+        {% else %}
+            LA PHOTO ICI
+        {% endif %}
+    </div>
+    {% endif %}
+{% endblock %}
+{# 
+
+ #}

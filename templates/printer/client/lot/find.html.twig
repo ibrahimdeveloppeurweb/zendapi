@@ -1,0 +1,29 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                <p>Code: <b>{{ lot.code }}</b></p>
+                <p>Numero: <b>{{ lot.numero }}</b></p>
+                <p>Lotissement: <b>{{ lot.islet.subdivision.nom }}</b></p>
+                <p>Superficie: <b>{{ lot.superficie }} m²</b></p>
+                <p>Ilot: <b>N° {{ lot.islet.numero }}</b></p>
+                <p>Montant: <b>{{ lot.montant }} Lot(s)</b></p>
+                <p>Acquereur: <b>{{ lot.acquereur }} Lot(s)</b></p>
+            </div>
+            <div style="float: right;">
+                <p>Espace: <b>{{ lot.espace ? "ESPACE VERT" : "ILOT DISPONIBLE" }}</b></p>
+                <p>Etat: <b>{{ lot.etat }} Lot(s)</b></p>
+                <p>Créer le: <b>{{ lot.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ lot.createBy.nom }} {{ lot.createBy.prenom }}</b></p>
+                <p>Modifier le: <b>{{ lot.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+                <p>Par: <b>{{ lot.update }}</b></p>
+            </div>
+        </div>
+    </div>
+{% endblock %}   

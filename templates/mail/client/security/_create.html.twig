@@ -1,0 +1,294 @@
+{# {% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    <h2 style="font-size: 20px;">Bienvenue {{ user.civilite ~ ' ' ~ user.nom }}, nous sommes heureux de votre arrivée sur ZenAPI !<br></h2>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        {% if user.owner %}
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes heureux de vous annoncer que votre compte propriétaire a été créé avec succès </p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous pouvez maintenant accéder à tous les services proposés sur notre plateforme en utilisant les informations de connexion suivantes :</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Adresse e-mail : </span>{{ user.email }}</p>   
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Mot de passe : </span>{{ password }}</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous recommandons de conserver ces informations en lieu sûr et de ne pas les partager avec des tiers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">1 - Aller dans la rubrique "Propriétaire"  puis créer un nouveau propriétaire</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">2 - Dans la rubrique "Biens" Ajouter un nouveau bien.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">3 - Dans la rubrique "locative" ajouter les locatives de votre biens et configurant le coût des loyers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">4 - Dans la rubrique "Locataire" veuillez créer un nouveau locataire.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">5 - Dans la rubrique "Contrat" créer le contrat du locataire. Puis valider le contrat</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">6 - Une fois le contrat valider vous pouvez procéder à l'impression de "la facture d'entrée"  et effectuer le paiement.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">7 - Dans l'onglet "Réclamation" vous avez droit de faire faire et voir les reclamations</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">8 - Locataire, depuis son application mobile peux procéder au paiement digital de la facture et des loyers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">NB: Si vous choisissez l'option signature numérique le locataire sera invité depuis l'application mobile à la signature du contrat.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Pour faciliter le paiement de votre loyer, nous vous invitons à utiliser notre application mobile ZenAPI. Cette application vous permet de régler votre loyer en ligne en quelques clics, en utilisant Mobile Money ou une carte Visa, Mastercard.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Merci.</p>
+                                                                        {% endif %}
+
+                                                                        {% if user.tenant %}    
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes heureux de vous annoncer que votre compte locataire a été créé avec succès </p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous pouvez maintenant accéder à tous les services proposés sur notre plateforme en utilisant les informations de connexion suivantes :</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Adresse e-mail : </span>{{ user.email }}</p>   
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Mot de passe :</span> {{ password }}</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous recommandons de conserver ces informations en lieu sûr et de ne pas les partager avec des tiers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">1 - Aller dans la rubrique "locataire"  puis créer un nouveau locataire</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">2 - Dans la rubrique "Contrat" afin de soumette un demande de renouvellemnt ou de resiliation de contract.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">3 - Dans la rubrique "Etat des lieux" ajouter un etat des lieux.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">4 - Dans la rubrique "Factures" afin de voir le montant de sa facture ou si il ya une pénalité en cours .</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">5 - Dans la rubrique "Paiement" afin d'effectuer le paiement du loyer.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">6 - Dans l'onglet "Réclamation" vous avez droit de faire faire et voir les reclamations</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">7 - Locataire, depuis son application mobile peux procéder au paiement digital de la facture et des loyers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">NB: Si vous choisissez l'option signature numérique le locataire sera invité depuis l'application mobile à la signature du contrat.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Pour faciliter le paiement de votre loyer, nous vous invitons à utiliser notre application mobile ZenAPI. Cette application vous permet de régler votre loyer en ligne en quelques clics, en utilisant Mobile Money ou une carte Visa, Mastercard.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Merci.</p>
+                                                                        {% endif %}
+
+                                                                        {% if user.customer %}
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes heureux de vous annoncer que votre compte client a été créé avec succès</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous pouvez maintenant accéder à tous les services proposés sur notre plateforme en utilisant les informations de connexion suivantes :</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Adresse e-mail : </span>{{ user.email }}</p>   
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Mot de passe : </span>{{ password }}</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous recommandons de conserver ces informations en lieu sûr et de ne pas les partager avec des tiers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">1 - Aller dans la rubrique "client"  puis créer un nouveau client</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">2 - Dans la rubrique "Dossier" afin de soumette un demande de mutation ou de resiliation de Dossier.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">3 - Dans la rubrique "Paiement" afin d'effectuer le paiement en fonction de son type de facture .</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">4 - Dans l'onglet "Réclamation" vous avez droit de faire faire et voir les reclamations</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">5 - client, depuis son application mobile peux procéder au paiement digital de la facture et des loyers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">NB: Si vous choisissez l'option signature numérique le locataire sera invité depuis l'application mobile à la signature du contrat.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Pour faciliter le paiement de votre loyer, nous vous invitons à utiliser notre application mobile ZenAPI. Cette application vous permet de régler votre loyer en ligne en quelques clics, en utilisant Mobile Money ou une carte Visa, Mastercard.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Merci.</p>
+                                                                        {% endif %}
+
+                                                                        {% if user.agency %}
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes heureux de vous annoncer que votre compte agence a été créé avec succès</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous pouvez maintenant accéder à tous les services proposés sur notre plateforme en utilisant les informations de connexion suivantes :</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Adresse e-mail : {{ user.email }}</p>   
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Mot de passe : {{ password }}</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous recommandons de conserver ces informations en lieu sûr et de ne pas les partager avec des tiers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">1 - Accès a toute la platforme ZenAPI</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">2 - Dans l'onglet "Tiers" vous avez accès à l'ensemble des actions a éffectuer concernant Propriétaire,locataire & client.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">3 - Dans l'onglet "patrimoines" vous permettra la mise en œuvre des projets de lotissement et de promotion immobilière, en aidant les promoteurs immobiliers à trouver des terrains, à obtenir les permis nécessaires et à promouvoir les projets auprès des acheteurs potentiels. </p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">4 - Dans l'onglet "intervention" vous permettra offrir une variété de services d'intervention et de prestation pour les propriétaires et les locataires de propriétés, allant de la gestion locative à la gestion de patrimoine immobilier, en passant par la gestion de projet et la gestion des sinistres.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">5 - Dans l'onglet "Trésorerie" vous permettra une variété de services de gestion de la trésorerie et de demande de fonds pour les propriétaires et les promoteurs immobiliers, allant de la recherche de financement à la gestion des garanties</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">6 - Dans l'onglet "Rapport" vous permettra une variété de services de production de rapports pour les propriétaires et les investisseurs immobiliers, allant de l'analyse des tendances du marché à l'évaluation des propriétés. Les rapports fournis par les agences immobilières peuvent aider les propriétaires et les investisseurs immobiliers à prendre des décisions éclairées en matière de gestion de leur patrimoine immobilier.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">7 - Dans l'onglet "Extra" vous avez droit à la geolocalisation des bien & un calendrier detailés contenant les differentes date concernant les contrats , mandat et dossier des tiers</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">8 - Dans l'onglet "Réclamation" vous avez droit de faire faire et voir les reclamations</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold"> NB: Si vous choisissez l'option signature numérique le locataire sera invité depuis l'application mobile à la signature du contrat.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Pour faciliter le paiement de votre loyer, nous vous invitons à utiliser notre application mobile ZenAPI. Cette application vous permet de régler votre loyer en ligne en quelques clics, en utilisant Mobile Money ou une carte Visa, Mastercard.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Merci.</p>
+                                                                        {% endif %}
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %} #}
+
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+    <table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    <h2 style="font-size: 20px;">Bienvenue {{ user.civilite ~ ' ' ~ user.nom }}, nous sommes heureux de votre arrivée sur ZenAPI !<br></h2>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        {% if user.roles()|length > 0 and user.roles()[0] == 'ROLE_USER_OWNER' %}
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes heureux de vous annoncer que votre compte propriétaire a été créé avec succès </p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous pouvez maintenant accéder à tous les services proposés sur notre plateforme en utilisant les informations de connexion suivantes :</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Adresse e-mail : </span>{{ user.email }}</p>   
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Mot de passe : </span>{{ password }}</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous recommandons de conserver ces informations en lieu sûr et de ne pas les partager avec des tiers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px;">En tant que propriétaire, vous avez la possibilité de bénéficier d'une gestion numérique offerte par votre agence immobilière, <span style="font-weight: bolder">Immo-solo</span>,  afin d'améliorer votre expérience en tant que propriétaire.</p>  
+                                                                            <p style="margin: 10px 0; padding: 3px;">Pour commencer, veuillez suivre ces étapes simples : </p>  
+                                                                            <p style="margin: 10px 0; padding: 3px; font-weight: bold;text-align: justify;">1. Rendez-vous sur App Store (pour les utilisateurs iOS)
+                                                                             ou Google Play Store (pour les utilisateurs Android). </p>
+                                                                            <p style="margin: 10px 0; padding: 5px; font-weight: bold;text-align: justify;">2. Dans la barre de recherche, tapez "ZenAPI" et appuyez sur Rechercher. </p>
+                                                                            <p style="margin: 10px 0; padding: 5px; font-weight: bold;text-align: justify;">3. Sélectionnez notre application dans les résultats de la recherche et appuyez sur "Installer" pour télécharger l'application sur votre appareil.</p>
+                                                                            <p style="margin: 10px 0; padding: 5px; font-weight: bold;text-align: justify;">3. Connectez-vous à l'interface de connexion en utilisant l'identifiant et le mot de passe que vous avez reçus par e-mail précédemment.</p>
+                                                                            <p style="margin: 10px 0; padding: 5px;">Nous sommes heureux de répondre à toutes vos questions, il vous suffit de répondre à cet e-mail!</p>
+                                                                            <p style="margin: 10px 0; padding: 3px;">Nous sommes impatients de travailler avec vous et de rendre la gestion de vos propriétés plus facile que jamais.</p>
+                                                                        {% endif %}
+
+                                                                        {% if user.roles()|length > 0 and user.roles()[0] == 'ROLE_USER_TENANT' %}
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes heureux de vous annoncer que votre compte locataire a été créé avec succès </p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous pouvez maintenant accéder à tous les services proposés sur notre plateforme en utilisant les informations de connexion suivantes :</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Adresse e-mail : </span>{{ user.email }}</p>   
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Mot de passe :</span> {{ password }}</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous recommandons de conserver ces informations en lieu sûr et de ne pas les partager avec des tiers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px;">En tant que locataire, vous avez la chance de bénéficier d'une gestion digitale offerte par votre agence, <span style="font-weight: bolder">{{ user.agency.nom }}</span>, afin d'améliorer votre expérience en tant que locataire.</p>  
+                                                                            <p style="margin: 10px 0; padding: 3px;">Veuillez suivre quelques étapes simples pour commencer : </p>  
+                                                                            <p style="margin: 10px 0; padding: 3px; font-weight: bold;text-align: justify;">1. Rendez-vous sur votre App Store (pour les utilisateurs iOS)
+                                                                             ou Google Play Store (pour les utilisateurs Android). </p>
+                                                                            <p style="margin: 10px 0; padding: 5px; font-weight: bold;text-align: justify;">2. Dans la barre de recherche, tapez "ZenAPI" et appuyez sur Rechercher. </p>
+                                                                            <p style="margin: 10px 0; padding: 5px; font-weight: bold;text-align: justify;">3. Sélectionnez notre application dans les résultats de la recherche et appuyez sur "Installer" pour télécharger l'application sur votre appareil.</p>
+                                                                            <p style="margin: 10px 0; padding: 5px; font-weight: bold;text-align: justify;">3. Connectez-vous à l'interface de connexion en utilisant l'identifiant et le mot de passe que vous avez reçus par e-mail précédemment.</p>
+                                                                            <p style="margin: 10px 0; padding: 5px;">Nous sommes heureux de répondre à toutes vos questions, il vous suffit de répondre à cet e-mail!</p>
+                                                                            <p style="margin: 10px 0; padding: 3px;">Nous sommes impatients de travailler avec vous et de rendre la gestion de vos propriétés plus facile que jamais.</p>
+                                                                        {% endif %}
+
+                                                                        {% if user.roles()|length > 0 and user.roles()[0] == 'ROLE_USER_CUSTOMER' %}
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes heureux de vous annoncer que votre compte client a été créé avec succès</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous pouvez maintenant accéder à tous les services proposés sur notre plateforme en utilisant les informations de connexion suivantes :</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Adresse e-mail : </span>{{ user.email }}</p>   
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Mot de passe : </span>{{ password }}</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous recommandons de conserver ces informations en lieu sûr et de ne pas les partager avec des tiers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px;">En tant que client, vous avez la possibilité de bénéficier d'une gestion numérique offerte par votre agence immobilière, <span style="font-weight: bolder">{{ user.agency.nom }}</span>,afin d'améliorer votre expérience en tant que client.</p>  
+                                                                            <p style="margin: 10px 0; padding: 3px;">Pour commencer, veuillez suivre ces étapes simples : </p>  
+                                                                            <p style="margin: 10px 0; padding: 3px; font-weight: bold;text-align: justify;">1. Rendez-vous sur App Store (pour les utilisateurs iOS)
+                                                                             ou Google Play Store (pour les utilisateurs Android). </p>
+                                                                            <p style="margin: 10px 0; padding: 5px; font-weight: bold;text-align: justify;">2. Dans la barre de recherche, tapez "ZenAPI" et appuyez sur Rechercher. </p>
+                                                                            <p style="margin: 10px 0; padding: 5px; font-weight: bold;text-align: justify;">3. Sélectionnez notre application dans les résultats de la recherche et appuyez sur "Installer" pour télécharger l'application sur votre appareil.</p>
+                                                                            <p style="margin: 10px 0; padding: 5px; font-weight: bold;text-align: justify;">3. Connectez-vous à l'interface de connexion en utilisant l'identifiant et le mot de passe que vous avez reçus par e-mail précédemment.</p>
+                                                                            <p style="margin: 10px 0; padding: 5px;">Nous sommes heureux de répondre à toutes vos questions, il vous suffit de répondre à cet e-mail!</p>
+                                                                            <p style="margin: 10px 0; padding: 3px;">Nous sommes impatients de travailler avec vous et de rendre la gestion de vos propriétés plus facile que jamais.</p>
+                                                                        {% endif %}
+
+                                                                        {% if user.roles()|length > 0 and user.roles()[0] == 'ROLE_USER_AGENCY' %}
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous sommes heureux de vous annoncer que votre compte agence a été créé avec succès</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous pouvez maintenant accéder à tous les services proposés sur notre plateforme en utilisant les informations de connexion suivantes :</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Adresse e-mail : {{ user.email }}</p>   
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Mot de passe : {{ password }}</p>
+                                                                            ------------------------------------------
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous recommandons de conserver ces informations en lieu sûr et de ne pas les partager avec des tiers.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">1 - Accès a toute la platforme ZenAPI</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">2 - Dans l'onglet "Tiers" vous avez accès à l'ensemble des actions a éffectuer concernant Propriétaire,locataire & client.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">3 - Dans l'onglet "patrimoines" vous permettra la mise en œuvre des projets de lotissement et de promotion immobilière, en aidant les promoteurs immobiliers à trouver des terrains, à obtenir les permis nécessaires et à promouvoir les projets auprès des acheteurs potentiels. </p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">4 - Dans l'onglet "intervention" vous permettra offrir une variété de services d'intervention et de prestation pour les propriétaires et les locataires de propriétés, allant de la gestion locative à la gestion de patrimoine immobilier, en passant par la gestion de projet et la gestion des sinistres.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">5 - Dans l'onglet "Trésorerie" vous permettra une variété de services de gestion de la trésorerie et de demande de fonds pour les propriétaires et les promoteurs immobiliers, allant de la recherche de financement à la gestion des garanties</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">6 - Dans l'onglet "Rapport" vous permettra une variété de services de production de rapports pour les propriétaires et les investisseurs immobiliers, allant de l'analyse des tendances du marché à l'évaluation des propriétés. Les rapports fournis par les agences immobilières peuvent aider les propriétaires et les investisseurs immobiliers à prendre des décisions éclairées en matière de gestion de leur patrimoine immobilier.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">7 - Dans l'onglet "Extra" vous avez droit à la geolocalisation des bien & un calendrier detailés contenant les differentes date concernant les contrats , mandat et dossier des tiers</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">8 - Dans l'onglet "Réclamation" vous avez droit de faire faire et voir les reclamations</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold"> NB: Si vous choisissez l'option signature numérique le locataire sera invité depuis l'application mobile à la signature du contrat.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold; text-align: justify;">Pour faciliter le paiement de votre loyer, nous vous invitons à utiliser notre application mobile ZenAPI. Cette application vous permet de régler votre loyer en ligne en quelques clics, en utilisant Mobile Money ou une carte Visa, Mastercard.</p>
+                                                                            <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Merci.</p>
+                                                                        {% endif %}
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}

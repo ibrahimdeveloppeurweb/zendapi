@@ -1,0 +1,579 @@
+
+
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="card" style="display: flex;">
+        {# <div class="leftbox">
+            <p>Propriétaire: <b>{{ repayment.owner.searchableTitle }}</b></p>
+        </div>
+        <div class="rightbox right">
+            <p>Bien immobilier: <b>{{ repayment.house.nom }}</b></p>
+        </div>
+        <div align="center" style="margin-top: -35px">
+            <p>
+                <b> PÉRIODE : du {{ dateD is defined and dateD != 'null' and dateD != null ? dateD|format_datetime(pattern="dd MMMM y", locale='fr') : null }} au
+                    {{ dateF is defined and dateF != 'null' and dateF != null ? dateF|format_datetime(pattern="dd MMMM y", locale='fr') : (dateD is defined and dateD != 'null' and dateD != null ? "NOW"|format_datetime(pattern="dd MMMM y", locale='fr') : null) }}
+                </b>
+            </p>
+        </div> #}
+        {# <div class="border border-dark p-1 mt-10 card-bg"> #}
+        <div class="no-border border-dark p-1 mt-10 card-bg">
+            {# <div>
+                <p>
+                    <strong>PROPRIÉTAIRE :</strong> <b>{{ repayment.owner.searchableTitle }}</b>
+                </p>
+                <p style="text-align:center;margin-top: -23px;">
+                    <strong>PERIODE :</strong> <b> Du {{ dateD is defined and dateD != 'null' and dateD != null ? dateD|format_datetime(pattern="dd MMMM y", locale='fr') : null }} au
+                        {{ dateF is defined and dateF != 'null' and dateF != null ? dateF|format_datetime(pattern="dd MMMM y", locale='fr') : (dateD is defined and dateD != 'null' and dateD != null ? "NOW"|format_datetime(pattern="dd MMMM y", locale='fr') : null) }}
+                    </b>
+                </p>
+                <p style="float: right;margin-top: -23px;">
+                    <strong>BIEN IMMOBILIER :</strong> <b>{{ repayment.house.nom }}</b>
+                </p>
+            </div> #}
+            <table class="no-border">
+                <tr class="no-border">
+                    <td style="padding: 10px;" class="no-border">
+                        <div>
+                            <p>
+                                <strong>PROPRIÉTAIRE :</strong> <b>{{ repayment.owner.searchableTitle }}</b>
+                            </p>
+                            <p>
+                                <strong>TELEPHONE :</strong> <b>{{ repayment.owner.telephone }}</b>
+                            </p>
+                        </div>
+                    </td>
+                    <td style="padding: 10px;" class="no-border">
+                        <div>
+                            <p style="text-align: right;">
+                                <strong>BIEN IMMOBILIER :</strong> <b>{{ repayment.house.nom }}</b>
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="no-border">
+                    {# <td></td> #}
+                    <td colspan="2" style="padding: 10px;" class="no-border">
+                        <div>
+                            <p style="text-align:center;">
+                                <strong>PERIODE :</strong> <b> Du {{ dateD is defined and dateD != 'null' and dateD != null ? dateD|format_datetime(pattern="dd MMMM y", locale='fr') : null }} au
+                                    {{ dateF is defined and dateF != 'null' and dateF != null ? dateF|format_datetime(pattern="dd MMMM y", locale='fr') : (dateD is defined and dateD != 'null' and dateD != null ? "NOW"|format_datetime(pattern="dd MMMM y", locale='fr') : null) }}
+                                </b>
+                            </p>
+                        </div>
+                    </td>
+                    {# <td></td> #}
+                </tr>
+            </table>
+        </div >
+    </div>
+    {# <br> #}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 4em;font-weight: bolder">N°</td>
+                <td class="center" style="font-weight: bolder">LOCATAIRE</td>
+                <td class="center" style="font-weight: bolder">LIBELLÉ FACTURE</td>
+                <td class="center" style="width: 8em;font-weight: bolder">LOYER</td>
+                <td class="center" style="width: 8em;font-weight: bolder">CAUTION</td>
+                <td class="center" style="width: 8em;font-weight: bolder">CHARGES</td>
+                <td class="center" style="width: 8em;font-weight: bolder">PAYÉ</td>
+                <td class="center" style="width: 8em;font-weight: bolder">RESTANT</td>
+                <td class="center" style="width: 8em;font-weight: bolder">TOTAL ARRIERES</td>
+            </tr>
+            <tbody class="fs-12">
+            {% set total_net = 0 %}
+            {% set totalB = 0 %}
+            {% set totalP = 0 %}
+            {% set totalI = 0 %}
+            {% set totalA = 0 %}
+            {% set totalC = 0 %}
+            {% set totalL = 0 %}
+            {% set totalSC = 0 %}
+            {% set totalCau = 0 %}
+
+            {# Parcourir directement le tableau new sans créer de structure intermédiaire #}
+            {% for group in new %}
+                {% set rowCount = group.elements|length %}
+                {% for i, element in group.elements %}
+                    <tr>
+                        {% if loop.first %}
+                            <td class="center" rowspan="{{ rowCount }}">{{ group.porte }}</td>
+                        {% endif %}
+                        {% if loop.first %}
+                            <td class="left" rowspan="{{ rowCount }}">
+                                <p>{{ element.tenant }}</p>
+                                <p>{{ element.tenantContact }}</p>
+                            </td>
+                        {% endif %}
+                        <td class="left">{{ element.libelle }}</td>
+                        <td class="right">{{ element.loyer }}</td>
+                        {% if element.invoice_type == 'ENTREE' and element.caution_reverser != 'AGENCE' %}
+                            <td class="right">{{ (element.caution - element.charges) }}</td>
+                        {% else %}
+                            <td class="right">{{ 0 }}</td>
+                        {% endif %}
+                        <td class="right">{{ element.charges }}</td>
+                        {% if element.invoice_type == 'ENTREE' %}
+                            {% if element.caution_reverser != 'AGENCE' %}
+                                <td class="right">{{ element.loyer + element.caution  }}</td>
+                            {% else %}
+                                <td class="right">{{ (element.loyer + element.charges) }}</td>
+                            {% endif %}
+                        {% else %}
+                            {#<td class="right">{{ element.paye + (repayment.caution is defined ? repayment.caution : 0)  }}</td>#}
+                            <td class="right">{{ (element.paye - element.payeReverse) + (repayment.caution is defined ? repayment.caution : 0)  }}</td>}
+                        {% endif %}
+                        <td class="right">{{ element.impaye }}</td>
+
+                        {# Utiliser directement group.tenant_impaye pour les arriérés #}
+                        {% if loop.first %}
+                            <td class="right" rowspan="{{ rowCount }}">{{ group.tenant_impaye }}</td>
+                            {#{% set totalA = totalA + group.tenant_impaye %}#}
+                            {% set totalA = totalA + group.tenant_impaye %}
+                        {% endif %}
+                    </tr>
+                    {% set totalI = totalI + element.impaye %}
+                    {% set totalB = totalB + element.montant %}
+                    {% set totalC = totalC + element.charges %}
+                    {% if element.invoice_type == 'ENTREE' %}
+                        {% if element.caution_reverser != 'AGENCE' %}
+                            {% set totalCau = totalCau + element.caution - element.charges %}
+                        {% else %}
+                            {% set totalCau = totalCau + 0 %}
+                        {% endif %}
+                    {% else %}
+                        {% set totalCau = totalCau + element.caution %}
+                    {% endif %}
+                    {% set totalL = totalL + element.loyer %}
+                    {% set totalSC = totalSC + (((element.loyer + element.charges) == element.paye) ? element.loyer : element.paye) %}
+                    {% if element.invoice_type == 'ENTREE' %}
+                        {% if element.caution_reverser != 'AGENCE' %}
+                            {% set totalP = totalP + (element.loyer + element.caution) %}
+                        {% else %}
+                            {% set totalP = totalP + element.loyer + element.charges %}
+                        {% endif %}
+                    {% else %}
+                        {% set totalP = totalP + (element.paye - element.payeReverse) %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+            </tbody>
+            <tfoot>
+            <tr>
+                <td colspan="3" class="no-border right ">TOTAL</td>
+                <td class="tabletitle fs-12 right bold">{{ totalL|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                <td class="tabletitle fs-12 right bold">{{ totalCau|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                <td class="tabletitle fs-12 right bold">{{ totalC|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                <td class="tabletitle fs-12 right bold">{{ totalP|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                <td class="tabletitle fs-12 right bold">{{ totalI|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                <td class="tabletitle fs-12 right bold">{{ totalA|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    {# Calcul du total_net pour l'affichage #}
+    {# La commission sera calculée sur le montant SANS la caution (via totalSansCaution du contrôleur) #}
+    {% if totalCau == 0 %}
+        {% if repayment.house.mandate and repayment.house.mandate.charge == "PROPRIETAIRE" %}
+            {% set total_net = totalP %}
+        {% else %}
+            {% set total_net = totalP - totalC %}
+        {% endif %}
+        {% set base_commission = total_net %}
+    {% else %}
+        {# Si caution présente: total_net = loyers + caution, mais commission sur loyers seulement #}
+        {% set total_net = totalL + totalCau %}
+        {% set base_commission = totalL %} {# Commission calculée sur loyers SANS caution #}
+    {% endif %}
+    <div id="table">
+        <span style="font-size: 11px;">À DEDUIRE</span><b></b>
+        <table style="margin-top: 10px; margin-bottom: 10px;">
+            <tbody class="fs-10">
+            <tr>
+                <td class="left">HONORAIRES DE L'AGENCE ({{ repayment.type == 'VENTE' ? repayment.prcCom|number_format(0, ' ', ' ') : repayment.house.mandate.commission|number_format(0, ' ', ' ') }})
+                    {% if repayment.house.mandate.facturation == "PRC" %}
+                        %
+                    {% endif %}
+                </td>
+                {# <td class="right">{{repayment.commission|number_format(0, ' ', ' ')}}</td> #}
+                {#                <td class="right">{{ repayment.commission |number_format(0, ' ', ' ')}}</td>#}
+                {# <td class="right">{{ (commission - ((commission * setting.tva) / 100)) |number_format(0, ' ', ' ')}}</td> #}
+                <td class="right">
+                    {% if repayment.type == 'VENTE' %}
+                        {{ ((totalSC * repayment.prcCom) / 100) | number_format(0, ' ', ' ') }}
+                    {% else %}
+                        {% if repayment.house.mandate.facturation == "PRC" %}
+                            {# Commission calculée sur base_commission (SANS caution) #}
+                            {{  ((base_commission * taux) / 100) | number_format(0, ' ', ' ')}}
+                        {% else %}
+                            {# Pour MTN et GRT_LOYER : utiliser la commission totale du reversement #}
+                            {{ repayment.commission | number_format(0, ' ', ' ') }}
+                        {% endif %}
+                    {% endif %}
+                </td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+
+                {% if repayment.house.mandate.facturation == "PRC" %}
+                    {# Déduire la commission calculée sur base_commission (SANS caution) #}
+                    {% set total_net = total_net - ((base_commission * taux) / 100) %}
+                {% else %}
+                    {# Pour MTN et GRT_LOYER : utiliser la commission totale du reversement #}
+                    {% set total_net = total_net - repayment.commission %}
+                {% endif %}
+            </tr>
+            {# <tr>
+                <td class="left">CAUTION  </td>
+                <td class="right">{{repayment.caution|number_format(0, ' ', ' ')}}</td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+
+
+            </tr> #}
+            {% if setting.tva %}
+                <tr>
+                    <td class="left">TVA ({{ setting.tva }})% SUR HONORAIRES AGENCE </td>
+                    {# <td class="right">{{repayment.impot|number_format(0, ' ', ' ')}}</td> #}
+                    <td class="right">{{((commission * setting.tva) / 100)|number_format(0, ' ', ' ')}}</td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                </tr>
+            {% endif %}
+            {% if repayment.house.mandate.taxe == 'AGENCE' %}
+                <tr>
+                    <td class="left">IMPÔT FONCIER (12)% DU LOYER </td>
+                    {# <td class="right">{{repayment.impot|number_format(0, ' ', ' ')}}</td> #}
+                    <td class="right">{{((totalL * 12) / 100)|number_format(0, ' ', ' ')}}</td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                </tr>
+
+                {% set total_net = total_net - ((totalL * 12) / 100) %}
+            {% endif %}
+            {% for item in repayment.spents %}
+                <tr>
+                    <td class="left">{{ item.motif | upper}}</td>
+                    <td class="right">{{ item.montant|number_format(0, ' ', ' ')}}</td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                </tr>
+
+                {% set total_net = total_net - item.montant %}
+            {% endfor %}
+            {% for item in repayment.withdrawlls %}
+                <tr>
+                    <td class="left">{{ item.libelle | upper}}</td>
+                    <td class="right">{{ item.montant|number_format(0, ' ', ' ')}}</td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                </tr>
+
+                {% set total_net = total_net - item.montant %}
+            {% endfor %}
+            {% for item in repayment.optionFundings %}
+                <tr>
+                    <td class="left">{{ item.libelle | upper}}</td>
+                    <td class="right">{{ item.mensualite|number_format(0, ' ', ' ')}}</td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                </tr>
+
+                {% set net = net - item.mensualite %}
+            {% endfor %}
+            {% for item in repayment.options %}
+                <tr>
+                    <td class="left">{{item.libelle | upper}}</td>
+                    <td class="right">{{item.total|number_format(0, ' ', ' ')}}</td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                </tr>
+
+                {% set total_net = total_net -item.total %}
+            {% endfor %}
+            </tbody>
+            <tfoot>
+            <tr>
+                <td class="left" style="font-size: 12px">NET À PAYER</td>
+                {#                <td class="right" style="font-size: 12px">{{repayment.montant|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>#}
+                {# <td class="right" style="font-size: 12px">{{net|number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td> #}
+                {# <td class="right" style="font-size: 12px">{{ (net - ((commission * setting.tva) / 100)) |number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td> #}
+
+                {#                <td class="right" style="font-size: 12px">{{ total_net |number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>#}
+                {% set netAPayer = 0 %}
+                {% if repayment.house.mandate and repayment.house.mandate.charge == "PROPRIETAIRE" %}
+                    {% set netAPayer = total_net %}
+
+                    {#{% if repayment.type == 'VENTE' %}
+                        {% set netAPayer = netAPayer - ((totalSC * repayment.prcCom) / 100) %}
+                    {% else %}
+                        {% if repayment.house.mandate.facturation == "PRC" %}
+                    #}{#{% set netAPayer =  netAPayer - ((totalSC * repayment.house.mandate.commission) / 100) %}#}{#
+                {% set netAPayer =  total_net %}
+            {% else %}
+                {% set netAPayer =  netAPayer - repayment.house.mandate.commission %}
+            {% endif %}
+        {% endif %}#}
+                    <td class="right" style="font-size: 12px">
+                        {{ netAPayer |number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+                    </td>
+                {% else %}
+                    {# <td class="right" style="font-size: 12px">{{ repayment.montant |number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>  #}
+                    <td class="right" style="font-size: 12px">{{ total_net |number_format(0, '.', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                {% endif %}
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p style="font-size: 10px;">
+        {#Le client reconnait avoir reçu en reversement des loyers indiqués ci-dessus la somme de#}
+        {#<b class="red">{{ repayment.montant|lettre(0, 0) }}</b> et donne ainsi décharge.}
+        <b class="red">{{ net |lettre(0, 0) }}</b> et donne ainsi décharge.#}
+
+        {#<b class="red">{{ (net - ((commission * setting.tva) / 100)) |lettre(0, 0) }}</b> et donne ainsi décharge
+        <b class="red">{{ (net - commission) |lettre(0, 0) }}</b> et donne ainsi décharge.#}
+
+
+        {% if repayment.house.mandate and repayment.house.mandate.charge == "PROPRIETAIRE" %}
+            {% if netAPayer > 0 %}
+                Le client reconnait avoir reçu en reversement des loyers indiqués ci-dessus la somme de
+            {% else %}
+                Le client reconnait devoir en reversement des loyers indiqués ci-dessus la somme de
+            {% endif %}
+            <b class="red">{{ netAPayer |lettre(0, 0) }}</b>
+        {% else %}
+            {% if total_net > 0 %}
+                Le client reconnait avoir reçu en reversement des loyers indiqués ci-dessus la somme de
+            {% else %}
+                Le client reconnait devoir en reversement des loyers indiqués ci-dessus la somme de
+            {% endif %}
+            <!--<b class="red">{{ repayment.montant |lettre(0, 0) }}</b>-->
+            <b class="red">{{ total_net |lettre(0, 0) }}</b>
+        {% endif %}
+        et donne ainsi décharge.
+    </p>
+    <div class="box-auto">
+        <div class="leftbox">
+            <p><b>{{ repayment.owner.searchableTitle }}</b>:</p>
+        </div>
+        <div class="rightbox right">
+            <p><b class="uppercase">Agence</b></p>
+        </div>
+    </div>
+
+    <br>
+    <br>
+    <br>
+    <br>
+    <div class="box-auto">
+        <div class="rightbox right">
+            <span>Fait le {{ repayment.createdAt | format_datetime(pattern="dd MMMM Y", locale='fr') }}</span>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = funding.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="border p-1">
+        <div style="display: flex;">
+            <div>
+                <p>Référence : <b>{{ funding.code }}</b></p>
+                <p>Intervention : <b>{{ funding.construction.nom }}</b></p>
+                <p>Bien : <b>{{ funding.construction.rental ? funding.construction.rental.libelle : funding.construction.house.searchableTitle}}</b></p>
+                <p>Financer par : <b>{{ funding.financeur }}</b></p>
+                <p>Montant proprietaire : <b>{{ funding.montantP|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+                <p>Montant agence : <b>{{ funding.montantA|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+            </div>
+            {# <div  style="float: right;"> #}
+            <div style="float: right;margin-top: -19%;">
+                <p>Nombre de mois : <b>{{ funding.mois }}</b></p>
+                <p>Taux d'interet : <b>{{ funding.interet }} %</b></p>
+                <p>Créer le : <b>{{ funding.createdAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr')}}</b></p>
+                <p>Par : <b>{{ funding.create }}</b></p>
+                <p>Modifié le : <b>{{funding.updatedAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr')}}</b></p>
+                <p>Par : <b>{{ funding.update }}</b></p>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top: 10px;">
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td colspan="6" class="center" style="background: transparent; color: #000">Tableau de financement</td>
+                </tr>
+                <tr class="tabletitle fs-12">
+                    <td class="center" style="width: 1em;">N°</td>
+                    <td class="center">PÉRIODE</td>
+                    <td class="center">CAPITAL</td>
+                    <td class="center">INTÉRÊT</td>
+                    <td class="center">AMORTISSEMENT</td>
+                    <td class="center">CAPITAL FIN</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% set totalC = 0 %}
+                    {% set totalI = 0 %}
+                    {% set totalA = 0 %}
+                    {% set totalCF = 0 %}
+                    {% for item in funding.options %}
+                        {% set i = i + 1 %}
+                        <tr>
+                            <td class="center">{{ i }}</td>
+                            <td class="left">{{item.periode}}</td>
+                            <td class="right">{{item.capital|number_format(0, ' ', ' ')}}</td>
+                            <td class="right">{{item.interet|number_format(0, ' ', ' ')}}</td>
+                            <td class="right">{{item.amortissement|number_format(0, ' ', ' ')}}</td>
+                            <td class="right">{{item.capitalF|number_format(0, ' ', ' ')}}</td>
+                        </tr>
+                        {% set totalC = totalC + item.capital %}
+                        {% set totalI = totalI + item.interet %}
+                        {% set totalA = totalA + item.amortissement %}
+                        {% set totalCF = totalCF + item.capitalF %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2" class="no-border right">TOTAL</td>
+                        <td class="tabletitle fs-12 right bold">{{ totalC|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                        <td class="tabletitle fs-12 right bold">{{ totalI|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                        <td class="tabletitle fs-12 right bold">{{ totalA|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                        <td class="tabletitle fs-12 right bold">{{ totalCF|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+{% endblock %}   

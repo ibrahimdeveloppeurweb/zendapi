@@ -1,0 +1,79 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="border p-1">
+      <div style="display: flex;">
+        <div>
+          <p>Référence : <b>{{ production.code }}</b></p>
+          <p>Intervention : <b>{{ production.construction.searchableTitle }}</b></p>
+          <p>Bien : 
+            {% if production.construction.rental %}        
+              <b>{{ production.construction.rental.libelle }}</b>
+            {% else %}
+              <b>{{ production.construction.house.searchableTitle }}</b>
+            {% endif %}
+          </p>
+          <p>Propriétaire : <b>{{ production.construction.house.owner.searchableTitle }}</b></p>
+          <p>Budget : <b>{{ production.construction.budget|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+          <p>Etat intervention : 
+            {% if production.construction.etat == 'EN COURS' %}        
+              <b>EN COURS DE REALISATION</b>
+            {% else %}
+              <b>{{ production.construction.etat }}</b>
+            {% endif %}
+          </p>
+        </div>
+        {# <div style="float: right;"> #}
+        <div style="float: right;margin-top: -19%;">
+          <p>Etat : <b>{{ production.etat }}</b></p>
+          <p>Créer le : <b>{{ production.createdAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+          <p>Par : <b>{{ production.createBy.nom }} {{ production.createBy.prenom }}</b></p>
+          <p>Modifier le: <b>{{ production.updatedAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+          <p>Par : <b>{{ production.update }}</b></p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 10px;">
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <tr class="tabletitle fs-12">
+                    <td class="center">N°</td>
+                    <td class="center">DEVIS</td>
+                    <td class="center">EVOLUTION</td>
+                    <td class="center">MONTANT</td>
+                </tr>
+                <tbody class="fs-12">
+                    {% set i = 0 %}
+                    {% set total = 0 %}
+                    {% for item in production.quotes %}
+                        {% set i = i + 1 %}
+                        <tr>
+                          <td class="center">{{ i }}</td>
+                          <td class="left">{{item.libelle}}</td>
+                          <td class="center">
+                            {% if item.evolution %}        
+                              <b>TERMINER</b>
+                            {% else %}
+                              <b>EN COURS</b>
+                            {% endif %}
+                          </td>
+                          <td class="right">{{item.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        </tr>
+                        {% set total = total + item.montant %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" class="no-border right">TOTAL</td>
+                    <td class="tabletitle fs-12 right bold">{{ total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                  </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+{% endblock %}   

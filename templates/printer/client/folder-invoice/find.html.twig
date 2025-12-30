@@ -1,0 +1,131 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set code = invoiceFolder.code %}
+
+{% block title %}
+	{{title}}
+{% endblock %}
+
+{% block entete %}
+	{{entete}}
+{% endblock %}
+
+{% block body %}
+	<table style="border: none;">
+		<tr>
+				<td style="border: none;">
+					<table
+						style="border: none;min-height: 100px;min-width: 300px;background-color: #F2F2F2 ;">
+						<!-- Premier tableau -->
+						<tr>
+							<td style="border: none #000;min-width: 200px;min-height: 100px">
+								<div style="min-height: 100px;min-width: 300px;">
+									{% for item in invoiceFolder.folder.houses %}
+										<p><b>Projet : </b><br>{{item.libelle}}</p>
+									{% endfor %}
+								</div>
+							</td>
+						</tr>
+					</table>
+				</td>
+				<td style="border: none">
+					<table
+						style="border: none;min-height: 100px;min-width: 50px;margin-right: 20%;">
+						<!-- Deuxième tableau -->
+						<tr>
+							<td style="border: 1px solid #000;margin-right: 20%;" min-height="100px" ;min-width="200px">
+								<div style="min-height: 100px;min-width: 300px;">
+									<p><b>{{invoiceFolder.folder.customer.civilite ~ ' ' ~ invoiceFolder.folder.customer.nom}}</b><br></p>
+									<p><b>{{invoiceFolder.folder.customer.profession}}</b><br></p>
+									<p>{{invoiceFolder.folder.customer.email}}<br></p>
+									<p>{{invoiceFolder.folder.customer.nationalite}}<br></p>
+									<p>Tél: {{invoiceFolder.folder.customer.telephone}}<br></p>
+								</div>
+							</td>
+						</tr>
+					</table>
+				</td>
+		</tr>
+	</table>
+
+
+	<div style="margin-top: 5px;">
+		<div id="table">
+			<table style="margin-top: 15px; margin-bottom: 10px;">
+				<tr class="tabletitle fs-12">
+					<td class="center">DESIGNATION</td>
+					<td class="center">MONTANT</td>
+				</tr>
+				<tbody class="fs-12">
+							<tr>
+								{% for item in invoiceFolder.folder.houses %}
+									<td class="left">{{item.libelle}}</td>
+								{% endfor %}
+								<td class="right">{{invoiceFolder.montantHt|number_format(0, ' ', ' ')}}</td>
+							<tr>
+						<tr>
+							<td class="left">FRAIS DE DOSSIERS</td>
+							<td class="right">{{invoiceFolder.folder.montantFrais|number_format(0, ' ', ' ')}}</td>
+						<tr>
+						<tr>
+						<td class="left">MONTANT AVANCE</td>
+							<td class="right">{{invoiceFolder.folder.montantAvance|number_format(0, ' ', ' ')}}</td>
+						</tr>
+						<tr>
+						<td class="left">MONTANT PAYE</td>
+							<td class="right">{{invoiceFolder.paye|number_format(0, ' ', ' ')}}</td>
+						</tr>
+				</tbody>
+				<tfoot>
+					<tr>
+						<td colspan="1" class="no-border right bold">MONTANT HT</td>
+							<td class="tabletitle fs-12 right bold">{{ invoiceFolder.montant|number_format(0, ' ', ' ')}}
+							</td>
+					</tr>
+          			<tr>
+						<td colspan="1" class="no-border right bold">TVA 18%</td>
+						<td class="tabletitle fs-12 right bold">{{ invoiceFolder.montantTva|number_format(0, ' ', ' ')}}
+							</td>
+					</tr>
+					<tr>
+						<td colspan="1" class="no-border right bold">MONTANT PAYE</td>
+						<td class="tabletitle fs-12 right bold">{{ invoiceFolder.paye|number_format(0, ' ', ' ')}}
+							</td>
+					</tr>
+          			<tr>
+						<td colspan="1" class="no-border right bold">MONTANT RESTANT</td>
+						<td class="tabletitle fs-12 right bold">{{ invoiceFolder.impaye|number_format(0, ' ', ' ')}}
+							</td>
+					</tr>
+				</tfoot>
+			</table>
+		</div>
+	</div>
+	<p align="left" style=" font-size: 13px;color: black;margin-top: 5%;margin-right: 40px">
+		</span>Arrêtée, la présente facture a la somme de :
+		<br>
+		<br>
+		<span style="text-transform: uppercase;font-weight: bold;">{{paye}}</span>
+	</p>
+	<br>
+	<br>
+	<br>
+	<br>
+	<br>
+	<br>
+	<table style="border: none;min-height: 100px;min-width: 50px;margin-right: 20%;">
+		<tr>
+			<td style="margin-right: 20%;" min-height="100px" ;min-width="200px" class="no-border">
+				<div style="min-height: 200px;min-width: 300px;">
+					<p style="text-align: left;font-size: 17px;color: black;text-decoration: underline;"><b>Jour et Cachet du gestionnaire Administratif</b><br></p>
+				</div>
+			</td>
+			<td style="margin-right: 20%;" min-height="100px" ;min-width="200px" class="no-border">
+				<div style="min-height: 200px;min-width: 300px;">
+					<p style="text-align: right;margin-right: 25px;font-size: 17px;color: black;text-decoration: underline;"><b>La Comptabilité</b><br></p>
+				</div>
+			</td>
+		</tr>
+	</table>
+
+{% endblock %}

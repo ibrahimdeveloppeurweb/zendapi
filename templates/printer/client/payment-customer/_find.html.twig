@@ -1,0 +1,67 @@
+{% if payment.invoice.impaye == 0 and payment.etat == 'VALIDE' %}
+    <div style="display: flex; justify-content: space-between;">
+        <div><p class="uppercase"></p></div>
+        <div><p class="solde"> SOLDÉ</p></div>
+    </div>
+{% endif %}
+<div class="box-auto">
+    <div class="leftbox">
+        <p class="uppercase"><b>REÇU N°:</b> {{payment.code}}</p>
+        <p class="uppercase"><b>DATE:</b> {{payment.date|format_datetime(pattern="dd MMMM Y", locale='fr')}}</p>
+    </div>
+    <div class="rightbox right">
+        <p style="text-align: left" class="uppercase"><b>FACTURE N°: </b>{{payment.invoice.code}}</p>
+        <p style="text-align: left" class="uppercase"><b>CLIENT: </b>{{payment.invoice.folder.customer.nom}}</p>
+    </div>
+</div>
+    
+<div>
+    <p style="margin-top: 10px; margin-bottom: 5px;">
+        <b class="uppercase">Reçu de Mr / Mm / Mlle: </b>{{payment.invoice.folder.customer.nom}} 
+        <b class="uppercase">
+            {% if payment.invoice.folder.motif == "PROPRIETAIRE" %}
+                Pour la vente du bien:
+            {% elseif payment.invoice.folder.motif == "LOT" %}
+                Pour le projet de lotissement:
+            {% elseif payment.invoice.folder.motif == "MAISON" %}
+                Pour le projet de promotion:
+            {% endif %}
+        </b>{{payment.invoice.folder.projet}} 
+        <b class="uppercase">
+            {% if payment.invoice.folder.motif == "PROPRIETAIRE" %}
+                Sur parcelle:
+            {% else %}
+                Pour le:
+            {% endif %}
+        </b>{{payment.invoice.folder.lot}} 
+        <b class="uppercase">Pour un montant total de: </b> {{payment.invoice.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+    </p>
+    <p>
+        <b class="uppercase">Reglement effectué par: </b>{{payment.tiers}}
+        <b class="uppercase">A hauteur de: </b>{{payment.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }} 
+        <b class="uppercase">En lettre: </b> {{payment.montant | lettre(0, 0)}}
+    </p>
+    <div style="margin-top: 15px;">
+        <p>
+            <b class="uppercase">Montant déjà verse: </b> {{payment.invoice.paye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+            <b class="uppercase">En lettre: </b> {{payment.invoice.paye | lettre(0, 0)}}
+        </p>
+        <p style="color: red;">
+            <b class="uppercase">Montant restant: </b> {{payment.invoice.impaye|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}
+            <b class="uppercase">En lettre: </b> {{payment.invoice.impaye | lettre(0, 0)}}
+        </p>
+        <p>
+            <b class="uppercase">Mode de paiement: </b> {{payment.mode}}, 
+            {% if payment.mode == 'MOBILE MONEY' %}<b class="uppercase">Reférence: {{payment.numero}}</b>, {% elseif payment.mode == 'CHEQUE' %}<b class="uppercase">N° chèque: {{payment.numero}} </b> {% endif %}
+            {% if payment.mode == 'MOBILE MONEY' %}<b class="uppercase">N° de paiement: {{payment.source}}</b> {% elseif payment.mode == 'CHEQUE' %}<b class="uppercase">Source: {{payment.source}} </b> {% endif %}              
+        </p>
+    </div>
+</div>
+<div class="box-auto">
+    <div class="leftbox">
+        <p><b><u>CLIENT</u></b></p>
+    </div>
+    <div class="rightbox right">
+        <b style="margin-right: 100px;"><u>{{setting.nom}}</u></b>
+    </div>
+</div>

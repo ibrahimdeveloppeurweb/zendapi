@@ -1,0 +1,38 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+
+{# modifi a temps plain #}
+    <div id="table">
+        <table>
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center" style="width: 1em;">N° FACTURE</td>
+                <td class="center">LIBELLE</td>
+                <td class="center" style="width: 5em;">ETAT</td>
+                <td class="center">MONTANT</td>
+                <td class="center">DATE DE PAIEMENT</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {% for item in invoices %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.code}}</td>
+                        <td class="left">{{item.libelle}}</td>
+                        <td class="center">{{item.etat}}</td>
+                        <td class="right">{{item.montant|number_format(2, '.', ' ')}}</td>
+                        <td class="right">{{item.date|date("d/m/Y")}}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+   
+{% endblock %}     

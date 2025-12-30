@@ -1,0 +1,107 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = quote.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+  {# <div class="border p-1">
+      <div style="display: flex;">
+        <div>
+          <p>Référence : <b>{{ quote.code }}</b></p>
+          <p>Libellé : <b>{{ quote.libelle }}</b></p>
+          <p>Montant : <b>{{ quote.montant|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+          <p>Intervention : <b>{{ quote.construction.nom }}</b></p>
+          <p>Prestataire : <b>{{ quote.provider.nom }}</b></p>
+          <p>Type : <b>{{ quote.type}}</b></p>
+          {% if quote.type == "PRESTATION" %}
+            <p>Montant prestation : <b>{{ quote.prestation|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p>
+          {% endif %}
+          <p>Echéance : <b>{{ quote.echeance|date("d/m/Y") }}</b></p>
+        </div>
+        <div style="float: right;">
+          <p>Date : <b>{{ quote.date|date("d/m/Y")}}</b></p>
+          <p>Etat: <b>{{ quote.etat}}</b></p>
+          <p>Créer le: <b>{{ quote.createdAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+          <p>Par: <b>{{ quote.createBy.nom }} {{ quote.createBy.prenom }}</b></p>
+          <p>Modifier le: <b>{{ quote.updatedAt|format_datetime(pattern="dd MMMM Y hh:mm:ss", locale='fr') }}</b></p>
+          <p>Par: <b>{{ quote.update }}</b></p>
+        </div>
+      </div>
+  </div> #}
+
+  <div class="border p-1">
+    <div style="display: flex;">
+        <div>
+            <p>Référence : <b>{{ quote.code }}</b></p>
+            <p>Libellé : <b>{{ quote.libelle }}</b></p>
+            <p>Montant : <b>{{ quote.montant|number_format(0, ' ', ' ') }} {{ setting.country.monnaieCode }}</b></p>
+            <p>Intervention : <b>{{ quote.construction.nom }}</b></p>
+            <p>Prestataire : <b>{{ quote.provider.nom }}</b></p>
+            <p>Type : <b>{{ quote.type }}</b></p>
+            {% if quote.type == "PRESTATION" %}
+                <p>Montant prestation : <b>{{ quote.prestation|number_format(0, ' ', ' ') }} {{ setting.country.monnaieCode }}</b></p>
+            {% endif %}
+            <p>Echéance : <b>{{ quote.echeance|date("d/m/Y") }}</b></p>
+        </div>
+        <div style="float: right;margin-top: -23%;">
+            <p>Date : <b>{{ quote.date|date("d/m/Y") }}</b></p>
+            <p>Etat : <b>{{ quote.etat }}</b></p>
+            <p>Créer le : <b>{{ quote.createdAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par : <b>{{ quote.createBy.nom }} {{ quote.createBy.prenom }}</b></p>
+            <p>Modifié le : <b>{{ quote.updatedAt|format_datetime(pattern="dd MMMM Y à hh:mm:ss", locale='fr') }}</b></p>
+            <p>Par : <b>{{ quote.update }}</b></p>
+        </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 10px;">
+      <div id="table">
+          <table style="margin-top: 15px; margin-bottom: 10px;">
+              <tr class="tabletitle fs-12">
+                  <td class="center" style="width: 1em;">N°</td>
+                  <td class="center">DESIGNATION</td>
+                  <td class="center">PRIX.UNITAIRE</td>
+                  <td class="center" style="width: 4em;">QTÉ</td>
+                  <td class="center" style="width: 4em;">TVA</td>
+                  <td class="center">REMISE</td>
+                  <td class="center">TOTAL</td>
+              </tr>
+              <tbody class="fs-12">
+                  {% set i = 0 %}
+                  {% set total = 0 %}
+                  {% for item in quote.options %}
+                      {% set i = i + 1 %}
+                      <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{item.product.libelle}}</td>
+                        <td class="right">{{item.prix|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                        <td class="center">{{item.qte}}</td>
+                        <td class="right">{{item.tva}} %</td>
+                        <td class="right">{{item.remise|number_format(0, ' ', ' ')}}</td>
+                        <td class="right">{{item.total|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                      </tr>
+                      {% set total = total + item.total %}
+                  {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="6" class="no-border right">TOTAL HT</td>
+                  <td class="tabletitle fs-12 right bold">{{ quote.montantHt|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+                <tr>
+                  <td colspan="6" class="no-border right">TOTAL REMISE</td>
+                  <td class="tabletitle fs-12 right bold">{{ quote.montantRemise|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+                <tr>
+                  <td colspan="6" class="no-border right">TOTAL TVA</td>
+                  <td class="tabletitle fs-12 right bold">{{ quote.montantTva|number_format(0, ' ', ' ')}} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+              </tfoot>
+          </table>
+      </div>
+  </div>
+{% endblock %}  

@@ -1,0 +1,60 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}{% for owner in owners %}
+<div>   
+    <p>Propriétaire : <b>{{ owner.nom }}</b></p>
+    <p>Contact: <b>{{ owner.contact }}</b></p>
+    <p>Email: <b>{{ owner.email }}</b></p>
+   <p style="text-align: right;  font-size: 20px;">Nombre de locataires : <b>{{ owner.nombre }}</b></p>
+
+</div>
+<div id="table">
+    <table style="margin-top: 15px; margin-bottom: 10px;">
+        <tr class="tabletitle fs-12">
+            <td class="center" style="width: 1em;">N°</td>
+            <td class="center">NOM ET PRÉNOMS</td>
+            <td class="center">BIEN</td>
+            <td class="center">EMAIL</td>
+            <td class="center">CONTACT</td>
+            <td class="center">DOIT</td>
+        </tr>
+        <tbody class="fs-12">
+            {% set i = 0 %}
+            {% set total = 0 %}
+            {% if owner.contracts is defined and owner.contracts is not empty %}
+                {% for item in owner.contracts %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="left">{{ item.tenant.nom is defined ? item.tenant.nom : 'N/A' }}</td>
+                        <td class="left">
+                            {{ item.rental.libelle is defined ? item.rental.libelle : 'N/A' }}
+                        </td>
+                        <td class="left">{{ item.tenant.email is defined ? item.tenant.email : 'N/A' }}</td>
+                        <td class="left">{{ item.tenant.telephone is defined ? item.tenant.telephone : 'N/A' }}</td>
+                        <td class="right">{{ item.tenant.impaye is defined ? item.tenant.impaye|number_format(0, ' ', ' ') : 0 }}</td>
+                    </tr>
+                    {% set total = total + (item.tenant.impaye is defined ? item.tenant.impaye : 0) %}
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="6" class="center">Aucun locataire trouvé</td>
+                </tr>
+            {% endif %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5" class="no-border right">TOTAL IMPAYÉ</td>
+                <td class="tabletitle fs-12 right bold">{{ total|number_format(0, ' ', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : 'N/A' }}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<hr>
+{% endfor %}
+
+{% endblock %}     

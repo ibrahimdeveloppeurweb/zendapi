@@ -1,0 +1,48 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">N°</td>
+                <td class="center">CODE</td>
+                <td class="center">AGENCE</td>
+                <td class="center">NOM</td>
+                <td class="center">PAYS</td>
+                <td class="center">VILLE</td>
+                <td class="center">QUARTIER</td>
+                {# <td class="center">NBRE DU BIENS</td> #}
+            </tr>
+            <tbody class="fs-12">
+                {% set i = 0 %}
+                {# {% set totalBiens = 0 %} #}
+                {% for item in trustees %}
+                    {% set i = i + 1 %}
+                    <tr>
+                        <td class="center">{{ i }}</td>
+                        <td class="center">{{item.code}}</td>
+                        <td class="center">{{item.agency.nom}}</td>
+                        <td class="center">{{item.nom}}</td>
+                        <td class="center">{{item.pays.nom}}</td>
+                        <td class="center">{{item.ville}}</td>
+                        <td class="center">{{item.quartier}}</td>
+                        {# <td class="right">{{item.houses|length}}</td> #}
+                    </tr>
+                    {# {% set totalBiens = totalBiens + item.houses|length %} #}
+                {% endfor %}
+            </tbody>
+            {# 
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="no-border right">TOTAL DE BIENS</td>
+                    <td class="tabletitle fs-15 right bold">{{totalBiens}} </td>
+                </tr>
+            </tfoot> 
+            #}
+        </table>
+    </div>
+{% endblock %}

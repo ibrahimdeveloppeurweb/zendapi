@@ -1,0 +1,46 @@
+composer.lock
+###> symfony/framework-bundle ###
+/public/uploads/*
+/public/files/*
+/.env
+.env
+.gitigonre
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/public/files/*
+/var/
+/vendor/
+/vendor
+/.env
+.env
+env
+/var/
+/vendor/
+/vendor.zip
+/src_old
+/templates_old
+###< symfony/framework-bundle ###
+
+###> lexik/jwt-authentication-bundle ###
+/config/jwt/*.pem
+###< lexik/jwt-authentication-bundle ###
+
+.DS_Store
+.DS_Store
+README.rm
+/.vscode/settings.json
+src/Fixtures/MyFixture.php
+.vscode/settings.json
+.DS_Store
+src/.DS_Store
+src/Controller/.DS_Store
+src/Entity/.DS_Store
+src/Manager/.DS_Store
+src/Repository/.DS_Store
+templates/.DS_Store
+templates/email/rh/.DS_Store
+public/.DS_Store
+Entity.zip

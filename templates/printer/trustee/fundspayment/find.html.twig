@@ -1,0 +1,95 @@
+{% extends "shared/printer/client/intervention/layout_interv.html.twig" %}
+
+
+{% block title %}{{title}}{% endblock %}
+{% block entete %} {{entete}} {% endblock %}
+
+
+{% block body %}
+    
+    <table style="margin-left: auto;width: 250px;text-align: right"  class="fs-14">
+        <tr class="no-border">
+            <td colspan="2" class="no-border"><p style="color: #000;padding: 0;font-size: 22px;"><b>REÇU DE PAIEMENT</b></p></td>
+        </tr>
+        <tr class="no-border">
+            <td colspan="2" class="no-border"><p style="font-style: italic;padding: 0;color: #000">(REGLEMENT N° {{fundsPayment.code}})</p></td>
+        </tr>
+        <tr class="no-border">
+            <td class="no-border"><p style="color: #050A33;padding: 0; font-family:"Gill Sans MT", sans-serif; font-style: normal;font-weight: bold;"><b>Date de création:</b></p></td>
+            <td class="no-border"><p style="color: #050A33;padding: 0; font-family:"Gill Sans MT", sans-serif; font-style: normal;font-weight: bold;"><b>{{ fundsPayment.createdAt |format_datetime('long', 'none', locale='fr') }}</p></td>
+        </tr>
+    </table>
+    <br>
+
+    <table class="no-border" style="margin-top: 5px">
+		<tr class="no-border">
+            <td style="border: none;">
+                <table style="border: none;min-height: 100px;min-width: 300px;background-color: #F2F2F2 ;">
+                    <!-- Premier tableau -->
+                    <tr class="no-border">
+                        <td style="border: none #000;min-width: 200px;min-height: 100px" class="no-border">
+                              <div style="min-height: 100px;min-width: 300px;">
+                                    <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>Lot concerné : </b>{{ fundsPayment.numLot }} / Porte {{ fundsPayment.numPorte }}<br></p>
+                                    <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>Trésorerie concernée : </b>{{ fundsPayment.treasury.nom }}<br></p>
+                                    <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>Période concernée : </b>{{ fundsPayment.fundsApeal.periode }}<br></p>
+                                    <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>Mode de paiment : </b>{{fundsPayment.moyen}}<br></p>
+                              </div>
+                        </td>
+                    </tr>
+              </table>
+            </td>
+            <td style="border: none">
+                <table style="border: none;min-height: 100px;min-width: 50px;margin-right: 20%;">
+                    <!-- Deuxième tableau -->
+                    <tr>
+                        <td style="border: 1px solid #000;margin-right: 20%;" min-height="100px" ;min-width="200px">
+                              <div style="min-height: 100px;min-width: 300px;">
+                                  <p>Syndic & Copropriétaire<b></b></p>
+                                  <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>{{ fundsPayment.trustee.nom|upper }}</b><br></p>
+                                  <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>{{ fundsPayment.ownerCo.nom|upper }}</b><br></p>
+                                  <p style="color: #050A33; font-family:"Gill Sans MT", sans-serif; font-style: normal; font-weight: bold; text-decoration: none;"><b>{{ fundsPayment.ownerCo.telephone }}</b><br></p>
+                              </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+		</tr>
+	</table>
+    <div style="position: relative;top: -130px;width: 100%;color: #000 !important;">
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <div id="table">
+            <table style="margin-top: 15px; margin-bottom: 10px;">
+                <thead>
+                    <tr class="tabletitle fs-12">
+                    <th class="left">&nbsp;&nbsp;Désignation</th>
+                    <th>Montant</th>
+                    <th>Quantité</th>
+                    <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody class="fs-12">
+                    <tr>
+                        <td class="left">{{ fundsPayment.libelle }}</td>
+                        <td class="center">{{ fundsPayment.montant|number_format(0, '.', ' ') }} {{currency}}</td>
+                        <td class="center">1</td>
+                        <td class="center">{{ fundsPayment.montant|number_format(0, '.', ' ') }} {{currency}}</td>
+                    </tr>
+                </tbody>
+                <tfoot >
+                    <tr>
+                        <td colspan="3" class="no-border right">TOTAL</td>
+                        <td class="tabletitle no-border fs-12 right bold">{{ fundsPayment.montant|number_format(0, '.', ' ') }} {{currency}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+{% endblock %}

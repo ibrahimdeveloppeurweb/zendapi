@@ -1,0 +1,85 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    {% set dates = datas['date'] %}
+    {% set police = datas['date'] is defined and datas['date']|length > 6 ? 'fs-10' : 'fs-12' %}
+    <div class="box-auto">
+        <div class="leftbox">
+            {% if owner is defined and owner %}
+                <p>PROPRIÉTAIRE: <b>{{ owner.nom }}</b></p>
+            {% endif %}
+            {% if house is defined and house %}
+                <p>BIEN: <b>{{ house.nom }}</b></p>
+            {% endif %}
+        </div>
+        <div class="rightbox right"> </div>
+    </div>
+    {% if house is defined and house %}
+        <div style="height:50px;"></div>
+    {% endif %}
+
+    {% if (dateD is defined and dateD != 'null' and dateD != null) or (dateF is defined and dateF != 'null' and dateF != null) %}
+        <p align="center" style="font-weight: bold;font-size: 17px;color: black;">
+            PÉRIODE : du {{ dateD is defined and dateD != 'null' and dateD != null ? dateD|format_datetime(pattern="dd MMMM y", locale='fr') : null }} au 
+            {{ dateF is defined and dateF != 'null' and dateF != null ? dateF|format_datetime(pattern="dd MMMM y", locale='fr') : (dateD is defined and dateD != 'null' and dateD != null ? "NOW"|format_datetime(pattern="dd MMMM y", locale='fr') : null) }}
+        </p>
+    {% endif %}
+
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle fs-12">
+                <td class="center" style="width: 1em;">PORTE</td>
+                <td class="center">LOCATAIRE</td>
+                <td class="center">LOYERS</td>
+                {% for date in dates %}
+                    <td class="center">{{ date | upper }}</td>
+                {% endfor %}
+                <td>TOTAL</td>
+            </tr>
+            <tbody class="fs-12">
+                {% set totalLoyer = 0 %}
+                {% set totalPaye = 0 %}
+                {% set totalImpaye = 0 %}
+                {% for item in datas['invoices'] %}
+                    {% set totalL = 0 %}
+                     <tr>
+                        <td class="center {{police}}">{{ item['appartement'] }}</td>
+                        <td class="left {{police}}">{{ item['locataire'] }}</td>
+                        <td  style="white-space:nowrap;" class="center {{police}}" >{{ item['loyer']|number_format(0, '.', ' ') }}</td>
+                        {% for facture in item['factures'] %}
+                            <td style="white-space:nowrap" class="center {{police}}">{{ facture['paye']|number_format(0, '.', ' ') }}</td>
+                            {% set totalL = totalL + facture['paye'] %}
+                        {% endfor %}
+                        <td style="white-space:nowrap;" class="center {{police}}">{{ totalL|number_format(0, '.', ' ') }}</td>
+                    </tr>
+                    {% set totalLoyer = totalLoyer + item['loyer'] %}
+                    {% set totalPaye = totalPaye + totalL %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="2" class="no-border right">TOTAL</td>
+                    <td  style="white-space:nowrap;" class="tabletitle fs-12 right">{{totalLoyer|number_format(0, '.', ' ')}}</td>                     
+                    {% for item in datas['total'] %}
+                        <td style="white-space:nowrap;" class="center {{police}}"> {{ item|number_format(0, '.', ' ') }}</td>                        
+                     {% endfor %}                   
+                    <td class="tabletitle fs-12 right"  style="white-space:nowrap;">{{totalPaye|number_format(0, '.', ' ')}}</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="no-border right">TOTAL IMPAYÉ</td>                        
+                        {% set totalImpaye = 0 %}             
+                        {% for item in datas['impayes'] %}
+                            {% set totalImpaye = totalImpaye + item %}
+                            <td style="white-space:nowrap;" class="center {{police}}"> {{ item |number_format(0, '.', ' ') }}</td>                        
+                        {% endfor %}                   
+                    <td class="tabletitle fs-12 right"  style="white-space:nowrap;">{{totalImpaye|number_format(0, '.', ' ')}}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+{% endblock %} 

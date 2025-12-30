@@ -1,0 +1,156 @@
+{% extends "shared/printer/client/layout.html.twig" %}
+
+{% set qrcode = qrcode is defined and qrcode ? qrcode : null %}
+{% set code = spent.code %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div class="box-auto">
+        <div class="leftbox">
+            <p>Référence  : <b>{{ spent.code }}</b></p>
+            <p>Trésorerie : <b>{{ spent.treasury.nom }}</b></p>
+            <p>Date : <b> Établie le {{spent.date|date("d/m/Y")}}</b></p>
+        </div>
+        <div class="rightbox right">
+            {% if spent.house is defined and spent.house %}
+                <p style="text-align: left">Propriétaire : <b>{{ spent.house ? spent.house.owner.nom : null }}</b></p>
+                <p style="text-align: left">Bien concerné : <b>{{ spent.house ? spent.house.nom : null }}</b></p>
+            {% endif %}
+            <p style="text-align: left">Montant  : <b>{{ spent.montant|number_format(0, '.', ' ')}}  {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</b></p> 
+            <p style="text-align: left">Bénéficiaire  : <b>{{ spent.receiver ? spent.receiver : 'N/A' }}</b></p> 
+        </div>
+    </div>
+    <div style="height:70px;"></div>
+    <br/>
+    {# <br/> #}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr class="tabletitle">
+                <td class="center">DÉSIGNATION</td>
+                <td class="center">PRIX U.</td>
+                <td class="center">QTE</td>
+                <td class="center">TVA</td>
+                <td class="center">REMISE</td>
+                <td class="center">TOTAL</td>
+            </tr>
+            <tbody class="fs-12">
+                {% for item in spent.options %}
+                    <tr>
+                        <td class="left">{{ item.libelle }}</td>
+                        <td class="right">{{ item.prix|number_format(0, '.', ' ') }}</td>
+                        <td class="left">{{ item.qte }}</td>
+                        <td class="left">{{ item.tva }}</td>
+                        <td class="right">{{ item.remise|number_format(0, '.', ' ') }}</td>
+                        <td class="right">{{ item.total|number_format(0, '.', ' ') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL HT</td>
+                    <td class="tabletitle fs-12 right">{{ spent.montantHt|number_format(0, '.', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL REMISE</td>
+                    <td class="tabletitle fs-12 right">{{ spent.montantRemise|number_format(0, '.', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL TVA</td>
+                    <td class="tabletitle fs-12 right">{{ spent.montantTva|number_format(0, '.', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="no-border right">TOTAL TTC</td>
+                    <td class="tabletitle fs-12 right">{{ spent.montant|number_format(0, '.', ' ') }} {{ setting is defined and setting.country is defined ? setting.country.monnaieCode : null }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <br>
+
+      {# tableau avec pour contenu valider par et editer par #}
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr>
+                <td class="center" style="padding: 3px;background: #bab7b6;">
+                    EDITÉ PAR 
+                </td>
+                <td class="center" style="font-size: 11px;">
+                    {# emplacement de nom de la personne qui a editer #}                 
+                    <b>{{ createdBy is defined ? createdBy.nom : null}}</b>
+                </td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+            </tr>
+            <tbody>
+                <tr>
+                    <td class="center" style="padding: 3px;background: #bab7b6;">
+                        VALIDÉ PAR 
+                    </td>
+                    <td class="center" style="font-size: 11px;">
+                        {# emplacement de nom de la personne qui a valider #}
+                        <b>{{ validatedBy is defined ? validatedBy.nom : null}}</b>
+                    </td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                    <td class="no-border right"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+   
+    {# tableau avec pour contenu les signatures du beneficiaire et de la comptabilié #}
+
+    <div id="table">
+        <table style="margin-top: 15px; margin-bottom: 10px;">
+            <tr>
+                <td class="no-border left">
+                    Signature Bénéficaire 
+                </td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right"></td>
+                <td class="no-border right">
+                    Signature Comptabilié
+                </td>
+            </tr>
+        </table>
+    </div>
+{% endblock %}   

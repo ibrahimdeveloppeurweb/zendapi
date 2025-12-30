@@ -1,0 +1,94 @@
+{% extends "shared/mail/layout.html.twig" %}
+
+{% block body %}
+
+<table class="es-content" cellspacing="0" cellpadding="0" align="center">
+        <tbody>
+            <tr>
+                <td class="esd-stripe" align="center">
+                    <table class="es-content-body" width="765" cellspacing="0" cellpadding="0" bgcolor="#ffffff" align="center">
+                        <tbody>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                {{ include('shared/mail/_logo.html.twig') }}
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text" align="center">
+                                                                    {# <h2 style="font-size: 20px;">Bonjour {{ abonnée.civilite ~ ' ' ~ abonnée.nom }}<br></h2> #}
+                                                                    <h2 style="font-size: 20px;">Bonjour[Nom abonnée]<br></h2>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p15t es-p10b" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;"><br></p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="esd-structure es-p20t es-p40b es-p35r es-p35l" esd-custom-block-id="7685" align="left">
+                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="esd-container-frame" width="530" valign="top" align="center">
+                                                    <table width="100%" cellspacing="0" cellpadding="0">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="esd-block-text es-p20t" align="center">
+                                                                    <p style="font-size: 16px; color: #777777;">
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">{{ '&#129395;&#127881;&#127882;' }}Nous sommes heureux de vous informer qu'il y a eu une mise à jour concernant l'état d'un prospect que vous suivez attentivement {{ '&#129395;&#127881;&#127882;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Cette mise à jour indique un changement de pipe du prospect.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Vous trouverez ci-dessous le détails de la mise à jour {{ '&#128071;' }} :</p>
+                                                                        ------------------------------------------
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom du prospect : [Nom du prospect] </span> </p> #}
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Nom du prospect : {{ prospect.civilite ~ ' ' ~ prospect.nom }} </span> </p>  
+                                                                        {# {{  }}  #}
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;"> Étape : [Ancien état du prospect] ➜ [Nouvel état du prospect] </span> </p> #}
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;"> Étape : {{ prospect.etape }} ➜ {{prospect.etape}} </span> </p>
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">étape : [Nouvel état du prospect]</span> </p> #}
+                                                                        {# {{ }} #}
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;"></span> </p> #}
+                                                                        {# {{ }} #}
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Date de la migration : {{prospect.etape.createdAt| date("d/m/Y")}}</span>  </p>
+                                                                        {# Du {{| date("d/m/Y")}} au {{ | date("d/m/Y") }} #}
+                                                                        {# <p style="margin: 10px 0; padding: 3px; text-align: left;"><span style="font-weight: bold;">Description de la mise à jour : [Description de la mise à jour, le cas échéant] </span> </p>s #}
+                                                                        {# {{ | date("d/m/Y") }} #}
+                                                                        ------------------------------------------
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Ce changement d'état peut avoir un impact sur la manière dont vous gérez votre relation avec [Nom du Prospect].</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Il est important de prendre en compte cette mise à jour dans vos actions et votre suivi {{ '&#10069;&#10069;' }}. </p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Si vous avez des questions, des préoccupations ou si vous avez besoin de conseils sur la manière de réagir à ce changement d'état, n'hésitez pas à consulter le CRM {{ '&#10069;&#10069;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Nous vous prions de bien vouloir vous connecter à votre CRM pour un meilleur suivi de la gestion {{ '&#10069;&#10069;' }}.</p>
+                                                                        <p style="margin: 10px 0; padding: 3px; text-align: left; font-weight: bold">Cordialement {{ '&#128522;&#128522;&#128522;' }} ,</p>
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block content %}{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "shared/printer/admin/layout.html.twig" %}
+
+{% block title %} {{title}} {% endblock %}
+
+{% block entete %} {{entete}} {% endblock %}
+
+{% block body %}
+    <div style="margin-top: 30px; margin-left: 30px">
+        <p>Nom : <b>{{ user.nom }}</b></p>
+        <p>Non d'itulisateur : <b>{{ user.username }}</b></p>
+        <p>Mot de passe: <b>.........................</b></p>
+        <p>Telephone : <b>{{ user.telephone }}</b></p>
+        <p>Service : <b>{{ user.service.nom }}</b></p>
+        <p>Role : <b>{{ user.role }}</b></p>
+        <p>Crée le : <b>{{ user.createdAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr')}}</b>   Par :  <b>{{ user.create }}</b> </p>
+        <p>Modifié le : <b>{{ user.updatedAt|format_datetime(pattern="dd MMMM hh:mm:ss", locale='fr') }}</b>   Par :  <b>{{ user.update }}</b> </p>
+    </div>
+{% endblock %}   
