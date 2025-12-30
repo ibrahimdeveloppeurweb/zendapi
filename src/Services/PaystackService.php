@@ -25,10 +25,9 @@ class PaystackService {
         $this->httpClientInterface = $httpClientInterface;
         $this->logger = $logger;
         $this->base_url = 'https://api.paystack.co/';
-        // $this->sk = 'sk_live_fb920c47cc83f7bd1a17bdd896a643397731fe1d';
-        $this->sk = 'sk_test_c76bd545b52b1bba00a562f248b2f84f2c01586f';
+        // ';
+        $this->sk = '';
     }
-
     /**
      * Retourne la liste des pays supportés par Paystack
      * @return array
